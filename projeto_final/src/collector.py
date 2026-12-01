@@ -283,17 +283,19 @@ def coletar(
     """Coleta o dia. Cada fonte e independente: falha em uma nao impede as outras."""
     agora = agora or datetime.now(TZ)
     hoje = agora.date()
+    data_alvo = hoje - timedelta(days=1) if 0 <= agora.hour < 6 else hoje
     resultado: dict[str, str] = {}
 
-    # 1) TCGCSV: produtos e precos (a data do preco e a da coleta, entao so hoje)
+    # 1) TCGCSV: execucoes de madrugada atribuem a resposta ao dia anterior.
     for nome in ("products", "prices"):
-        key = key_tcg(hoje, nome)
+        key = key_tcg(data_alvo, nome)
         try:
             validar_chave(key)
             if storage.exists(key):
                 resultado[key] = "ja existia"
                 continue
-            if agora.hour < TCGCSV_HORA_MIN_BRT and not forcar:
+            janela_sem_preco = 6 <= agora.hour < TCGCSV_HORA_MIN_BRT
+            if janela_sem_preco and not forcar:
                 resultado[key] = (
                     f"ignorado: TCGCSV atualiza ~17h BRT, rode depois das {TCGCSV_HORA_MIN_BRT}h"
                 )
@@ -306,18 +308,22 @@ def coletar(
         except Exception as e:  # noqa: BLE001
             resultado[key] = f"ERRO: {e}"
 
-    # 2) PTAX do dia (todos os boletins)
-    resultado[key_ptax(hoje)] = coletar_ptax(storage, hoje, agora.hour >= PTAX_HORA_CORTE)
+    # 2) PTAX da data-alvo; dia anterior so grava se houver fechamento.
+    resultado[key_ptax(data_alvo)] = coletar_ptax(
+        storage,
+        data_alvo,
+        data_alvo == hoje and agora.hour >= PTAX_HORA_CORTE,
+    )
 
     # 3) CDI: janela dos ultimos dias (a taxa de um dia util sai na manha seguinte)
-    key = key_cdi(hoje)
+    key = key_cdi(data_alvo)
     try:
         validar_chave(key)
         if storage.exists(key):
             resultado[key] = "ja existia"
         else:
-            ini = (hoje - timedelta(days=CDI_JANELA_DIAS)).strftime("%d/%m/%Y")
-            fim = hoje.strftime("%d/%m/%Y")
+            ini = (data_alvo - timedelta(days=CDI_JANELA_DIAS)).strftime("%d/%m/%Y")
+            fim = data_alvo.strftime("%d/%m/%Y")
             resp = http_get(CDI_URL.format(ini=ini, fim=fim))
             if cdi_ok(resp):
                 resultado[key] = gravar(storage, key, resp)

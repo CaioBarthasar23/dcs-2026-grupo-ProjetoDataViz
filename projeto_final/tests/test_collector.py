@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -146,3 +146,106 @@ def test_upload_nao_sobrescreve(tmp_path):
     assert (
         tmp_path / "destino/raw/tcgplayer/group_id=23651/data=2026-11-11/a.json"
     ).read_bytes() == b"ja estava la"
+
+
+@pytest.mark.parametrize("hora,minuto", [(0, 0), (0, 30), (5, 59)])
+def test_coleta_madrugada_usa_data_anterior_para_products_e_prices(
+    tmp_path, monkeypatch, hora, minuto
+):
+    estado = {"chamadas": 0, "ptax": FECH}
+    monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+    st = c.LocalStorage(tmp_path)
+    agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+    data_alvo = agora.date() - timedelta(days=1)
+
+    resultado = c.coletar(st, agora)
+
+    chave_products = c.key_tcg(data_alvo, "products")
+    chave_prices = c.key_tcg(data_alvo, "prices")
+    assert resultado[chave_products] == "gravado"
+    assert resultado[chave_prices] == "gravado"
+    assert (tmp_path / chave_products).exists()
+    assert (tmp_path / chave_prices).exists()
+    assert c.key_tcg(agora.date(), "products") not in resultado
+    assert c.key_tcg(agora.date(), "prices") not in resultado
+
+
+@pytest.mark.parametrize("hora,minuto", [(6, 0), (12, 0)])
+def test_coleta_entre_06_e_18_ignora_tcg_e_mantem_ptax_cdi_na_data_atual(
+    tmp_path, monkeypatch, hora, minuto
+):
+    estado = {"chamadas": 0, "ptax": FECH}
+    monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+    st = c.LocalStorage(tmp_path)
+    agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+
+    resultado = c.coletar(st, agora)
+
+    assert resultado[c.key_tcg(agora.date(), "products")].startswith("ignorado")
+    assert resultado[c.key_tcg(agora.date(), "prices")].startswith("ignorado")
+    assert resultado[c.key_ptax(agora.date())] == "gravado"
+    assert resultado[c.key_cdi(agora.date())] == "gravado"
+    assert not (tmp_path / c.key_ptax(agora.date() - timedelta(days=1))).exists()
+
+
+@pytest.mark.parametrize("hora,minuto", [(18, 0), (23, 59)])
+def test_coleta_apos_18_usa_data_atual(tmp_path, monkeypatch, hora, minuto):
+    estado = {"chamadas": 0, "ptax": FECH}
+    monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+    st = c.LocalStorage(tmp_path)
+    agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+
+    resultado = c.coletar(st, agora)
+
+    assert resultado[c.key_tcg(agora.date(), "products")] == "gravado"
+    assert resultado[c.key_tcg(agora.date(), "prices")] == "gravado"
+
+
+def test_data_anterior_existente_ja_existe_sem_sobrescrever(tmp_path, monkeypatch):
+    estado = {"chamadas": 0, "ptax": FECH}
+    monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+    st = c.LocalStorage(tmp_path)
+    dia_anterior = datetime(2026, 11, 26).date()
+    produtos = c.key_tcg(dia_anterior, "products")
+    precos = c.key_tcg(dia_anterior, "prices")
+    st.put(produtos, b"products original")
+    st.put(precos, b"prices original")
+
+    resultado = c.coletar(st, datetime(2026, 11, 27, 0, 30, tzinfo=TZ))
+
+    assert resultado[produtos] == "ja existia"
+    assert resultado[precos] == "ja existia"
+    assert (tmp_path / produtos).read_bytes() == b"products original"
+    assert (tmp_path / precos).read_bytes() == b"prices original"
+
+
+def test_ptax_sem_boletim_para_data_anterior_nao_grava(tmp_path, monkeypatch):
+    estado = {"chamadas": 0, "ptax": []}
+    monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+    st = c.LocalStorage(tmp_path)
+    dia_anterior = datetime(2026, 11, 26).date()
+
+    resultado = c.coletar(st, datetime(2026, 11, 27, 0, 30, tzinfo=TZ))
+
+    assert resultado[c.key_ptax(dia_anterior)].startswith("ignorado")
+    assert not (tmp_path / c.key_ptax(dia_anterior)).exists()
+
+
+def test_cdi_usa_data_alvo_anterior(tmp_path, monkeypatch):
+    estado = {"chamadas": 0, "ptax": FECH}
+    chamadas = []
+    get_base = fake_get_factory(estado)
+
+    def fake_get(url, tentativas=3):
+        chamadas.append(url)
+        return get_base(url, tentativas)
+
+    monkeypatch.setattr(c, "http_get", fake_get)
+    dia_anterior = datetime(2026, 11, 26).date()
+
+    resultado = c.coletar(
+        c.LocalStorage(tmp_path), datetime(2026, 11, 27, 0, 30, tzinfo=TZ)
+    )
+
+    assert resultado[c.key_cdi(dia_anterior)] == "gravado"
+    assert any("dataFinal=26/11/2026" in url for url in chamadas)
