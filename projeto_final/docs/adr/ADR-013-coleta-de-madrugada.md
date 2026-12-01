@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposto, aguardando confirmação do aluno.
+Confirmado pelo aluno (CaioBarthasar23) em 01/12/2026.
 
 ## Data
 
