@@ -1,0 +1,83 @@
+== Lacunas da coleta (T-28, RF-15) ==
+Origem: lista de runs do workflow coleta-diaria transcrita da aba Actions do GitHub e linhas de log dos runs coladas pelo aluno em 26/11/2026, mais capturas da aba Actions e saídas de comandos de 01/12/2026. Os carimbos dos logs estão em UTC (Brasília = UTC-3). O arquivo não contém credenciais.
+
+== 1. Execuções do workflow (horário de Brasília) ==
+#41  21/11 22:29    #49  24/11 02:27    #53  25/11 01:29
+#42  21/11 23:27    #50  24/11 03:12    #54  25/11 01:57
+#43  22/11 00:18    #51  24/11 03:59    #55  25/11 02:31
+#44  22/11 05:39    #52  24/11 08:29    #56  25/11 07:18
+#45  22/11 22:54    #46  22/11 23:56    #47  23/11 00:51    #48  23/11 06:37
+Disparo manual (Run workflow): 25/11 23:21 (log com carimbo 2026-11-26 02:21 UTC)
+Runs de 26/11 a 01/12 (capturas da aba Actions; só os horários abaixo foram anotados pelo revisor):
+#61  26/11 06:56    #62  27/11 00:43    #65  27/11 07:01    #66  28/11 00:26
+#70  28/11 23:29    #74  29/11 23:52    #77  30/11 07:26    #78  01/12 07:06
+#82  01/12 ~17:04 (disparo manual, antes das 18h)
+Nos demais runs de #58 a #82 os horários não foram transcritos neste arquivo. Os logs desses runs não foram abertos.
+Agendamentos do workflow: 21:30, 22:30, 23:30 e 01:30 UTC (18h30, 19h30, 20h30 e 22h30 de Brasília).
+
+== 2. Trechos de log ==
+-- Run #44 (22/11 05:39), data=2026-11-22, antes das 18h --
+2026-11-22 08:40:13,311 INFO raw/tcgplayer/group_id=23651/data=2026-11-22/products.json             ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-22 08:40:13,311 INFO raw/tcgplayer/group_id=23651/data=2026-11-22/prices.json               ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-22 08:40:13,311 INFO raw/bcb_ptax/group_id=23651/data=2026-11-22/cotacao.json               ignorado: fechamento ainda nao publicado, rode de novo
+2026-11-22 08:40:13,312 INFO raw/bcb_cdi/group_id=23651/data=2026-11-22/cdi.json                    ja existia
+-- Run #46 (22/11 23:56), data=2026-11-22, depois das 18h --
+2026-11-23 02:56:41,926 INFO raw/tcgplayer/group_id=23651/data=2026-11-22/products.json             ja existia
+2026-11-23 02:56:41,926 INFO raw/tcgplayer/group_id=23651/data=2026-11-22/prices.json               ja existia
+2026-11-23 02:56:41,926 INFO raw/bcb_ptax/group_id=23651/data=2026-11-22/cotacao.json               ja existia
+2026-11-23 02:56:41,926 INFO raw/bcb_cdi/group_id=23651/data=2026-11-22/cdi.json                    ja existia
+-- Run #48 (23/11 06:37), data=2026-11-23, antes das 18h --
+2026-11-23 09:37:37,263 INFO raw/tcgplayer/group_id=23651/data=2026-11-23/products.json             ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-23 09:37:37,263 INFO raw/tcgplayer/group_id=23651/data=2026-11-23/prices.json               ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-23 09:37:37,263 INFO raw/bcb_ptax/group_id=23651/data=2026-11-23/cotacao.json               ignorado: fechamento ainda nao publicado, rode de novo
+2026-11-23 09:37:37,263 INFO raw/bcb_cdi/group_id=23651/data=2026-11-23/cdi.json                    ja existia
+-- Run #49 (24/11 02:27), data=2026-11-24 --
+2026-11-24 05:27:34,531 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/products.json             ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 05:27:34,531 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/prices.json               ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 05:27:34,531 INFO raw/bcb_ptax/group_id=23651/data=2026-11-24/cotacao.json               ignorado: fechamento ainda nao publicado, rode de novo
+2026-11-24 05:27:34,531 INFO raw/bcb_cdi/group_id=23651/data=2026-11-24/cdi.json                    gravado
+-- Run #50 (24/11 03:12), data=2026-11-24 --
+2026-11-24 06:13:13,613 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/products.json             ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 06:13:13,613 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/prices.json               ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 06:13:13,613 INFO raw/bcb_ptax/group_id=23651/data=2026-11-24/cotacao.json               ignorado: fechamento ainda nao publicado, rode de novo
+2026-11-24 06:13:13,613 INFO raw/bcb_cdi/group_id=23651/data=2026-11-24/cdi.json                    ja existia
+-- Run #51 (24/11 03:59), data=2026-11-24 --
+2026-11-24 06:59:34,249 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/products.json             ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 06:59:34,249 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/prices.json               ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 06:59:34,249 INFO raw/bcb_ptax/group_id=23651/data=2026-11-24/cotacao.json               ignorado: fechamento ainda nao publicado, rode de novo
+2026-11-24 06:59:34,249 INFO raw/bcb_cdi/group_id=23651/data=2026-11-24/cdi.json                    ja existia
+-- Run #52 (24/11 08:29), data=2026-11-24 --
+2026-11-24 11:29:58,875 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/products.json             ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 11:29:58,875 INFO raw/tcgplayer/group_id=23651/data=2026-11-24/prices.json               ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-24 11:29:58,875 INFO raw/bcb_ptax/group_id=23651/data=2026-11-24/cotacao.json               ignorado: fechamento ainda nao publicado, rode de novo
+2026-11-24 11:29:58,875 INFO raw/bcb_cdi/group_id=23651/data=2026-11-24/cdi.json                    ja existia
+-- Run #56 (25/11 07:18), data=2026-11-25 --
+2026-11-25 10:18:26,731 INFO raw/tcgplayer/group_id=23651/data=2026-11-25/products.json             ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-25 10:18:26,731 INFO raw/tcgplayer/group_id=23651/data=2026-11-25/prices.json               ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+2026-11-25 10:18:26,731 INFO raw/bcb_ptax/group_id=23651/data=2026-11-25/cotacao.json               ignorado: fechamento ainda nao publicado, rode de novo
+2026-11-25 10:18:26,731 INFO raw/bcb_cdi/group_id=23651/data=2026-11-25/cdi.json                    ja existia
+-- Disparo manual (25/11 23:21) --
+2026-11-26 02:21:03,763 INFO raw/tcgplayer/group_id=23651/data=2026-11-25/products.json             gravado
+2026-11-26 02:21:03,763 INFO raw/tcgplayer/group_id=23651/data=2026-11-25/prices.json               gravado
+2026-11-26 02:21:03,763 INFO raw/bcb_ptax/group_id=23651/data=2026-11-25/cotacao.json               gravado
+2026-11-26 02:21:03,763 INFO raw/bcb_cdi/group_id=23651/data=2026-11-25/cdi.json                    ja existia
+
+== 3. Verificação pela silver local (01/12/2026) ==
+$ python -m src.silver rebuild --fonte s3 --destino local
+(cambio_diario lidos=21 validos=21 quarentena=0)
+Partições de preco_diario existentes: 31/10 a 22/11 (23 dias), 25/11, 28/11 e 29/11 = 26 dias.
+Não existem partições de 23, 24, 26, 27 e 30/11.
+
+== 4. PTAX: antes e depois da recuperação (01/12/2026) ==
+Antes: 16 linhas em cambio_diario; não havia 23, 24, 26, 27 e 30/11.
+$ python -m src.collector backfill-ptax --de 2026-11-23 --ate 2026-11-30   (autorizado pelo aluno; só group_id=23651; nada sobrescrito)
+data=2026-11-23 gravado | 24 gravado | 25 ja existia | 26 gravado | 27 gravado | 28 ja existia | 29 ja existia | 30 gravado
+Depois: 21 linhas em cambio_diario (ex.: 27/11 compra 5.5424).
+
+== 5. Conclusões (revisor, 01/12/2026) ==
+Cada execução só trata a data de Brasília do momento em que roda, e só grava preço depois das 18h.
+- Dias com preço na silver: 26 (31/10 a 22/11, 25/11, 28/11, 29/11).
+- Dias SEM preço: 23, 24, 26, 27 e 30/11, confirmado pelas partições da silver.
+- 25/11: coletado por disparo manual. 28 e 29/11: partições existem; os logs dos runs #70 e #74 não foram abertos.
+- PTAX: os 5 dias sem boletim foram recuperados em 01/12/2026 por backfill-ptax. Preço não pode ser recuperado (collect só coleta o dia corrente). Nenhum valor foi inventado ou copiado de outro dia.
+- Causa provável (hipótese, validação pendente): o GitHub atrasa execuções agendadas por horas; nas noites perdidas nenhum run caiu na janela de coleta.
