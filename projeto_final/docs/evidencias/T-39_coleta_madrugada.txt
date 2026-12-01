@@ -1,0 +1,317 @@
+
+=== T-39: testes novos antes da alteração do coletor ===
+FFF....FFF                                                               [100%]
+=================================== FAILURES ===================================
+_____ test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-0] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_coleta_madrugada_usa_data0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731bc3b68640>
+hora = 0, minuto = 0
+
+    @pytest.mark.parametrize("hora,minuto", [(0, 0), (0, 30), (5, 59)])
+    def test_coleta_madrugada_usa_data_anterior_para_products_e_prices(
+        tmp_path, monkeypatch, hora, minuto
+    ):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+        data_alvo = agora.date() - timedelta(days=1)
+    
+        resultado = c.coletar(st, agora)
+    
+        chave_products = c.key_tcg(data_alvo, "products")
+        chave_prices = c.key_tcg(data_alvo, "prices")
+>       assert resultado[chave_products] == "gravado"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/tcgplayer/group_id=23651/data=2026-11-26/products.json'
+
+tests/test_collector.py:165: KeyError
+_____ test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-30] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_coleta_madrugada_usa_data1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731bc4067950>
+hora = 0, minuto = 30
+
+    @pytest.mark.parametrize("hora,minuto", [(0, 0), (0, 30), (5, 59)])
+    def test_coleta_madrugada_usa_data_anterior_para_products_e_prices(
+        tmp_path, monkeypatch, hora, minuto
+    ):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+        data_alvo = agora.date() - timedelta(days=1)
+    
+        resultado = c.coletar(st, agora)
+    
+        chave_products = c.key_tcg(data_alvo, "products")
+        chave_prices = c.key_tcg(data_alvo, "prices")
+>       assert resultado[chave_products] == "gravado"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/tcgplayer/group_id=23651/data=2026-11-26/products.json'
+
+tests/test_collector.py:165: KeyError
+_____ test_coleta_madrugada_usa_data_anterior_para_products_e_prices[5-59] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_coleta_madrugada_usa_data2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731bc3acb0b0>
+hora = 5, minuto = 59
+
+    @pytest.mark.parametrize("hora,minuto", [(0, 0), (0, 30), (5, 59)])
+    def test_coleta_madrugada_usa_data_anterior_para_products_e_prices(
+        tmp_path, monkeypatch, hora, minuto
+    ):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+        data_alvo = agora.date() - timedelta(days=1)
+    
+        resultado = c.coletar(st, agora)
+    
+        chave_products = c.key_tcg(data_alvo, "products")
+        chave_prices = c.key_tcg(data_alvo, "prices")
+>       assert resultado[chave_products] == "gravado"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/tcgplayer/group_id=23651/data=2026-11-26/products.json'
+
+tests/test_collector.py:165: KeyError
+___________ test_data_anterior_existente_ja_existe_sem_sobrescrever ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_data_anterior_existente_j0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731bc3b54f50>
+
+    def test_data_anterior_existente_ja_existe_sem_sobrescrever(tmp_path, monkeypatch):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        dia_anterior = datetime(2026, 11, 26).date()
+        produtos = c.key_tcg(dia_anterior, "products")
+        precos = c.key_tcg(dia_anterior, "prices")
+        st.put(produtos, b"products original")
+        st.put(precos, b"prices original")
+    
+        resultado = c.coletar(st, datetime(2026, 11, 27, 0, 30, tzinfo=TZ))
+    
+>       assert resultado[produtos] == "ja existia"
+               ^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/tcgplayer/group_id=23651/data=2026-11-26/products.json'
+
+tests/test_collector.py:216: KeyError
+______________ test_ptax_sem_boletim_para_data_anterior_nao_grava ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_ptax_sem_boletim_para_dat0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731bc3b56120>
+
+    def test_ptax_sem_boletim_para_data_anterior_nao_grava(tmp_path, monkeypatch):
+        estado = {"chamadas": 0, "ptax": []}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        dia_anterior = datetime(2026, 11, 26).date()
+    
+        resultado = c.coletar(st, datetime(2026, 11, 27, 0, 30, tzinfo=TZ))
+    
+>       assert resultado[c.key_ptax(dia_anterior)].startswith("ignorado")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/bcb_ptax/group_id=23651/data=2026-11-26/cotacao.json'
+
+tests/test_collector.py:230: KeyError
+_______________________ test_cdi_usa_data_alvo_anterior ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_cdi_usa_data_alvo_anterio0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731bc3b4add0>
+
+    def test_cdi_usa_data_alvo_anterior(tmp_path, monkeypatch):
+        estado = {"chamadas": 0, "ptax": FECH}
+        chamadas = []
+        get_base = fake_get_factory(estado)
+    
+        def fake_get(url, tentativas=3):
+            chamadas.append(url)
+            return get_base(url, tentativas)
+    
+        monkeypatch.setattr(c, "http_get", fake_get)
+        dia_anterior = datetime(2026, 11, 26).date()
+    
+        resultado = c.coletar(
+            c.LocalStorage(tmp_path), datetime(2026, 11, 27, 0, 30, tzinfo=TZ)
+        )
+    
+>       assert resultado[c.key_cdi(dia_anterior)] == "gravado"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/bcb_cdi/group_id=23651/data=2026-11-26/cdi.json'
+
+tests/test_collector.py:250: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_collector.py::test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-0]
+FAILED tests/test_collector.py::test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-30]
+FAILED tests/test_collector.py::test_coleta_madrugada_usa_data_anterior_para_products_e_prices[5-59]
+FAILED tests/test_collector.py::test_data_anterior_existente_ja_existe_sem_sobrescrever
+FAILED tests/test_collector.py::test_ptax_sem_boletim_para_data_anterior_nao_grava
+FAILED tests/test_collector.py::test_cdi_usa_data_alvo_anterior - KeyError: '...
+6 failed, 4 passed, 10 deselected in 0.36s
+
+=== T-39: testes de coleta após a alteração ===
+....................                                                     [100%]
+20 passed in 0.20s
+
+=== T-39: baselines e mutações em cópias temporárias fora do repositório ===
+
+--- Mutação 1: remover ajuste da madrugada | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.15s
+--- Mutação 1: remover ajuste da madrugada | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-30] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-3/test_coleta_madrugada_usa_data0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72f207bd0640>
+hora = 0, minuto = 30
+
+    @pytest.mark.parametrize("hora,minuto", [(0, 0), (0, 30), (5, 59)])
+    def test_coleta_madrugada_usa_data_anterior_para_products_e_prices(
+        tmp_path, monkeypatch, hora, minuto
+    ):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+        data_alvo = agora.date() - timedelta(days=1)
+    
+        resultado = c.coletar(st, agora)
+    
+        chave_products = c.key_tcg(data_alvo, "products")
+        chave_prices = c.key_tcg(data_alvo, "prices")
+>       assert resultado[chave_products] == "gravado"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/tcgplayer/group_id=23651/data=2026-11-26/products.json'
+
+tests/test_collector.py:165: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_collector.py::test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-30]
+1 failed in 0.16s
+Falha discriminante confirmada (exit=1).
+
+--- Mutação 2: deslocar em uma hora o limite das 18h | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.16s
+--- Mutação 2: deslocar em uma hora o limite das 18h | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_coleta_apos_18_usa_data_atual[18-0] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-5/test_coleta_apos_18_usa_data_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c9ad9fdc640>
+hora = 18, minuto = 0
+
+    @pytest.mark.parametrize("hora,minuto", [(18, 0), (23, 59)])
+    def test_coleta_apos_18_usa_data_atual(tmp_path, monkeypatch, hora, minuto):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+    
+        resultado = c.coletar(st, agora)
+    
+>       assert resultado[c.key_tcg(agora.date(), "products")] == "gravado"
+E       AssertionError: assert 'ignorado: TC...epois das 18h' == 'gravado'
+E         
+E         - gravado
+E         + ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h
+
+tests/test_collector.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_collector.py::test_coleta_apos_18_usa_data_atual[18-0] - As...
+1 failed in 0.18s
+Falha discriminante confirmada (exit=1).
+
+--- Mutação 3: permitir sobrescrita de chave existente | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.14s
+--- Mutação 3: permitir sobrescrita de chave existente | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_data_anterior_existente_ja_existe_sem_sobrescrever ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-7/test_data_anterior_existente_j0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7720ca1c0770>
+
+    def test_data_anterior_existente_ja_existe_sem_sobrescrever(tmp_path, monkeypatch):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        dia_anterior = datetime(2026, 11, 26).date()
+        produtos = c.key_tcg(dia_anterior, "products")
+        precos = c.key_tcg(dia_anterior, "prices")
+        st.put(produtos, b"products original")
+        st.put(precos, b"prices original")
+    
+        resultado = c.coletar(st, datetime(2026, 11, 27, 0, 30, tzinfo=TZ))
+    
+>       assert resultado[produtos] == "ja existia"
+E       AssertionError: assert 'gravado' == 'ja existia'
+E         
+E         - ja existia
+E         + gravado
+
+tests/test_collector.py:216: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_collector.py::test_data_anterior_existente_ja_existe_sem_sobrescrever
+1 failed in 0.19s
+Falha discriminante confirmada (exit=1).
+
+--- Mutação 4: usar datas diferentes em products e prices | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.21s
+--- Mutação 4: usar datas diferentes em products e prices | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-30] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-9/test_coleta_madrugada_usa_data0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c856b0f4640>
+hora = 0, minuto = 30
+
+    @pytest.mark.parametrize("hora,minuto", [(0, 0), (0, 30), (5, 59)])
+    def test_coleta_madrugada_usa_data_anterior_para_products_e_prices(
+        tmp_path, monkeypatch, hora, minuto
+    ):
+        estado = {"chamadas": 0, "ptax": FECH}
+        monkeypatch.setattr(c, "http_get", fake_get_factory(estado))
+        st = c.LocalStorage(tmp_path)
+        agora = datetime(2026, 11, 27, hora, minuto, tzinfo=TZ)
+        data_alvo = agora.date() - timedelta(days=1)
+    
+        resultado = c.coletar(st, agora)
+    
+        chave_products = c.key_tcg(data_alvo, "products")
+        chave_prices = c.key_tcg(data_alvo, "prices")
+>       assert resultado[chave_products] == "gravado"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'raw/tcgplayer/group_id=23651/data=2026-11-26/products.json'
+
+tests/test_collector.py:165: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_collector.py::test_coleta_madrugada_usa_data_anterior_para_products_e_prices[0-30]
+1 failed in 0.20s
+Falha discriminante confirmada (exit=1).
+
+=== T-39: simulação local sem bucket, rede ou persistência histórica ===
+run 27/11 00:43: prices 2026-11-26=gravado; products 2026-11-26=gravado; PTAX 2026-11-26=gravado; CDI 2026-11-26=gravado
+run 28/11 00:26: prices 2026-11-27=gravado; products 2026-11-27=gravado; PTAX 2026-11-27=gravado; CDI 2026-11-27=gravado
+run 30/11 00:37: prices 2026-11-29=gravado; products 2026-11-29=gravado; PTAX 2026-11-29=gravado; CDI 2026-11-29=gravado
+run 30/11 07:26: prices 2026-11-30=ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h; products 2026-11-30=ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h; PTAX 2026-11-30=gravado; CDI 2026-11-30=gravado
+limite 18:00: prices 2026-11-30=gravado; products 2026-11-30=gravado; PTAX 2026-11-30=gravado; CDI 2026-11-30=gravado
+limite 23:59: prices 2026-11-30=gravado; products 2026-11-30=gravado; PTAX 2026-11-30=gravado; CDI 2026-11-30=gravado
+Dias sem preço já observados (23, 24, 26, 27 e 30/11) não são recuperados por esta simulação/regra; nenhum histórico foi escrito.
+
+=== T-39: py_compile ===
+
+=== T-39: suíte completa ===
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 84%]
+.........................................                                [100%]
+257 passed in 8.79s
