@@ -1,0 +1,405 @@
+T-22 dashboard Q4 — validação executada localmente, sem rede, bucket ou servidor
+
+=== Testes novos: falha antes da implementação ===
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_dashboard_q4.py __________________
+ImportError while importing test module '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_dashboard_q4.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_dashboard_q4.py:6: in <module>
+    from dashboard.p4 import preparar_concentracao_p4
+E   ModuleNotFoundError: No module named 'dashboard.p4'
+=========================== short test summary info ============================
+ERROR tests/test_dashboard_q4.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.30s
+
+=== Testes T-22 após implementação ===
+.......F..                                                               [100%]
+=================================== FAILURES ===================================
+_________ test_cartas_do_80_preservam_product_id_imagem_e_link_ou_none _________
+
+    def test_cartas_do_80_preservam_product_id_imagem_e_link_ou_none():
+        resultado = preparar()
+        cartas = resultado["cartas_limite"]
+    
+        assert [row["product_id"] for row in cartas] == [1, 2]
+        assert cartas[0]["image_url"] == "img-1"
+        assert cartas[0]["url"] == "url-1"
+>       assert cartas[1]["image_url"] is None
+E       AssertionError: assert 'img-2' is None
+
+tests/test_dashboard_q4.py:150: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_cartas_do_80_preservam_product_id_imagem_e_link_ou_none
+1 failed, 9 passed in 0.20s
+
+=== Testes T-22 após correção do fixture ===
+..........                                                               [100%]
+10 passed in 0.31s
+
+=== Mutações T-22 em cópias temporárias: baseline e teste mutado ===
+
+--- Mutação 1: remover exclusão Code Card no preparo e na T-15 | baseline sem mutação ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_code_card_excluida_e_contada_sem_alterar_total ______________
+
+    def test_code_card_excluida_e_contada_sem_alterar_total():
+        resultado = preparar(moeda="usd")
+    
+        assert resultado["quantidade_code_card_dimensao"] == 1
+        assert resultado["quantidade_code_card_com_preco"] == 1
+>       assert resultado["valor_total"] == pytest.approx(100)
+E       assert 1100.0 == 100 ± 1.0e-04
+E         
+E         comparison failed
+E         Obtained: 1100.0
+E         Expected: 100 ± 1.0e-04
+
+tests/test_dashboard_q4.py:110: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_code_card_excluida_e_contada_sem_alterar_total
+1 failed in 0.17s
+Traceback (most recent call last):
+  File "<stdin>", line 59, in <module>
+RuntimeError: baseline failed for remover exclusão Code Card no preparo e na T-15
+
+=== Correção do harness de mutação ===
+O primeiro harness alterou a cópia antes de executar o baseline e foi interrompido; os resultados abaixo usam baseline limpo primeiro e aplicam a mutação depois.
+
+--- Mutação 1: remover exclusão Code Card no preparo e na T-15 | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.26s
+--- Mutação 1: remover exclusão Code Card no preparo e na T-15 | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_code_card_excluida_e_contada_sem_alterar_total ______________
+
+    def test_code_card_excluida_e_contada_sem_alterar_total():
+        resultado = preparar(moeda="usd")
+    
+        assert resultado["quantidade_code_card_dimensao"] == 1
+        assert resultado["quantidade_code_card_com_preco"] == 1
+>       assert resultado["valor_total"] == pytest.approx(100)
+E       assert 1100.0 == 100 ± 1.0e-04
+E         
+E         comparison failed
+E         Obtained: 1100.0
+E         Expected: 100 ± 1.0e-04
+
+tests/test_dashboard_q4.py:110: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_code_card_excluida_e_contada_sem_alterar_total
+1 failed in 0.20s
+Falha discriminante confirmada (exit=1).
+
+--- Mutação 2: trocar fronteira inclusiva >= por > | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.14s
+--- Mutação 2: trocar fronteira inclusiva >= por > | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_quantidade_80_inclui_fronteira_exata_e_exige_proxima_carta_abaixo ____
+
+    def test_quantidade_80_inclui_fronteira_exata_e_exige_proxima_carta_abaixo():
+        resultado_exato = preparar(moeda="usd")
+>       assert resultado_exato["quantidade_cartas_limite"] == 2
+E       assert 3 == 2
+
+tests/test_dashboard_q4.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_quantidade_80_inclui_fronteira_exata_e_exige_proxima_carta_abaixo
+1 failed in 0.20s
+Falha discriminante confirmada (exit=1).
+
+--- Mutação 3: usar o primeiro dia no lugar do último | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.29s
+--- Mutação 3: usar o primeiro dia no lugar do último | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_usa_o_ultimo_dia_disponivel_e_nao_o_primeiro _______________
+
+    def test_usa_o_ultimo_dia_disponivel_e_nao_o_primeiro():
+        resultado = preparar(moeda="usd")
+    
+>       assert resultado["data_referencia"] == D2
+E       assert datetime.date(2026, 11, 28) == datetime.date(2026, 11, 29)
+
+tests/test_dashboard_q4.py:118: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_usa_o_ultimo_dia_disponivel_e_nao_o_primeiro
+1 failed in 0.35s
+Falha discriminante confirmada (exit=1).
+
+--- Mutação 4: usar BRL quando a moeda selecionada é USD | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.23s
+--- Mutação 4: usar BRL quando a moeda selecionada é USD | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_alternador_recalcula_valor_na_moeda_selecionada _____________
+
+    def test_alternador_recalcula_valor_na_moeda_selecionada():
+        brl = preparar(moeda="brl")
+        usd = preparar(moeda="usd")
+    
+        assert brl["valor_total"] == pytest.approx(120.5)
+>       assert usd["valor_total"] == pytest.approx(100)
+E       assert 120.5 == 100 ± 1.0e-04
+E         
+E         comparison failed
+E         Obtained: 120.5
+E         Expected: 100 ± 1.0e-04
+
+tests/test_dashboard_q4.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_alternador_recalcula_valor_na_moeda_selecionada
+1 failed in 0.14s
+Falha discriminante confirmada (exit=1).
+
+--- Mutação 5: acrescentar filtro mínimo de preço USD acima de 1 | baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.20s
+--- Mutação 5: acrescentar filtro mínimo de preço USD acima de 1 | teste mutado (falha esperada) ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_carta_abaixo_de_usd_1_entra_no_total_sem_filtro_minimo __________
+
+    def test_carta_abaixo_de_usd_1_entra_no_total_sem_filtro_minimo():
+        resultado = preparar(moeda="usd")
+        ids_validos = {row["product_id"] for row in resultado["cartas_limite"]}
+    
+>       assert resultado["valor_total"] == pytest.approx(100)
+E       assert 99.5 == 100 ± 1.0e-04
+E         
+E         comparison failed
+E         Obtained: 99.5
+E         Expected: 100 ± 1.0e-04
+
+tests/test_dashboard_q4.py:100: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_carta_abaixo_de_usd_1_entra_no_total_sem_filtro_minimo
+1 failed in 0.24s
+Falha discriminante confirmada (exit=1).
+
+=== Conferência real: somente data_local/silver ===
+RAIZ data_local/silver
+CAMINHOS LIDOS:
+data_local/silver/produto/group_id=23651/produto.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+ULTIMO_DIA 2026-11-29
+COLUNAS_DIMENSAO_USADAS ['product_id', 'raridade', 'image_url', 'url']
+COLUNAS_MEDIA {'imagem': 'image_url', 'link': 'url'}
+CODE_CARD_DIMENSAO 10
+CODE_CARD_COM_MARKET_PRICE_NO_ULTIMO_DIA 9
+
+MOEDA BRL
+DATA_REFERENCIA 2026-11-29
+VALOR_TOTAL 5355.233152
+PARTICIPACAO_POR_RARIDADE
+{'raridade': 'Special Illustration Rare', 'valor': 3218.8042239999995, 'participacao': 0.6010577191765936, 'quantidade_cartas': 11}
+{'raridade': 'Illustration Rare', 'valor': 883.7911039999999, 'participacao': 0.165033170156174, 'quantidade_cartas': 23}
+{'raridade': 'Hyper Rare', 'valor': 542.102144, 'participacao': 0.10122848597124909, 'quantidade_cartas': 6}
+{'raridade': 'Ultra Rare', 'valor': 379.6544, 'participacao': 0.07089409353880546, 'quantidade_cartas': 21}
+{'raridade': 'Double Rare', 'valor': 146.59647999999999, 'participacao': 0.027374434658414666, 'quantidade_cartas': 18}
+{'raridade': 'Common', 'valor': 73.99104, 'participacao': 0.01381658611303727, 'quantidade_cartas': 88}
+{'raridade': 'Uncommon', 'valor': 54.093824, 'participacao': 0.01010111464144148, 'quantidade_cartas': 61}
+{'raridade': 'ACE SPEC Rare', 'valor': 39.739008, 'participacao': 0.007420593440485185, 'quantidade_cartas': 8}
+{'raridade': 'Rare', 'valor': 16.460928, 'participacao': 0.0030738023037993026, 'quantidade_cartas': 16}
+SOMA_PARTICIPACOES 1.0 FECHA_100_PCT True
+CARTAS_PRODUTO_ACABAMENTO_QUE_SOMAM_80 21
+TOTAL_NAO_CODE_COM_PRECO_VALIDO 252
+EXCLUIDAS_SEM_PRECO 0
+DIRECT_T15_MATCH True
+CARTAS_80_LISTADAS 21 MAX 50
+{'product_id': 590027, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 1134.3630079999998, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590027_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590027/pokemon-sv08-surging-sparks-pikachu-ex-238-191'}
+{'product_id': 589985, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 844.1629439999999, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589985_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589985/pokemon-sv08-surging-sparks-latias-ex-239-191'}
+{'product_id': 590006, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 517.604736, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590006_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590006/pokemon-sv08-surging-sparks-milotic-ex-237-191'}
+{'product_id': 593169, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 345.069824, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593169_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593169/pokemon-sv08-surging-sparks-pikachu-ex-247-191'}
+{'product_id': 589967, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 155.298048, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589967_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589967/pokemon-sv08-surging-sparks-hydreigon-ex-240-191'}
+{'product_id': 589930, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 141.3312, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589930_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589930/pokemon-sv08-surging-sparks-durant-ex-236-191'}
+{'product_id': 589987, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 133.29472, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589987_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589987/pokemon-sv08-surging-sparks-latios-203-191'}
+{'product_id': 590026, 'acabamento': 'Holofoil', 'raridade': 'Ultra Rare', 'valor': 114.893952, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590026_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590026/pokemon-sv08-surging-sparks-pikachu-ex-219-191'}
+{'product_id': 589860, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 102.201856, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589860_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589860/pokemon-sv08-surging-sparks-alolan-exeggutor-ex-242-191'}
+{'product_id': 589990, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 100.428288, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589990_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589990/pokemon-sv08-surging-sparks-lisias-appeal-246-191'}
+{'product_id': 589973, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 99.59692799999999, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589973_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589973/pokemon-sv08-surging-sparks-jasmines-gaze-245-191'}
+{'product_id': 589891, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 94.16537599999998, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589891_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589891/pokemon-sv08-surging-sparks-ceruledge-197-191'}
+{'product_id': 589984, 'acabamento': 'Holofoil', 'raridade': 'Ultra Rare', 'valor': 72.937984, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589984_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589984/pokemon-sv08-surging-sparks-latias-ex-220-191'}
+{'product_id': 590003, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 68.504064, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590003_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590003/pokemon-sv08-surging-sparks-mesprit-204-191'}
+{'product_id': 593857, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 65.01235199999999, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593857_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593857/pokemon-sv08-surging-sparks-gravity-mountain-250-191'}
+{'product_id': 589983, 'acabamento': 'Holofoil', 'raridade': 'Double Rare', 'valor': 56.865024, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589983_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589983/pokemon-sv08-surging-sparks-latias-ex-076-191'}
+{'product_id': 593855, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 56.809599999999996, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593855_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593855/pokemon-sv08-surging-sparks-alolan-exeggutor-ex-248-191'}
+{'product_id': 589869, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 53.650431999999995, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589869_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589869/pokemon-sv08-surging-sparks-archaludon-ex-241-191'}
+{'product_id': 590057, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 53.262463999999994, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590057_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590057/pokemon-sv08-surging-sparks-slakoth-212-191'}
+{'product_id': 590063, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 49.493632, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590063_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590063/pokemon-sv08-surging-sparks-spheal-199-191'}
+{'product_id': 593859, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 47.997184, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593859_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593859/pokemon-sv08-surging-sparks-night-stretcher-251-191'}
+
+MOEDA USD
+DATA_REFERENCIA 2026-11-29
+VALOR_TOTAL 966.23
+PARTICIPACAO_POR_RARIDADE
+{'raridade': 'Special Illustration Rare', 'valor': 580.76, 'participacao': 0.6010577191765936, 'quantidade_cartas': 11}
+{'raridade': 'Illustration Rare', 'valor': 159.46, 'participacao': 0.165033170156174, 'quantidade_cartas': 23}
+{'raridade': 'Hyper Rare', 'valor': 97.81, 'participacao': 0.10122848597124909, 'quantidade_cartas': 6}
+{'raridade': 'Ultra Rare', 'valor': 68.5, 'participacao': 0.07089409353880546, 'quantidade_cartas': 21}
+{'raridade': 'Double Rare', 'valor': 26.45, 'participacao': 0.027374434658414663, 'quantidade_cartas': 18}
+{'raridade': 'Common', 'valor': 13.35, 'participacao': 0.01381658611303727, 'quantidade_cartas': 88}
+{'raridade': 'Uncommon', 'valor': 9.76, 'participacao': 0.01010111464144148, 'quantidade_cartas': 61}
+{'raridade': 'ACE SPEC Rare', 'valor': 7.17, 'participacao': 0.007420593440485184, 'quantidade_cartas': 8}
+{'raridade': 'Rare', 'valor': 2.97, 'participacao': 0.0030738023037993026, 'quantidade_cartas': 16}
+SOMA_PARTICIPACOES 1.0 FECHA_100_PCT True
+CARTAS_PRODUTO_ACABAMENTO_QUE_SOMAM_80 21
+TOTAL_NAO_CODE_COM_PRECO_VALIDO 252
+EXCLUIDAS_SEM_PRECO 0
+DIRECT_T15_MATCH True
+CARTAS_80_LISTADAS 21 MAX 50
+{'product_id': 590027, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 204.67, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590027_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590027/pokemon-sv08-surging-sparks-pikachu-ex-238-191'}
+{'product_id': 589985, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 152.31, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589985_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589985/pokemon-sv08-surging-sparks-latias-ex-239-191'}
+{'product_id': 590006, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 93.39, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590006_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590006/pokemon-sv08-surging-sparks-milotic-ex-237-191'}
+{'product_id': 593169, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 62.26, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593169_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593169/pokemon-sv08-surging-sparks-pikachu-ex-247-191'}
+{'product_id': 589967, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 28.02, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589967_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589967/pokemon-sv08-surging-sparks-hydreigon-ex-240-191'}
+{'product_id': 589930, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 25.5, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589930_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589930/pokemon-sv08-surging-sparks-durant-ex-236-191'}
+{'product_id': 589987, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 24.05, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589987_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589987/pokemon-sv08-surging-sparks-latios-203-191'}
+{'product_id': 590026, 'acabamento': 'Holofoil', 'raridade': 'Ultra Rare', 'valor': 20.73, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590026_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590026/pokemon-sv08-surging-sparks-pikachu-ex-219-191'}
+{'product_id': 589860, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 18.44, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589860_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589860/pokemon-sv08-surging-sparks-alolan-exeggutor-ex-242-191'}
+{'product_id': 589990, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 18.12, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589990_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589990/pokemon-sv08-surging-sparks-lisias-appeal-246-191'}
+{'product_id': 589973, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 17.97, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589973_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589973/pokemon-sv08-surging-sparks-jasmines-gaze-245-191'}
+{'product_id': 589891, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 16.99, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589891_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589891/pokemon-sv08-surging-sparks-ceruledge-197-191'}
+{'product_id': 589984, 'acabamento': 'Holofoil', 'raridade': 'Ultra Rare', 'valor': 13.16, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589984_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589984/pokemon-sv08-surging-sparks-latias-ex-220-191'}
+{'product_id': 590003, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 12.36, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590003_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590003/pokemon-sv08-surging-sparks-mesprit-204-191'}
+{'product_id': 593857, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 11.73, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593857_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593857/pokemon-sv08-surging-sparks-gravity-mountain-250-191'}
+{'product_id': 589983, 'acabamento': 'Holofoil', 'raridade': 'Double Rare', 'valor': 10.26, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589983_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589983/pokemon-sv08-surging-sparks-latias-ex-076-191'}
+{'product_id': 593855, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 10.25, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593855_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593855/pokemon-sv08-surging-sparks-alolan-exeggutor-ex-248-191'}
+{'product_id': 589869, 'acabamento': 'Holofoil', 'raridade': 'Special Illustration Rare', 'valor': 9.68, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/589869_200w.jpg', 'url': 'https://www.tcgplayer.com/product/589869/pokemon-sv08-surging-sparks-archaludon-ex-241-191'}
+{'product_id': 590057, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 9.61, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590057_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590057/pokemon-sv08-surging-sparks-slakoth-212-191'}
+{'product_id': 590063, 'acabamento': 'Holofoil', 'raridade': 'Illustration Rare', 'valor': 8.93, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/590063_200w.jpg', 'url': 'https://www.tcgplayer.com/product/590063/pokemon-sv08-surging-sparks-spheal-199-191'}
+{'product_id': 593859, 'acabamento': 'Holofoil', 'raridade': 'Hyper Rare', 'valor': 8.66, 'image_url': 'https://tcgplayer-cdn.tcgplayer.com/product/593859_200w.jpg', 'url': 'https://www.tcgplayer.com/product/593859/pokemon-sv08-surging-sparks-night-stretcher-251-191'}
+
+=== py_compile Q4 ===
+
+=== Suíte completa projeto_final ===
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+...................................................                      [100%]
+267 passed in 15.24s
+
+=== O que faria cada teste falhar ===
+- test_participacao_por_raridade_soma_100_e_inclui_sem_raridade: omitir uma carta do agrupamento, atribuir raridade nula a outro grupo ou dividir os valores pelo denominador errado quebra as participações/total esperado.
+- test_quantidade_80_inclui_fronteira_exata_e_exige_proxima_carta_abaixo: trocar o >= 80% da T-15 por >, ou encerrar antes de incluir a carta que cruza o limite, altera a contagem na fronteira exata.
+- test_carta_abaixo_de_usd_1_entra_no_total_sem_filtro_minimo: introduzir filtro mínimo de preço exclui a carta de US$ 0,50 e altera total e quantidade.
+- test_code_card_excluida_e_contada_sem_alterar_total: remover a exclusão explícita do preparo e a exclusão da função T-15 inclui a Code Card de maior valor e altera o agregado.
+- test_usa_o_ultimo_dia_disponivel_e_nao_o_primeiro: escolher min(data) em vez de max(data) usa o preço inicial e falha data/total.
+- test_preco_ausente_no_ultimo_dia_e_excluido_e_contado_sem_virar_zero: converter nulo em zero, carregar preço anterior ou deixar de contar a exclusão altera quantidade/total.
+- test_alternador_recalcula_valor_na_moeda_selecionada: usar sempre market_price_brl ou sempre market_price para as duas moedas falha totais/moeda esperados.
+- test_cartas_do_80_preservam_product_id_imagem_e_link_ou_none: omitir os campos, fabricar fallback ou devolver string em vez de None falha IDs, imagem/link existentes e ausência preservada.
+- test_maximo_de_linhas_limita_exibicao_sem_alterar_total_do_80: ignorar maximo_linhas exibe uma linha excedente; usar o limite de linhas como quantidade real dos 80% altera o total verdadeiro.
+- test_preparo_nao_muta_entradas_e_repeticao_e_deterministica: mutar os registros recebidos ou tornar a saída dependente de estado/ordem variável falha comparação das entradas/execuções.
+
+=== Observações e perguntas para ADR ===
+- O número fornecido pela T-15 conta itens escolhidos por product_id com um acabamento representativo (`acabamentos_escolhidos`); a tela e esta evidência os rotulam como “cartas (produto e acabamento)”. Confirmar formalmente essa semântica em ADR.
+- O máximo de 50 linhas é parâmetro com valor padrão, hipótese, validação pendente; na silver local foram exibidas 21 linhas, portanto o limite não truncou o resultado.
+- `docs/evidencias/T-15_concentracao_valor.txt` contém os testes e o exemplo sintético da chamada direta, mas não uma saída real comparável da silver de 29/11. A conferência acima compara diretamente os agregados da tela com `calcular_concentracao_valor` executada sobre a mesma silver.
+
+=== Validação final dos arquivos Q4 após revisão de estilo ===
+..........                                                               [100%]
+10 passed in 0.13s
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+...................................................                      [100%]
+267 passed in 7.69s
+
+=== Validação final após ajuste do rótulo produto/acabamento ===
+..........                                                               [100%]
+10 passed in 0.14s
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+...................................................                      [100%]
+267 passed in 7.88s
+
+== Correção do rótulo (01/12/2026) ==
+A contagem da T-15 é de produtos: para cada product_id, a função escolhe um acabamento no último dia. O rótulo anterior “produto e acabamento” sugeria que cada combinação era contada separadamente. A escolha do acabamento de menor preço, com desempate pelo nome, permanece hipótese, validação pendente (T-15, docs/evidencias/T-15_concentracao_valor.txt:156).
+
+=== Teste de integração antes da correção dos rótulos ===
+.                                                                        [100%]
+1 passed in 0.34s
+
+=== Mutação temporária: escolher maior acabamento, baseline e teste mutado ===
+--- Baseline sem mutação ---
+.                                                                        [100%]
+1 passed in 0.10s
+--- Mutação: escolher maior preço em vez do menor ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_lista_p4_usa_acabamento_de_menor_preco_escolhido_pela_t15 ________
+
+    def test_lista_p4_usa_acabamento_de_menor_preco_escolhido_pela_t15():
+        fatos = [
+            preco(20, D2, 7, 7, acabamento="Holofoil"),
+            preco(20, D2, 4, 4, acabamento="Reverse Holo"),
+            preco(20, D2, 4, 4, acabamento="Normal"),
+        ]
+        produtos = [produto(20)]
+    
+        resultado = preparar(fatos, produtos, moeda="usd")
+    
+>       assert resultado["acabamentos_escolhidos"] == {20: "Normal"}
+E       AssertionError: assert {20: 'Holofoil'} == {20: 'Normal'}
+E         
+E         Differing items:
+E         {20: 'Holofoil'} != {20: 'Normal'}
+E         Use -v to get more diff
+
+tests/test_dashboard_q4.py:180: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q4.py::test_lista_p4_usa_acabamento_de_menor_preco_escolhido_pela_t15
+1 failed in 0.10s
+Falha discriminante confirmada (exit=1).
+
+=== Novos rótulos e acabamento exibido ===
+Contagem/subtítulo: “Produtos que somam 80% do valor”. Nota: “Valor de cada produto = acabamento de menor preço no último dia (regra da T-15; hipótese, validação pendente).” Cada item identifica “Acabamento usado no valor”. A participação por raridade também é rotulada em produtos. Nenhum cálculo foi alterado.
+
+=== py_compile ===
+
+=== grep solicitado (nenhuma ocorrência esperada) ===
+
+=== Suíte completa projeto_final ===
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+....................................................                     [100%]
+268 passed in 7.84s
