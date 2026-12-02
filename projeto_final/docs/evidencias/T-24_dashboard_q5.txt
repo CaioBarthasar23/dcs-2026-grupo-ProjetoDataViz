@@ -1,0 +1,299 @@
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_dashboard_q5.py __________________
+ImportError while importing test module '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_dashboard_q5.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_dashboard_q5.py:6: in <module>
+    from dashboard.p5 import preparar_retorno_risco_p5
+E   ModuleNotFoundError: No module named 'dashboard.p5'
+=========================== short test summary info ============================
+ERROR tests/test_dashboard_q5.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.40s
+...F.......F                                                             [100%]
+=================================== FAILURES ===================================
+__________________ test_limite_alternativo_e_repassado_a_t16 ___________________
+
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_limite_alternativo_e_repassado_a_t16(entradas):
+>       resultado = _preparar(entradas, moeda="usd", limite_usd=6)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_q5.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+moeda = 'usd', kwargs = {'limite_usd': 6}
+
+    def _preparar(entradas, moeda="brl", **kwargs):
+        fatos, produtos = entradas
+>       return preparar_retorno_risco_p5(
+            fatos,
+            produtos,
+            moeda=moeda,
+            **kwargs,
+        )
+E       TypeError: preparar_retorno_risco_p5() got an unexpected keyword argument 'limite_usd'
+
+tests/test_dashboard_q5.py:82: TypeError
+_______________________ test_limite_negativo_e_recusado ________________________
+
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_limite_negativo_e_recusado(entradas):
+        with pytest.raises(ValueError, match="não negativo"):
+>           _preparar(entradas, limite_usd=-1)
+
+tests/test_dashboard_q5.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+moeda = 'brl', kwargs = {'limite_usd': -1}
+
+    def _preparar(entradas, moeda="brl", **kwargs):
+        fatos, produtos = entradas
+>       return preparar_retorno_risco_p5(
+            fatos,
+            produtos,
+            moeda=moeda,
+            **kwargs,
+        )
+E       TypeError: preparar_retorno_risco_p5() got an unexpected keyword argument 'limite_usd'
+
+tests/test_dashboard_q5.py:82: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_limite_alternativo_e_repassado_a_t16
+FAILED tests/test_dashboard_q5.py::test_limite_negativo_e_recusado - TypeErro...
+2 failed, 10 passed in 0.16s
+............                                                             [100%]
+12 passed in 0.13s
+.............                                                            [100%]
+13 passed in 0.15s
+
+### Mutação 1: fronteira estrita > trocada por inclusiva >=
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.03s
+Mutação (exit 1):
+
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_fronteira_usd_5_exclui_igual_e_inclui_acima(entradas):
+        resultado = _preparar(entradas, moeda="usd")
+        ids = {row["product_id"] for row in resultado["series"]}
+    
+>       assert 2 not in ids
+E       assert 2 not in {1, 2, 3, 4, 5}
+
+tests/test_dashboard_q5.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_fronteira_usd_5_exclui_igual_e_inclui_acima
+1 failed in 0.17s
+
+### Mutação 2: filtro USD trocado por filtro em BRL no modo R$
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.04s
+Mutação (exit 1):
+
+    def test_filtro_permanece_em_usd_nos_dois_modos(entradas):
+        brl = _preparar(entradas, moeda="brl")
+        usd = _preparar(entradas, moeda="usd")
+        ids_brl = {row["product_id"] for row in brl["series"]}
+        ids_usd = {row["product_id"] for row in usd["series"]}
+    
+>       assert 3 in ids_brl
+E       assert 3 in {1, 2, 4, 5, 6}
+
+tests/test_dashboard_q5.py:120: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_filtro_permanece_em_usd_nos_dois_modos
+1 failed in 0.13s
+
+### Mutação 3: Code Card excluída da saída T-16
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.04s
+Mutação (exit 1):
+
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_code_card_incluida_e_contada_conforme_t16(entradas):
+        resultado = _preparar(entradas, moeda="usd")
+>       code_card = next(
+            row for row in resultado["series"] if row["product_id"] == 4
+        )
+E       StopIteration
+
+tests/test_dashboard_q5.py:138: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_code_card_incluida_e_contada_conforme_t16
+1 failed in 0.13s
+
+### Mutação 4: desvio amostral trocado por populacional
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.02s
+Mutação (exit 1):
+        assert serie["quantidade_retornos"] == 2
+>       assert serie["desvio_padrao_retornos_diarios"] == pytest.approx(
+            0.31819805153394637
+        )
+E       assert 0.225 == 0.31819805153394637 ± 3.2e-07
+E         
+E         comparison failed
+E         Obtained: 0.225
+E         Expected: 0.31819805153394637 ± 3.2e-07
+
+tests/test_dashboard_q5.py:98: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_retorno_periodo_e_desvio_amostral_por_carta
+1 failed in 0.10s
+
+### Mutação 5: datas ausentes interpoladas por zero
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.03s
+Trecho de preenchimento da mutação 5 não é único ou não foi encontrado.
+
+### Reexecução da mutação de lacuna
+A tentativa anterior não foi aplicada porque o alvo continha quatro espaços de indentação adicionais; nenhum teste mutado foi executado. Repetindo o mesmo baseline com o trecho exato do loop.
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.02s
+Mutação: calendário completo e lacunas preenchidas com zero (exit 1):
+            produtos,
+            moeda="usd",
+        )
+        serie = next(
+            row for row in resultado["series"] if row["product_id"] == 1
+        )
+    
+>       assert resultado["resultado_t16"]["cobertura"]["quantidade_datas"] == 2
+E       assert 4 == 2
+
+tests/test_dashboard_q5.py:191: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_data_globalmente_ausente_nao_cria_observacao
+1 failed in 0.31s
+Resultado: baseline passou e a mutação real falhou.
+
+### Mutação 6: modo USD usando preços BRL
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.02s
+Mutação (exit 1):
+        serie_brl = next(row for row in brl["series"] if row["product_id"] == 1)
+        serie_usd = next(row for row in usd["series"] if row["product_id"] == 1)
+    
+>       assert serie_usd["retorno_no_periodo"] == pytest.approx(-0.1)
+E       assert 0.26 == -0.1 ± 1.0e-07
+E         
+E         comparison failed
+E         Obtained: 0.26
+E         Expected: -0.1 ± 1.0e-07
+
+tests/test_dashboard_q5.py:203: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_alternador_muda_unidade_e_valores - a...
+1 failed in 0.25s
+Resultado: baseline passou e a mutação falhou no teste-alvo.
+Fonte somente leitura: data_local/silver
+Caminhos lidos:
+  data_local/silver/produto/group_id=23651/produto.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+  data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+
+Moeda=brl; saída T-16 direta == preparo P5: True
+Período=2026-10-31 a 2026-11-29; cobertura={'primeira_data': datetime.date(2026, 10, 31), 'ultima_data': datetime.date(2026, 11, 29), 'quantidade_datas': 26}
+Séries elegíveis=32; excluídas total=395; excluídas pelo filtro=394; sem desvio por retornos insuficientes=0
+Exclusões por motivo={'sem_preco_no_primeiro_dia': 0, 'sem_preco_no_ultimo_dia': 1, 'preco_inicial_nao_maior_que_minimo': 394}
+Code Card elegível: 0 product_id distintos, 0 séries
+Top retornos:
+  product_id=589984 acabamento=Holofoil retorno=0.6632513052 desvio=0.06210064660979183 n_retornos=25 code_card=False
+  product_id=589983 acabamento=Holofoil retorno=0.6114501583 desvio=0.11092946530989065 n_retornos=25 code_card=False
+  product_id=589944 acabamento=Holofoil retorno=0.1368821845 desvio=0.02556485475390704 n_retornos=25 code_card=False
+  product_id=593857 acabamento=Holofoil retorno=0.1003276322 desvio=0.02254022420016805 n_retornos=25 code_card=False
+  product_id=590024 acabamento=Holofoil retorno=0.0574260710 desvio=0.0362463246589047 n_retornos=25 code_card=False
+Top desvios:
+  product_id=589983 acabamento=Holofoil retorno=0.6114501583 desvio=0.11092946530989065 n_retornos=25 code_card=False
+  product_id=589984 acabamento=Holofoil retorno=0.6632513052 desvio=0.06210064660979183 n_retornos=25 code_card=False
+  product_id=589857 acabamento=Holofoil retorno=-0.1709704022 desvio=0.04818689221619598 n_retornos=25 code_card=False
+  product_id=589975 acabamento=Holofoil retorno=0.0304454210 desvio=0.037307512106322244 n_retornos=25 code_card=False
+  product_id=589888 acabamento=Holofoil retorno=-0.0719343380 desvio=0.037086297404083875 n_retornos=25 code_card=False
+
+Moeda=usd; saída T-16 direta == preparo P5: True
+Período=2026-10-31 a 2026-11-29; cobertura={'primeira_data': datetime.date(2026, 10, 31), 'ultima_data': datetime.date(2026, 11, 29), 'quantidade_datas': 26}
+Séries elegíveis=32; excluídas total=395; excluídas pelo filtro=394; sem desvio por retornos insuficientes=0
+Exclusões por motivo={'sem_preco_no_primeiro_dia': 0, 'sem_preco_no_ultimo_dia': 1, 'preco_inicial_nao_maior_que_minimo': 394}
+Code Card elegível: 0 product_id distintos, 0 séries
+Top retornos:
+  product_id=589984 acabamento=Holofoil retorno=0.6266996292 desvio=0.06063859970656861 n_retornos=25 code_card=False
+  product_id=589983 acabamento=Holofoil retorno=0.5760368664 desvio=0.1057955223331977 n_retornos=25 code_card=False
+  product_id=589944 acabamento=Holofoil retorno=0.1118980170 desvio=0.022666802534147486 n_retornos=25 code_card=False
+  product_id=593857 acabamento=Holofoil retorno=0.0761467890 desvio=0.020550559910590578 n_retornos=25 code_card=False
+  product_id=590024 acabamento=Holofoil retorno=0.0341880342 desvio=0.02690882331478991 n_retornos=25 code_card=False
+Top desvios:
+  product_id=589983 acabamento=Holofoil retorno=0.5760368664 desvio=0.1057955223331977 n_retornos=25 code_card=False
+  product_id=589984 acabamento=Holofoil retorno=0.6266996292 desvio=0.06063859970656861 n_retornos=25 code_card=False
+  product_id=589857 acabamento=Holofoil retorno=-0.1891891892 desvio=0.04362634900202888 n_retornos=25 code_card=False
+  product_id=590063 acabamento=Holofoil retorno=-0.0678496868 desvio=0.03413046860224534 n_retornos=25 code_card=False
+  product_id=589975 acabamento=Holofoil retorno=0.0078003120 desvio=0.02932709673596312 n_retornos=25 code_card=False
+
+Conferência manual independente de duas séries:
+product_id=589984, acabamento=Holofoil, moeda=usd: preços inicial/final=8.09/13.16; retorno manual=0.626699629172, T-16=0.626699629172; retornos diários=25, desvio manual=0.060638599707, T-16=0.060638599707
+  lista de retornos diários usada: [-0.022249690976514216, -0.010113780025284451, 0.024265644955300127, -0.03865336658354115, 0.04669260700389105, -0.006195786864931847, 0.11097256857855362, -0.028058361391694726, -0.05658198614318707, -0.009791921664626682, 0.019777503090234856, 0.14909090909090908, -0.049578059071729956, -0.05549389567147614, 0.024676850763807285, 0.0034403669724770644, -0.036571428571428574, 0.08185053380782918, 0.006578947368421052, 0.09368191721132897, 0.1205179282868526, 0.014222222222222223, 0.13321647677475898, 0.014694508894044857, 0.003048780487804878]
+product_id=589983, acabamento=Holofoil, moeda=brl: preços inicial/final=35.288106/56.865024; retorno manual=0.611450158305, T-16=0.611450158305; retornos diários=25, desvio manual=0.110929465310, T-16=0.110929465310
+  lista de retornos diários usada: [-0.03379416282642089, -0.02225755166931626, -0.03938852357567604, 0.11686719113184234, -0.10059468017159055, 0.16962550167890791, -0.0014619883040935672, -0.11566617862371878, 0.047227944619209684, 0.2837859199490477, -0.11870903033993635, 0.056718616632118066, -0.023207851564794026, 0.04033379694019484, 0.06951871657753998, 0.04469033125707814, 0.031239826388430248, 0.28106921827498277, -0.06572525305831682, 0.020202020202020204, 0.11683168316831684, -0.0398936170212766, 0.08192526773714323, -0.15973958980348726, -0.019120458891013468]
+python -m py_compile dashboard/app_p5.py: exit code 0
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+............                                                             [100%]
+300 passed in 13.81s
+
+### Perguntas abertas para registrar em ADR
+
+- Confirmar se, na pergunta 5, Code Card deve permanecer incluída conforme a
+  T-16 atual; a conferência local não encontrou Code Card elegível acima do
+  limite de US$ 5.
+- Confirmar a cotação de compra do conversor ASOF para resultados em R$.
+- Confirmar se a expressão "retornos diários" significa retornos entre datas
+  observadas adjacentes, como calcula a T-16, ou se deve haver outra regra para
+  datas sem coleta. A tela não preenche essas datas.
+- Confirmar a apresentação de cartas com retornos insuficientes: a implementação
+  mantém a série elegível, exibe desvio nulo e contabiliza-a separadamente.
+- Confirmar se o limite interativo de linhas (padrão 50) e a ordenação por
+  retorno decrescente devem ser decisões permanentes; ambos estão marcados como
+  hipótese, validação pendente.
