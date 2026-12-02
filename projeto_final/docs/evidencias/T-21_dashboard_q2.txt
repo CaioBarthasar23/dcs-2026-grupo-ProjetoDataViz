@@ -1,0 +1,327 @@
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_dashboard_q2.py __________________
+ImportError while importing test module '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_dashboard_q2.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_dashboard_q2.py:6: in <module>
+    from dashboard.p2 import preparar_comparacao_p2
+E   ModuleNotFoundError: No module named 'dashboard.p2'
+=========================== short test summary info ============================
+ERROR tests/test_dashboard_q2.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.46s
+.........                                                                [100%]
+9 passed in 0.19s
+Fonte somente leitura: data_local/silver
+Caminhos lidos:
+  data_local/silver/produto/group_id=23651/produto.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+  data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+
+Moeda: brl; T-13 direta == saída p2: True
+Período observado: 2026-10-31 a 2026-11-29
+Data-base: 2026-10-31; datas observadas: 26
+primeiro: data=2026-10-31 índice_selados=100.00000000 índice_cartas=100.00000000 quantidade_selados=25 quantidade_cartas=79 carregados_selados=0 carregados_cartas=0
+último: data=2026-11-29 índice_selados=102.91910318 índice_cartas=92.72664529 quantidade_selados=25 quantidade_cartas=79 carregados_selados=1 carregados_cartas=0
+Pares selecionados: selados=25 (25 product_id distintos); cartas=79 (79 product_id distintos)
+Pares excluídos: {'sem produto na dimensão': 0, 'tipo ou raridade fora da cesta da T-13': 348, 'sem preço não nulo na data-base e moeda escolhida': 2}
+Dimensão informativa: cartas sem raridade=0; raridades fora da lista=183; Code Card (subconjunto)=10
+Traceback (most recent call last):
+  File "<stdin>", line 51, in <module>
+AssertionError
+.........                                                                [100%]
+9 passed in 0.15s
+
+### Conferência real: repetição com tolerância numérica apropriada
+A asserção inicial com igualdade exata de ponto flutuante falhou após imprimir os índices, embora a saída p2 fosse idêntica à saída direta T-13. A verificação abaixo usa math.isclose para validar a base 100 sem exigir igualdade binária exata.
+Fonte somente leitura: data_local/silver
+Caminhos lidos:
+  data_local/silver/produto/group_id=23651/produto.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+  data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+  data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+
+Moeda: brl; T-13 direta == saída p2: True
+Período observado: 2026-10-31 a 2026-11-29
+Data-base: 2026-10-31; datas observadas: 26
+primeiro: data=2026-10-31 índice_selados=100.00000000 índice_cartas=100.00000000 quantidade_selados=25 quantidade_cartas=79 carregados_selados=0 carregados_cartas=0
+último: data=2026-11-29 índice_selados=102.91910318 índice_cartas=92.72664529 quantidade_selados=25 quantidade_cartas=79 carregados_selados=1 carregados_cartas=0
+Pares selecionados: selados=25 (25 product_id distintos); cartas=79 (79 product_id distintos)
+Pares excluídos: {'sem produto na dimensão': 0, 'tipo ou raridade fora da cesta da T-13': 348, 'sem preço não nulo na data-base e moeda escolhida': 2}
+Dimensão informativa: cartas sem raridade=0; raridades fora da lista=183; Code Card (subconjunto)=10
+
+Moeda: usd; T-13 direta == saída p2: True
+Período observado: 2026-10-31 a 2026-11-29
+Data-base: 2026-10-31; datas observadas: 26
+primeiro: data=2026-10-31 índice_selados=100.00000000 índice_cartas=100.00000000 quantidade_selados=25 quantidade_cartas=79 carregados_selados=0 carregados_cartas=0
+último: data=2026-11-29 índice_selados=100.77547402 índice_cartas=90.68888090 quantidade_selados=25 quantidade_cartas=79 carregados_selados=1 carregados_cartas=0
+Pares selecionados: selados=25 (25 product_id distintos); cartas=79 (79 product_id distintos)
+Pares excluídos: {'sem produto na dimensão': 0, 'tipo ou raridade fora da cesta da T-13': 348, 'sem preço não nulo na data-base e moeda escolhida': 2}
+Dimensão informativa: cartas sem raridade=0; raridades fora da lista=183; Code Card (subconjunto)=10
+
+### Mutação 1: inclui raridade abaixo de Double Rare
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.10s
+Mutação (exit 1):
+                )
+            )
+    
+        primeira_linha = serie[0]
+        if len(selecionados["selados"]) != primeira_linha["quantidade_selados"]:
+            raise RuntimeError("lista auxiliar de selados diverge da seleção da T-13")
+        if len(selecionados["cartas"]) != primeira_linha["quantidade_cartas"]:
+>           raise RuntimeError("lista auxiliar de cartas diverge da seleção da T-13")
+E           RuntimeError: lista auxiliar de cartas diverge da seleção da T-13
+
+dashboard/p2.py:131: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_elegibilidade_usa_raridades_padrao_da_t13_e_conta_pares
+1 failed in 0.26s
+
+### Mutação 2: altera a data-base da T-13
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.12s
+Mutação (exit 1):
+________________ test_dois_indices_comecam_em_100_na_data_base _________________
+
+entradas = ([{'product_id': 1, 'acabamento': 'Box', 'data': datetime.date(2026, 10, 31), 'market_price': 20, ...}, {'product_id':...ne, ...}, {'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Code Card', 'image_url': 'https://img/6', ...}, ...])
+
+    def test_dois_indices_comecam_em_100_na_data_base(entradas):
+        resultado = _preparar(entradas)
+    
+>       assert resultado["serie_t13"][0]["data"] == D1
+E       assert datetime.date(2026, 11, 3) == datetime.date(2026, 10, 31)
+
+tests/test_dashboard_q2.py:92: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_dois_indices_comecam_em_100_na_data_base
+1 failed in 0.26s
+
+### Mutação 3: usa BRL no modo USD
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.08s
+Mutação (exit 1):
+        assert brl["dados_grafico"][1]["Cartas Double Rare em diante (soma, base 100)"] == pytest.approx(
+            brl["serie_t13"][1]["indice_cartas"]
+        )
+>       assert usd["serie_t13"][1]["indice_cartas"] != pytest.approx(
+            brl["serie_t13"][1]["indice_cartas"]
+        )
+E       assert 193.38842975206612 != 193.38842975206612 ± 1.9e-04
+E        +  where 193.38842975206612 ± 1.9e-04 = <function approx at 0x751d0e42f480>(193.38842975206612)
+E        +    where <function approx at 0x751d0e42f480> = pytest.approx
+
+tests/test_dashboard_q2.py:149: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_alternador_usa_indices_da_moeda_escolhida
+1 failed in 0.23s
+
+### Mutação 4: preenche a data ausente com zero
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.11s
+Mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.17s
+ERRO: a mutação não fez o teste falhar.
+
+### Mutação 5: omite a série de cartas do gráfico
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.08s
+Mutação (exit 1):
+                "Selados (média, base 100)": row["indice_selados"],
+                "Cartas Double Rare em diante (soma, base 100)": row["indice_cartas"],
+            }
+            for row in resultado["serie_t13"]
+        ]
+E       AssertionError: assert [{'data': dat...100)': 200.0}] == [{'data': dat...776859504132}]
+E         
+E         At index 0 diff: {'data': datetime.date(2026, 10, 31), 'Selados (média, base 100)': 100.0} != {'data': datetime.date(2026, 10, 31), 'Selados (média, base 100)': 100.0, 'Cartas Double Rare em diante (soma, base 100)': 100.0}
+E         Use -v to get more diff
+
+tests/test_dashboard_q2.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_duas_series_estao_no_mesmo_grafico_e_eixo_de_datas
+1 failed in 0.21s
+
+### Mutação 6: aplica filtro mínimo de preço não definido para a pergunta 2
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.16s
+Mutação (exit 1):
+                )
+            )
+    
+        primeira_linha = serie[0]
+        if len(selecionados["selados"]) != primeira_linha["quantidade_selados"]:
+            raise RuntimeError("lista auxiliar de selados diverge da seleção da T-13")
+        if len(selecionados["cartas"]) != primeira_linha["quantidade_cartas"]:
+>           raise RuntimeError("lista auxiliar de cartas diverge da seleção da T-13")
+E           RuntimeError: lista auxiliar de cartas diverge da seleção da T-13
+
+dashboard/p2.py:131: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_nao_aplica_filtro_de_preco_e_code_card_nao_altera_cesta
+1 failed in 0.30s
+
+### Mutação 7: inclui Code Card na cesta de cartas
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.13s
+Mutação (exit 1):
+                )
+            )
+    
+        primeira_linha = serie[0]
+        if len(selecionados["selados"]) != primeira_linha["quantidade_selados"]:
+            raise RuntimeError("lista auxiliar de selados diverge da seleção da T-13")
+        if len(selecionados["cartas"]) != primeira_linha["quantidade_cartas"]:
+>           raise RuntimeError("lista auxiliar de cartas diverge da seleção da T-13")
+E           RuntimeError: lista auxiliar de cartas diverge da seleção da T-13
+
+dashboard/p2.py:134: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_nao_aplica_filtro_de_preco_e_code_card_nao_altera_cesta
+1 failed in 0.21s
+
+### Mutação 8: inclui produto sem preço na data-base na lista auxiliar
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.08s
+Mutação (exit 1):
+                )
+            )
+    
+        primeira_linha = serie[0]
+        if len(selecionados["selados"]) != primeira_linha["quantidade_selados"]:
+            raise RuntimeError("lista auxiliar de selados diverge da seleção da T-13")
+        if len(selecionados["cartas"]) != primeira_linha["quantidade_cartas"]:
+>           raise RuntimeError("lista auxiliar de cartas diverge da seleção da T-13")
+E           RuntimeError: lista auxiliar de cartas diverge da seleção da T-13
+
+dashboard/p2.py:128: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_quantidades_selecionadas_coincidem_com_t13_e_linhas_sao_limitadas
+1 failed in 0.30s
+
+### Correção da mutação de lacuna
+A tentativa anterior somente adicionou um import e não modificou os dados; portanto, não foi uma mutação válida. Repetindo o mesmo baseline com uma mutação que insere a data ausente preenchida com zeros.
+Baseline sem mutação (exit 0):
+.                                                                        [100%]
+1 passed in 0.10s
+Mutação real: inserir a data ausente com zero (exit 1):
+    def test_data_sem_coleta_permanece_ausente_sem_interpolacao_ou_zero(entradas):
+        resultado = _preparar(entradas)
+    
+>       assert [row["data"] for row in resultado["dados_grafico"]] == [D1, D2, D4]
+E       assert [datetime.dat...(2026, 11, 3)] == [datetime.dat...(2026, 11, 3)]
+E         
+E         At index 2 diff: datetime.date(2026, 11, 2) != datetime.date(2026, 11, 3)
+E         Left contains one more item: datetime.date(2026, 11, 3)
+E         Use -v to get more diff
+
+tests/test_dashboard_q2.py:129: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q2.py::test_data_sem_coleta_permanece_ausente_sem_interpolacao_ou_zero
+1 failed in 0.19s
+Resultado: baseline passou e a mutação real falhou no teste-alvo.
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 75%]
+.......................................................................  [100%]
+287 passed in 15.74s
+
+## T-21 — implementação e conferências
+
+A preparação está em `dashboard/p2.py` e chama `calcular_comparacao` de `src/selado_vs_cartas.py` (T-13). `dashboard/app_p2.py` carrega somente `data_local/silver` via `carregar_silver`, converte preços com `converter_precos` e usa `st.line_chart`; as funções de preparação não importam Streamlit. Os membros auxiliares são pares `(product_id, acabamento)` e a aplicação verifica que suas quantidades coincidem com as quantidades retornadas pela T-13. A lista é limitada a 50 linhas por cesta (hipótese, validação pendente), mantendo as quantidades totais.
+
+### O que cada teste protege
+
+- `test_dois_indices_comecam_em_100_na_data_base`: falha se a data-base ou a base 100 dos índices da T-13 mudar.
+- `test_elegibilidade_usa_raridades_padrao_da_t13_e_conta_pares`: falha se raridades abaixo de Double Rare ou Code Card entrarem, se a lista pública de raridades divergir, ou se os pares por acabamento não forem contados.
+- `test_duas_series_estao_no_mesmo_grafico_e_eixo_de_datas`: falha se uma das séries for omitida, usar outro eixo de datas ou não vier na mesma estrutura do gráfico.
+- `test_data_sem_coleta_permanece_ausente_sem_interpolacao_ou_zero`: falha se uma data globalmente ausente for criada, interpolada ou preenchida com zero.
+- `test_alternador_usa_indices_da_moeda_escolhida`: falha se o modo USD usar os valores em reais, se o modo BRL usar os valores em dólares ou se as séries não acompanharem a moeda escolhida.
+- `test_nao_aplica_filtro_de_preco_e_code_card_nao_altera_cesta`: falha se um filtro mínimo excluir a carta de US$ 0,50 ou se Code Card/Rare entrar na cesta.
+- `test_produtos_listados_tem_metadados_e_ausencias_sao_none`: falha se product_id, acabamento, imagem/link existentes forem perdidos ou se metadados ausentes deixarem de ser `None`.
+- `test_quantidades_selecionadas_coincidem_com_t13_e_linhas_sao_limitadas`: falha se a lista auxiliar divergir da saída direta da T-13, se produtos sem preço na data-base entrarem, ou se o limite ocultar a quantidade total.
+- `test_resultado_e_deterministico_e_nao_altera_entradas`: falha se as entradas forem alteradas ou chamadas idênticas produzirem resultados diferentes.
+
+### Mutações com baseline
+
+Os resultados reais de cada baseline e mutação estão registrados acima. Em todos os casos comportamentais, o teste isolado passou sem mutação e falhou na cópia temporária mutada: inclusão de Rare; mudança da data-base para o último dia; uso de BRL no modo USD; criação da data ausente com zero; omissão da série de cartas; inclusão de filtro mínimo; inclusão de Code Card; e inclusão na lista auxiliar de um produto sem preço na data-base. A primeira tentativa de mutar a lacuna apenas acrescentou um import e não alterou comportamento; foi identificada como mutação inválida e repetida com inserção real da data ausente preenchida com zero. O baseline repetido passou e a mutação real falhou.
+
+### Conferência somente leitura da silver local
+
+A leitura usou apenas os caminhos `data_local/silver/...` listados na saída acima, sem bucket ou `silver_t08_*`. O intervalo observado foi 2026-10-31 a 2026-11-29, com 26 datas; as lacunas de dia inteiro foram 2026-11-23, 2026-11-24, 2026-11-26 e 2026-11-27. A seleção na data-base teve 25 pares selados (25 product_id distintos) e 79 pares de cartas (79 product_id distintos). Foram excluídos 0 pares sem produto na dimensão, 348 pares fora do tipo/raridade da cesta e 2 pares sem preço não nulo na data-base/moeda selecionada. Na dimensão havia 0 cartas sem raridade, 183 cartas com raridade fora da lista padrão (incluindo Code Card) e 10 Code Cards, subconjunto da contagem anterior.
+
+Em R$, os índices começaram em 100 e terminaram em 102,91910318 (selados) e 92,72664529 (cartas). Em US$, começaram em 100 e terminaram em 100,77547402 (selados) e 90,68888090 (cartas). Para ambas as moedas, a série preparada foi idêntica à saída direta de `calcular_comparacao`; a verificação de base 100 usou tolerância numérica. Há quatro dias ausentes no intervalo e eles permanecem lacunas, não pontos inventados.
+
+A evidência existente `docs/evidencias/T-13_selado_vs_cartas.txt` informa 79 pares de cartas e zero produtos com mais de um acabamento em `data_local/silver_t08_b_retry`. A silver atual (`data_local/silver`) também produziu 79 pares selecionados e 79 product_id distintos; os totais coincidem, embora a evidência anterior cite outra raiz de dados. A evidência da T-13 registra um filtro USD estrito, enquanto esta pergunta segue a decisão confirmada de não aplicar filtro; a divergência com OBJ-02 continua aberta para ADR.
+
+### Pendências de decisão registradas para ADR
+
+- A lista padrão de raridades da T-13 (Double Rare, Illustration Rare, Ultra Rare, Special Illustration Rare e Hyper Rare) e a exclusão de ACE SPEC Rare permanecem hipótese/validação pendente na própria T-13.
+- A conversão para R$ usa `cotacao_compra`, que `src/fx_asof.py` marca como hipótese/validação e ADR pendentes.
+- A decisão de não aplicar filtro mínimo na pergunta 2 diverge da menção genérica a filtro em OBJ-02; conciliar em ADR, sem alterar a regra implementada nesta tela.
+
+### Verificações finais
+
+`python -m pytest -q`: 287 testes passaram (baseline informado: 278; 9 testes novos da T-21). `python -m py_compile dashboard/app_p2.py` terminou com exit code 0 e sem saída. Para abrir a tela, no diretório `projeto_final`: `python -m streamlit run dashboard/app_p2.py`.
