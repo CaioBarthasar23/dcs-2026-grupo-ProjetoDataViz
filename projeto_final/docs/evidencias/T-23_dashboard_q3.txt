@@ -1,0 +1,460 @@
+=== T-23: testes antes da implementação ===
+$ python -m pytest -q tests/test_dashboard_q3.py
+
+==================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_dashboard_q3.py __________________
+ImportError while importing test module '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_dashboard_q3.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_dashboard_q3.py:6: in <module>
+    from dashboard.p3 import preparar_comparacao_p3
+E   ModuleNotFoundError: No module named 'dashboard.p3'
+=========================== short test summary info ============================
+ERROR tests/test_dashboard_q3.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.23s
+
+Exit code antes da implementação: 2
+
+=== Testes T-23 após implementação ===
+$ python -m pytest -q tests/test_dashboard_q3.py
+.......F.                                                                [100%]
+=================================== FAILURES ===================================
+__________ test_quantidade_carregados_e_exibida_sem_alterar_o_indice ___________
+
+    def test_quantidade_carregados_e_exibida_sem_alterar_o_indice():
+        colecoes = {
+            303: {
+                "produto": [_produto(303, 31), _produto(303, 32)],
+                "preco_diario": [
+                    _preco(303, 31, D1, 10),
+                    _preco(303, 31, D2, None),
+                    _preco(303, 31, D3, 12),
+                    _preco(303, 32, D1, 1),
+                    _preco(303, 32, D2, 1.1),
+                    _preco(303, 32, D3, 1.2),
+                ],
+            }
+        }
+        resultado = preparar_comparacao_p3(colecoes, _cambios(), moeda="brl")
+        direto = calcular_comparacao_colecoes(
+            colecoes, _cambios(), moeda="brl", preco_minimo_usd=None
+        )
+    
+        carregado = next(
+            row
+            for row in resultado["quantidade_carregados"]
+            if row["data"] == D2 and row["group_id"] == 303
+        )
+        assert carregado["quantidade_carregados"] == 1
+        assert resultado["series"][303] == direto["series"][303]
+>       assert resultado["series"][303][1]["indice_colecao"] == pytest.approx(
+            100 * (10 * 5 + 1.1 * 6) / (10 * 5 + 1 * 5)
+        )
+E       assert 100.9090909090909 == 102.9090909090909 ± 1.0e-04
+E         
+E         comparison failed
+E         Obtained: 100.9090909090909
+E         Expected: 102.9090909090909 ± 1.0e-04
+
+tests/test_dashboard_q3.py:192: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_quantidade_carregados_e_exibida_sem_alterar_o_indice
+1 failed, 8 passed in 3.86s
+
+Exit code dos testes T-23: 1
+
+=== Correção da expectativa do teste de preço carregado ===
+A primeira execução teve 8 passes e 1 falha porque a expectativa do fixture usava cotação de D2, mas não há boletim D2; o ASOF corretamente reutiliza D1. A asserção foi ajustada para a PTAX efetiva de D1, sem alterar a T-14 nem o código de produção.
+
+=== py_compile e testes T-23 ===
+$ python -m py_compile dashboard/app_p3.py
+
+$ python -m pytest -q tests/test_dashboard_q3.py
+.........                                                                [100%]
+9 passed in 3.62s
+
+Exit code final dos testes T-23: 0
+=== Mutações temporárias fora do repositório: baseline e teste mutado ===
+
+--- (i) remover exclusão Code Card nas duas condições da T-14 ---
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 1.21s
+baseline exit=0
+Teste após mutação:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_code_card_excluida_e_contada_sem_alterar_indice _____________
+
+    def test_code_card_excluida_e_contada_sem_alterar_indice():
+        colecoes_com_code = _colecoes()
+        colecoes_sem_code = deepcopy(colecoes_com_code)
+        colecoes_sem_code[101]["produto"] = [
+            produto
+            for produto in colecoes_sem_code[101]["produto"]
+            if produto["raridade"] != "Code Card"
+        ]
+        colecoes_sem_code[101]["preco_diario"] = [
+            preco
+            for preco in colecoes_sem_code[101]["preco_diario"]
+            if preco["product_id"] != 13
+        ]
+    
+        resultado = _preparar(colecoes_com_code)
+        sem_code = _preparar(colecoes_sem_code)
+    
+        assert resultado["code_cards_dimensao"] == 1
+        assert resultado["code_cards_com_preco_periodo_comum"] == 1
+>       assert resultado["series"][101] == sem_code["series"][101]
+E       AssertionError: assert [{'data': dat... 1012.5, ...}] == [{'data': dat...': 12.5, ...}]
+E         
+E         At index 0 diff: {'data': datetime.date(2026, 10, 9), 'valor': 552.5, 'valor_brl': 552.5, 'valor_usd': 110.5, 'indice_colecao': 100.0, 'quantidade_cartas': 3, 'quantidade_carregados': 0} != {'data': datetime.date(2026, 10, 9), 'valor': 52.5, 'valor_brl': 52.5, 'valor_usd': 10.5, 'indice_colecao': 100.0, 'quantidade_cartas': 2, 'quantidade_carregados': 0}
+E         Use -v to get more diff
+
+tests/test_dashboard_q3.py:137: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_code_card_excluida_e_contada_sem_alterar_indice
+1 failed in 1.35s
+mutated exit=1
+Falha discriminante confirmada.
+
+--- (ii) base PTAX do último dia em vez do primeiro ---
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 1.17s
+baseline exit=0
+Teste após mutação:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_indices_comecam_em_100_na_data_base ___________________
+
+    def test_indices_comecam_em_100_na_data_base():
+        resultado = _preparar()
+    
+        assert resultado["periodo_comum"] == [D1, D3]
+        assert resultado["series"][101][0]["indice_colecao"] == pytest.approx(100)
+        assert resultado["series"][202][0]["indice_colecao"] == pytest.approx(100)
+>       assert resultado["indice_ptax"][0]["indice"] == pytest.approx(100)
+E       assert 71.42857142857143 == 100 ± 1.0e-04
+E         
+E         comparison failed
+E         Obtained: 71.42857142857143
+E         Expected: 100 ± 1.0e-04
+
+tests/test_dashboard_q3.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_indices_comecam_em_100_na_data_base
+1 failed in 1.12s
+mutated exit=1
+Falha discriminante confirmada.
+
+--- (iii) acrescentar filtro de preço mínimo de US$ 1 ---
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 0.92s
+baseline exit=0
+Teste após mutação:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_sem_filtro_usd_inclui_carta_abaixo_de_1 _________________
+
+    def test_sem_filtro_usd_inclui_carta_abaixo_de_1():
+        resultado = _preparar(moeda="usd")
+    
+>       assert resultado["disponiveis"][101]["quantidade_cartas"] == 2
+E       assert 1 == 2
+
+tests/test_dashboard_q3.py:114: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_sem_filtro_usd_inclui_carta_abaixo_de_1
+1 failed in 1.14s
+mutated exit=1
+Falha discriminante confirmada.
+
+--- (iv) usar valores BRL também no modo US$ ---
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 1.11s
+baseline exit=0
+Teste após mutação:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_alternador_brl_usd_recalcula_indices_e_mantem_ptax ____________
+
+    def test_alternador_brl_usd_recalcula_indices_e_mantem_ptax():
+        brl = _preparar(moeda="brl")
+        usd = _preparar(moeda="usd")
+    
+        assert brl["moeda"] == "brl"
+        assert usd["moeda"] == "usd"
+        assert brl["series"][202][-1]["indice_colecao"] == pytest.approx(210)
+>       assert usd["series"][202][-1]["indice_colecao"] == pytest.approx(150)
+E       assert 210.0 == 150 ± 1.5e-04
+E         
+E         comparison failed
+E         Obtained: 210.0
+E         Expected: 150 ± 1.5e-04
+
+tests/test_dashboard_q3.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_alternador_brl_usd_recalcula_indices_e_mantem_ptax
+1 failed in 1.09s
+mutated exit=1
+Falha discriminante confirmada.
+
+--- (v) acrescentar dia ausente ao gráfico com zero ---
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 1.12s
+baseline exit=0
+Marcador de série do gráfico não é único.
+
+Exit code do ensaio de mutações: 1
+
+=== Retentativa das mutações (v) e (vi) ===
+A primeira execução do harness parou antes de aplicar (v), pois o marcador de indentação não correspondia ao arquivo; nenhuma falha foi atribuída à mutação. Marcador corrigido, executando os dois casos restantes com baselines.
+
+--- (v) acrescentar dia ausente ao gráfico com zero ---
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 1.17s
+baseline exit=0
+Teste após mutação:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_dia_sem_coleta_permanece_ausente_sem_interpolacao_ou_zero ________
+
+    def test_dia_sem_coleta_permanece_ausente_sem_interpolacao_ou_zero():
+        resultado = _preparar()
+        datas_grafico = [row["data"] for row in resultado["dados_grafico"]]
+    
+        assert D2 not in resultado["periodo_comum"]
+>       assert D2 not in datas_grafico
+E       assert datetime.date(2026, 10, 10) not in [datetime.date(2026, 10, 9), datetime.date(2026, 10, 10), datetime.date(2026, 10, 11)]
+
+tests/test_dashboard_q3.py:149: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_dia_sem_coleta_permanece_ausente_sem_interpolacao_ou_zero
+1 failed in 0.95s
+mutated exit=1
+Falha discriminante confirmada.
+
+--- (vi) omitir PTAX da estrutura do gráfico ---
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 0.97s
+baseline exit=0
+Teste após mutação:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_ptax_base_100_compartilha_datas_e_estrutura_do_grafico __________
+
+    def test_ptax_base_100_compartilha_datas_e_estrutura_do_grafico():
+        resultado = _preparar()
+        datas_grafico = [row["data"] for row in resultado["dados_grafico"]]
+        datas_ptax = [row["data"] for row in resultado["indice_ptax"]]
+    
+        assert datas_grafico == resultado["periodo_comum"] == datas_ptax
+>       assert "PTAX (R$ por US$), base 100" in resultado["dados_grafico"][0]
+E       AssertionError: assert 'PTAX (R$ por US$), base 100' in {'data': datetime.date(2026, 10, 9), 'group_id=101 (base 100)': 100.0, 'group_id=202 (base 100)': 100.0}
+
+tests/test_dashboard_q3.py:94: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_ptax_base_100_compartilha_datas_e_estrutura_do_grafico
+1 failed in 1.06s
+mutated exit=1
+Falha discriminante confirmada.
+Mutações (v) e (vi) discriminadas com baseline passando.
+
+Exit code retentativa: 0
+
+=== Regra discriminada por cada teste ===
+- test_indices_comecam_em_100_na_data_base: trocar a data-base da PTAX (ou das coleções) faz o índice inicial deixar de ser 100.
+- test_ptax_base_100_compartilha_datas_e_estrutura_do_grafico: omitir PTAX ou desalinhá-la das datas falha a chave, a base e a sequência de datas.
+- test_periodo_comum_e_cobertura_reutilizam_t14: alterar a interseção ou qualquer campo de cobertura diverge da saída direta da T-14.
+- test_sem_filtro_usd_inclui_carta_abaixo_de_1: acrescentar piso exclui a carta de US$ 0,50 ou altera a quantidade/valor da cesta.
+- test_code_card_excluida_e_contada_sem_alterar_indice: retirar a exclusão da T-14 inclui a Code Card de maior valor; as duas contagens também são verificadas.
+- test_dia_sem_coleta_permanece_ausente_sem_interpolacao_ou_zero: criar ponto de calendário ausente no gráfico, inclusive como zero, adiciona D2.
+- test_alternador_brl_usd_recalcula_indices_e_mantem_ptax: usar uma só moeda nos dois modos altera o índice USD esperado; PTAX precisa permanecer igual.
+- test_quantidade_carregados_e_exibida_sem_alterar_o_indice: remover a contagem carregada ou modificar o índice ao expor a contagem falha; valores também são conferidos com a T-14 direta.
+- test_preparo_nao_muta_entradas_e_e_deterministico: mutação das entradas ou saída não determinística falha as comparações repetidas.
+=== Conferência real: silver local, somente leitura ===
+Caminhos lidos:
+- data_local/silver/produto/group_id=23651/produto.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+- data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+- data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+group_id disponíveis: [23651]
+
+Moeda=brl; group_id=23651
+Período comum: 2026-10-31 a 2026-11-29
+Cobertura T-14: {'dias_com_preco': 26, 'dias_periodo_comum': 26, 'proporcao_dias': 1.0, 'linhas_preco_periodo': 11723}
+Índice inicial: {'data': datetime.date(2026, 10, 31), 'valor': 5743.450935999997, 'índice': 99.99999999999994, 'carregados': 0}
+Índice final: {'data': datetime.date(2026, 11, 29), 'valor': 5356.009087999995, 'índice': 93.25419765368733, 'carregados': 0}
+PTAX base 100 inicial/final: {'inicial': {'data': datetime.date(2026, 10, 31), 'valor_ptax': 5.4206, 'indice': 100.0}, 'final': {'data': datetime.date(2026, 11, 29), 'valor_ptax': 5.5424, 'indice': 102.24698372873851}}
+Code Cards na dimensão: 10
+Code Cards com preço não nulo no período comum: 10
+Séries e PTAX iguais à chamada direta da T-14: sim
+
+Moeda=usd; group_id=23651
+Período comum: 2026-10-31 a 2026-11-29
+Cobertura T-14: {'dias_com_preco': 26, 'dias_periodo_comum': 26, 'proporcao_dias': 1.0, 'linhas_preco_periodo': 11723}
+Índice inicial: {'data': datetime.date(2026, 10, 31), 'valor': 1059.5600000000002, 'índice': 100.00000000000001, 'carregados': 0}
+Índice final: {'data': datetime.date(2026, 11, 29), 'valor': 966.3700000000002, 'índice': 91.20483974479976, 'carregados': 0}
+PTAX base 100 inicial/final: {'inicial': {'data': datetime.date(2026, 10, 31), 'valor_ptax': 5.4206, 'indice': 100.0}, 'final': {'data': datetime.date(2026, 11, 29), 'valor_ptax': 5.5424, 'indice': 102.24698372873851}}
+Code Cards na dimensão: 10
+Code Cards com preço não nulo no período comum: 10
+Séries e PTAX iguais à chamada direta da T-14: sim
+Conferência concluída; valores são a saída dos dados locais, sem valores esperados inventados.
+
+Exit code conferência real: 0
+=== Compatibilidade dos dados do gráfico com Streamlit instalado ===
+Streamlit: 1.67.0
+Dados aceitos como tabela: (26, 3)
+Colunas: ['data', 'group_id=23651 (base 100)', 'PTAX (R$ por US$), base 100']
+
+Exit code compatibilidade do gráfico: 0
+
+=== Teste adicional: quantidade_carregados na tela ===
+$ python -m pytest -q tests/test_dashboard_q3.py::test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico
+.                                                                        [100%]
+1 passed in 1.50s
+
+Exit code do teste de exibição: 0
+=== Mutação extra: remover a tabela quantity_carregados da tela ===
+Baseline sem mutação:
+.                                                                        [100%]
+1 passed in 1.41s
+baseline exit=0
+Teste após mutação:
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aad2c0c7e10>
+
+    def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypatch):
+        from dashboard import app_p3
+    
+        cambios = [
+            {"data": D1, "cotacao_compra": 5.0, "cotacao_venda": 5.1},
+            {"data": D3, "cotacao_compra": 7.0, "cotacao_venda": 7.1},
+        ]
+        productos = [_produto(303, 31), _produto(303, 32)]
+        precos = [
+            _preco(303, 31, D1, 10),
+            _preco(303, 31, D2, None),
+            _preco(303, 31, D3, 12),
+            _preco(303, 32, D1, 1),
+            _preco(303, 32, D2, 1.1),
+            _preco(303, 32, D3, 1.2),
+        ]
+        colecoes = {
+            303: {"produto": productos, "preco_diario": precos},
+        }
+        direto = calcular_comparacao_colecoes(
+            colecoes, cambios, moeda="brl", preco_minimo_usd=None
+        )
+    
+        class FakeStreamlit:
+            def __init__(self):
+                self.dataframes = []
+                self.chart = None
+    
+            def __getattr__(self, nome):
+                if nome == "radio":
+                    return lambda *args, **kwargs: "R$"
+                if nome == "dataframe":
+                    return lambda data, **kwargs: self.dataframes.append(data)
+                if nome == "line_chart":
+                    return lambda data, **kwargs: setattr(self, "chart", data)
+                return lambda *args, **kwargs: None
+    
+        fake_st = FakeStreamlit()
+        monkeypatch.setattr(app_p3, "st", fake_st)
+        monkeypatch.setattr(
+            app_p3,
+            "carregar_silver",
+            lambda raiz: {
+                "produtos": productos,
+                "precos": precos,
+                "cambios": cambios,
+                "caminhos": [],
+            },
+        )
+    
+        app_p3.main()
+    
+>       tabela_carregados = next(
+            table
+            for table in fake_st.dataframes
+            if table and "quantidade_carregados" in table[0]
+        )
+E       StopIteration
+
+tests/test_dashboard_q3.py:249: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico
+1 failed in 1.56s
+mutated exit=1
+Falha discriminante confirmada.
+
+Exit code mutação da exibição: 0
+
+=== Decisões do aluno e perguntas abertas para ADR ===
+- A dependência T-14 foi usada conforme decisão do aluno; a caixa [ ] em specs/tasks.md:38 permanece sem alteração, pois a marcação é do aluno.
+- Só a SV08 (group_id=23651) está na silver local; outras coleções da turma não foram lidas. Consulta a outras fontes/coleções fica para o aluno e o professor.
+- A T-14 carrega último preço por carta em dias ausentes e contabiliza quantidade_carregados; isso foi mantido e exposto, conforme decisão do aluno. A divergência com a regra geral de lacuna declarada fica aberta para ADR. Datas sem nenhuma coleta permanecem fora da série, sem interpolação ou zero.
+- A PTAX base 100 permanece visível no modo US$; a interpretação do alternador para essa série fica marcada como hipótese, validação pendente.
+- OBJ-03 menciona filtro mínimo em dólar, mas a tarefa/T-23 pede sem filtro; foi usado preco_minimo_usd=None e a divergência fica aberta, sem alteração da spec.
+- A evidência da T-14 contém saída sintética da função e informa que os dados de outras coleções não foram obtidos; a conferência real abaixo compara diretamente com a T-14, não com valores reais anteriores da evidência.
+- A cobertura real é 26/26 no período comum (proporção 1,0); como denominador são apenas datas do período comum, dias sem partição entre elas não entram na cobertura. As séries disponíveis não permitem comparar valorização entre coleções. O índice inicial aparece com pequenas diferenças de ponto flutuante em relação a 100.
+
+=== py_compile final ===
+$ python -m py_compile dashboard/app_p3.py
+py_compile exit=0
+
+=== Suíte completa projeto_final ===
+$ python -m pytest -q
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 77%]
+..............................................................           [100%]
+278 passed in 11.33s
+
+Suíte exit=0
+
+=== Testes direcionados T-23 ===
+$ python -m pytest -q tests/test_dashboard_q3.py
+..........                                                               [100%]
+10 passed in 4.51s
+
+Testes direcionados exit=0
