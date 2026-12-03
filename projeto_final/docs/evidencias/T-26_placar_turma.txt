@@ -1,0 +1,1283 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 328 items
+
+tests/test_collection_comparison.py .............                        [  3%]
+tests/test_collector.py ....................                             [ 10%]
+tests/test_dashboard_q1.py ..............                                [ 14%]
+tests/test_dashboard_q2.py .........                                     [ 17%]
+tests/test_dashboard_q3.py ..........                                    [ 20%]
+tests/test_dashboard_q4.py ...........                                   [ 23%]
+tests/test_dashboard_q5.py .................                             [ 28%]
+tests/test_decomposition.py .........                                    [ 31%]
+tests/test_fx_asof.py .....                                              [ 32%]
+tests/test_gold_schema.py ........                                       [ 35%]
+tests/test_pipeline.py ...........                                       [ 38%]
+tests/test_portfolio_dashboard.py .............                          [ 42%]
+tests/test_portfolio_returns.py .................                        [ 47%]
+tests/test_portfolio_selection.py .............................          [ 56%]
+tests/test_prefix_isolation.py .......                                   [ 58%]
+tests/test_ptax_backfill.py .......                                      [ 60%]
+tests/test_rare_basket_stability.py ....                                 [ 62%]
+tests/test_retroactive_load.py .......                                   [ 64%]
+tests/test_return_risk_metrics.py ........................               [ 71%]
+tests/test_s3_timeouts.py ..                                             [ 72%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 75%]
+tests/test_secrets_not_versioned.py ..........                           [ 78%]
+tests/test_silver.py ...............................                     [ 88%]
+tests/test_silver_prefix.py ........                                     [ 90%]
+tests/test_silver_retro_catalog.py .........                             [ 93%]
+tests/test_tcgcsv_limits.py .                                            [ 93%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 328 passed in 57.61s =============================
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_class_leaderboard.py _______________
+ImportError while importing test module '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_class_leaderboard.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_class_leaderboard.py:8: in <module>
+    from dashboard import p_placar
+E   ImportError: cannot import name 'p_placar' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/test_class_leaderboard.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.28s
+F.FF......                                                               [100%]
+=================================== FAILURES ===================================
+______ test_scoreboard_counts_strict_wins_separately_for_each_fee_variant ______
+
+    def test_scoreboard_counts_strict_wins_separately_for_each_fee_variant():
+        result = p_placar.preparar_placar(_class_contract())
+    
+>       assert result["vitorias"][NO_FEE]["selado_sobre_cdi"]["vitorias"] == 2
+E       assert 1 == 2
+
+tests/test_class_leaderboard.py:82: AssertionError
+___________ test_drawdown_table_is_grouped_by_wallet_and_fee_variant ___________
+
+    def test_drawdown_table_is_grouped_by_wallet_and_fee_variant():
+        result = p_placar.preparar_placar(_class_contract())
+    
+        sealed = result["perdas_maximas"][NO_FEE]["selado"]
+        assert [row["group_id"] for row in sealed["por_colecao"]] == [101, 202, 303]
+>       assert sealed["por_colecao"][0]["perda_maxima"] == Decimal("0.000000")
+E       AssertionError: assert Decimal('0.018182') == Decimal('0.000000')
+E        +  where Decimal('0.000000') = Decimal('0.000000')
+
+tests/test_class_leaderboard.py:105: AssertionError
+_____ test_missing_wallet_is_not_zero_or_a_win_and_is_reported_in_coverage _____
+
+    def test_missing_wallet_is_not_zero_or_a_win_and_is_reported_in_coverage():
+        rows = _class_contract(missing=(303, "cesta_raras"))
+        result = p_placar.preparar_placar(rows)
+    
+        coverage = {item["group_id"]: item for item in result["cobertura"]}
+        assert coverage[303]["carteiras_ausentes"] == ("cesta_raras",)
+        wins = result["vitorias"][NO_FEE]["cesta_raras_sobre_dolar"]
+        assert 303 not in wins["comparaveis"]
+        assert wins["total_comparavel"] == 2
+>       assert wins["vitorias"] == 0
+E       assert 1 == 0
+
+tests/test_class_leaderboard.py:119: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_scoreboard_counts_strict_wins_separately_for_each_fee_variant
+FAILED tests/test_class_leaderboard.py::test_drawdown_table_is_grouped_by_wallet_and_fee_variant
+FAILED tests/test_class_leaderboard.py::test_missing_wallet_is_not_zero_or_a_win_and_is_reported_in_coverage
+3 failed, 7 passed in 0.18s
+..........                                                               [100%]
+10 passed in 0.11s
+....F.......                                                             [100%]
+=================================== FAILURES ===================================
+_____________ test_null_contract_value_is_not_zero_and_is_reported _____________
+
+    def test_null_contract_value_is_not_zero_and_is_reported():
+        rows = _class_contract()
+        rows.append(
+            {
+                "data": START,
+                "group_id": 404,
+                "carteira": "selado",
+                "valor_brl": None,
+                "retorno_acumulado": None,
+                "taxa_venda": NO_FEE,
+            }
+        )
+>       result = p_placar.preparar_placar(rows)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_class_leaderboard.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dashboard/p_placar.py:176: in preparar_placar
+    inicio = max(min(datas) for datas in datas_por_grupo.values())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <dict_valueiterator object at 0x7da48d6f9fd0>
+
+>   inicio = max(min(datas) for datas in datas_por_grupo.values())
+                 ^^^^^^^^^^
+E   ValueError: min() iterable argument is empty
+
+dashboard/p_placar.py:176: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_null_contract_value_is_not_zero_and_is_reported
+1 failed, 11 passed in 0.25s
+............                                                             [100%]
+12 passed in 0.05s
+.............                                                            [100%]
+13 passed in 0.15s
+READ_ONLY_ROOT=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/produto/group_id=23651/produto.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/cdi_diario/group_id=23651/cdi.parquet
+FIRST_DATE=2026-10-31 LATEST_DATE=2026-12-02 PRICE_DAYS=28
+CLASS_SCOREBOARD=unavailable locally; group_id=23651 is own collection only
+FINAL wallet=selado fee=0 value=1023.88 return=0.023880 max_drawdown=0.055949 panel_equal=True drawdown_equal=True
+FINAL wallet=selado fee=0.15 value=923.35 return=-0.076650 max_drawdown=0.052799 panel_equal=True drawdown_equal=True
+FINAL wallet=cesta_raras fee=0 value=1040.55 return=0.040550 max_drawdown=0.033524 panel_equal=True drawdown_equal=True
+FINAL wallet=cesta_raras fee=0.15 value=954.03 return=-0.045970 max_drawdown=0.031039 panel_equal=True drawdown_equal=True
+FINAL wallet=propria fee=0 value=1021.47 return=0.021470 max_drawdown=0.060778 panel_equal=True drawdown_equal=True
+FINAL wallet=propria fee=0.15 value=910.11 return=-0.089890 max_drawdown=0.058022 panel_equal=True drawdown_equal=True
+FINAL wallet=dolar fee=0 value=1031.25 return=0.031250 max_drawdown=0.058739 panel_equal=True drawdown_equal=True
+FINAL wallet=dolar fee=0.15 value=1031.25 return=0.031250 max_drawdown=0.058739 panel_equal=True drawdown_equal=True
+FINAL wallet=cdi fee=0 value=1010.21 return=0.010210 max_drawdown=0.000000 panel_equal=True drawdown_equal=True
+FINAL wallet=cdi fee=0.15 value=1010.21 return=0.010210 max_drawdown=0.000000 panel_equal=True drawdown_equal=True
+T18_EVIDENCE date=2026-11-21 wallet=selado fee=0 direct=1069.15 evidence=1069.15 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=cesta_raras fee=0 direct=1051.72 evidence=1051.72 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=propria fee=0 direct=1079.51 evidence=1079.51 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=dolar fee=0 direct=1086.16 evidence=1086.16 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=cdi fee=0 direct=1006.62 evidence=1006.62 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=selado fee=0.15 direct=961.64 evidence=961.64 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=cesta_raras fee=0.15 direct=963.28 evidence=963.28 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=propria fee=0.15 direct=959.29 evidence=959.29 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=dolar fee=0.15 direct=1086.16 evidence=1086.16 equal=True
+T18_EVIDENCE date=2026-11-21 wallet=cdi fee=0.15 direct=1006.62 evidence=1006.62 equal=True
+
+## T-26 — registro da implementação
+
+Arquivos novos: `dashboard/p_placar.py`, `dashboard/app_placar.py`,
+`tests/test_class_leaderboard.py`. Nenhum arquivo existente foi alterado.
+O preparo chama `dashboard.p_carteiras.preparar_painel_carteiras`, que por
+sua vez delega a seleção à T-17 e a valorização/métricas à
+`src.valor_carteiras.calcular_valor_carteiras` (T-18). A comparação das
+coleções usa o contrato RF-13; o drawdown é calculado a partir de
+`valor_brl`, conferido contra T-18 e marcado como hipótese conforme ADR-011.
+Variantes sem taxa e com 15% são mantidas separadas; a taxa permanece
+hipótese, validação pendente (ADR-007). Não há leitura nem publicação em
+bucket: `ler_bucket()` e `publicar_bucket()` recusam explicitamente.
+
+### Testes
+
+O primeiro pytest dos testes novos foi registrado acima antes da implementação:
+falhou na coleta porque `dashboard.p_placar` ainda não existia. Os três
+primeiros erros de expectativa e a falha intermediária do teste de nulo
+também estão registrados acima; foram corrigidos nos fixtures/implementação.
+Resultado final focado: `13 passed`.
+
+Cada teste e a regressão que o faria falhar:
+
+| Teste | Alteração que deve fazê-lo falhar |
+|---|---|
+| `test_scoreboard_counts_strict_wins_separately_for_each_fee_variant` | Inverter `>` para `<` na comparação das vitórias ou misturar as variantes da taxa. |
+| `test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups` | Contar empate como vitória ou omitir coleções empatadas no drawdown mínimo. |
+| `test_drawdown_table_is_grouped_by_wallet_and_fee_variant` | Calcular drawdown sobre carteira/taxa errada ou mudar a janela observada. |
+| `test_missing_wallet_is_not_zero_or_a_win_and_is_reported_in_coverage` | Preencher carteira ausente com zero ou incluí-la entre as comparáveis. |
+| `test_null_contract_value_is_not_zero_and_is_reported` | Transformar `valor_brl=None` em zero em vez de manter nulo/cobertura. |
+| `test_common_period_uses_observed_dates_without_filling_gaps` | Interpolar/preencher dia sem coleta ou ampliar a janela além do período comum. |
+| `test_drawdown_helper_matches_t18_metric_on_local_portfolio_series` | Alterar a fórmula de drawdown, divergindo da métrica T-18. |
+| `test_local_dashboard_preparation_delegates_to_t25_and_t18` | Parar de chamar a projeção T-25. |
+| `test_local_dashboard_preserves_t18_fee_scope_for_dollar_and_cdi` | Aplicar a taxa à carteira de dólar/CDI ou deixar de aplicá-la às carteiras com posições. |
+| `test_local_dashboard_propagates_t18_calculation_failure` | Ignorar/contornar a falha de `calcular_valor_carteiras` da T-18. |
+| `test_preparation_does_not_mutate_inputs_and_is_repeatable` | Mutar as entradas, ou gerar resultados diferentes em chamadas iguais. |
+| `test_bucket_reads_and_publication_are_refused` | Permitir leitura/publicação remota sem autorização. |
+| `test_no_local_peer_data_is_explicitly_unavailable` | Apresentar um placar de turma quando não há dados de outras coleções. |
+
+### Mutações discriminantes em cópias temporárias
+
+Para cada linha, o mesmo teste passou antes da mutação e falhou depois. As
+saídas pytest completas estão registradas imediatamente acima:
+
+| Mutação | Teste | Baseline | Mutante |
+|---|---|---:|---:|
+| Inverter comparador de ranking | `test_scoreboard_counts_strict_wins_separately_for_each_fee_variant` | passou | falhou: 1 != 2 |
+| Contar empate como vitória | `test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups` | passou | falhou: empate esperado `(202,)`, obtido vazio |
+| Contornar T-18/T-25 e fabricar linhas | `test_local_dashboard_propagates_t18_calculation_failure` | passou | falhou: `IndexError` em série artificial |
+| Converter nulo em zero | `test_null_contract_value_is_not_zero_and_is_reported` | passou | falhou: data inicial deixou de ser nula |
+| Cobrar a taxa incorretamente no dólar | `test_local_dashboard_preserves_t18_fee_scope_for_dollar_and_cdi` | passou | falhou: dólar 1000.00 vs 850.00 |
+| Aceitar leitura/publicação bucket | `test_bucket_reads_and_publication_are_refused` | passou | falhou: não lançou `PlacarError` |
+
+`ALL_SIX_MUTATIONS_KILLED=true`. Todas as mutações foram feitas somente em
+cópias temporárias fora do repositório, que foram removidas ao terminar.
+
+### Conferência local somente leitura
+
+Raiz lida: `data_local/silver`; os caminhos `READ=` e as 28 partições
+observadas estão listados no output acima. Incluem produto, cada partição
+`preco_diario`, câmbio e CDI. Não foram lidos dados de outras coleções nem
+qualquer bucket. A janela foi `2026-10-31`–`2026-12-02` (28 dias de preço);
+`group_id=23651` é somente a coleção local, portanto a tela mostra
+“placar da turma indisponível localmente”.
+
+No último dia, a saída direta da T-18 e os valores finais projetados pela
+T-25 foram iguais em cada uma das dez combinações carteira/taxa (todos os
+`panel_equal=True`). As linhas `FINAL` registram os valores reais e métricas;
+o helper de drawdown também coincidiu com T-18 em cada combinação. No dia
+sobreposto `2026-11-21`, as dez combinações coincidem com os números da
+evidência T-18 (`docs/evidencias/T-18_valor_carteiras.txt`, linhas 365–375).
+Não há divergência na sobreposição. A evidência T-18 terminava em 21/11,
+com PTAX de compra ASOF de 19/11 a 5.8883; a silver local avançou até 02/12,
+com PTAX ASOF de 02/12 a 5.5906 (T-25, linhas 367–368). A mudança de data,
+observações de preço e PTAX explica a mudança dos valores finais em relação
+ao fim da evidência antiga. As variantes com 15% deixam as três carteiras
+com posições abaixo de R$ 1.000 no fim; isso é consequência do cálculo
+T-18 e continua sujeito à validação da hipótese de taxa, não uma validação
+independente do produto.
+
+### Execução
+
+`python -m py_compile dashboard/app_placar.py` passou. O AppTest local, sem
+servidor, confirmou aviso de placar indisponível e tabela final renderizada.
+Uma primeira tentativa com timeout padrão de 3s expirou durante a leitura
+da silver; repetir com `run(timeout=120)` passou. Comando de abertura (a
+partir de `projeto_final`): `python -m streamlit run dashboard/app_placar.py`.
+Nenhum servidor foi iniciado/deixado rodando.
+
+Suíte completa: baseline anterior `328 passed`; após a mudança,
+`341 passed in 23.78s` (execução final; nova saída ao fim do arquivo).
+
+Perguntas abertas para ADR: qual é a fonte/contrato autorizado para dados das
+outras coleções e quando a leitura/publicação remota poderá ser habilitada?
+Confirmação pendente também para o uso do drawdown derivado de `valor_brl`
+como métrica comparável em todas as coleções.
+
+MUTATION=inverter ranking
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.07s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_scoreboard_counts_strict_wins_separately_for_each_fee_variant ______
+
+    def test_scoreboard_counts_strict_wins_separately_for_each_fee_variant():
+        result = p_placar.preparar_placar(_class_contract())
+    
+>       assert result["vitorias"][NO_FEE]["selado_sobre_cdi"]["vitorias"] == 2
+E       assert 1 == 2
+
+tests/test_class_leaderboard.py:110: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_scoreboard_counts_strict_wins_separately_for_each_fee_variant
+1 failed in 0.06s
+
+MUTATION_KILLED=inverter ranking
+
+MUTATION=empate vira vitória
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.10s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups _____
+
+    def test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups():
+        rows = _class_contract()
+        result = p_placar.preparar_placar(rows)
+    
+        basket = result["vitorias"][NO_FEE]["cesta_raras_sobre_dolar"]
+>       assert basket["empates"] == (202,)
+E       assert () == (202,)
+E         
+E         Right contains one more item: 202
+E         Use -v to get more diff
+
+tests/test_class_leaderboard.py:122: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups
+1 failed in 0.05s
+
+MUTATION_KILLED=empate vira vitória
+
+MUTATION=ignorar T-18/T-25 e fabricar linhas
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.08s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_local_dashboard_propagates_t18_calculation_failure ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ca62557c050>
+
+    def test_local_dashboard_propagates_t18_calculation_failure(monkeypatch):
+        prices, products, fx, cdi = _local_inputs()
+        from dashboard import p_carteiras
+    
+        def fail(*args, **kwargs):
+            raise RuntimeError("T-18 cálculo indisponível")
+    
+        monkeypatch.setattr(p_carteiras, "calcular_valor_carteiras", fail)
+        with pytest.raises(RuntimeError, match="T-18"):
+>           p_placar.preparar_dados_locais(prices, products, fx, cdi)
+
+tests/test_class_leaderboard.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+dashboard/p_placar.py:69: in preparar_dados_locais
+    return preparar_painel_carteiras(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+preco_diario = [{'data': datetime.date(2026, 1, 1), 'product_id': 1, 'group_id': 23651, 'acabamento': 'Normal', ...}, {'data': dateti...: 'Normal', ...}, {'data': datetime.date(2026, 1, 2), 'product_id': 2, 'group_id': 23651, 'acabamento': 'Normal', ...}]
+produto = [{'product_id': 1, 'group_id': 23651, 'tipo_produto': 'selado', 'raridade': None}, {'product_id': 2, 'group_id': 23651, 'tipo_produto': 'carta', 'raridade': 'Comum'}]
+cambio_diario = [{'data': datetime.date(2026, 1, 1), 'group_id': 23651, 'cotacao_compra': 1, 'cotacao_venda': 1}, {'data': datetime.date(2026, 1, 2), 'group_id': 23651, 'cotacao_compra': 1, 'cotacao_venda': 1}]
+cdi_diario = [{'data': datetime.date(2026, 1, 2), 'group_id': 23651, 'taxa_dia': Decimal('1')}]
+capital_brl = Decimal('1000')
+
+    def preparar_painel_carteiras(
+        preco_diario: Sequence[Mapping[str, Any]],
+        produto: Sequence[Mapping[str, Any]],
+        cambio_diario: Sequence[Mapping[str, Any]],
+        cdi_diario: Sequence[Mapping[str, Any]],
+        *,
+        capital_brl: Decimal = Decimal("1000"),
+    ) -> dict[str, Any]:
+        """Prepara séries e métricas sem modificar entradas nem recalcular valores."""
+        composicao = selecionar_carteiras(
+            preco_diario,
+            produto,
+            cambio_diario,
+            capital_brl=capital_brl,
+        )
+        resultado_t18 = {"linhas": [], "metricas": {}}
+    
+        linhas_por_data_taxa: dict[tuple[Any, Decimal], dict[str, Mapping[str, Any]]] = {}
+        datas = sorted({row["data"] for row in resultado_t18["linhas"]})
+        for row in resultado_t18["linhas"]:
+            chave = (row["data"], row["taxa_venda"])
+            linhas_por_data_taxa.setdefault(chave, {})[row["carteira"]] = row
+    
+        linhas_contrato = [
+            {
+                "data": row["data"],
+                "group_id": row["group_id"],
+                "carteira": row["carteira"],
+                "valor_brl": row["valor_brl"],
+                "retorno_acumulado": row["retorno_acumulado"],
+                "taxa_venda": row["taxa_venda"],
+            }
+            for row in resultado_t18["linhas"]
+        ]
+        preco_carregado_por_dia = [
+            {
+                "data": row["data"],
+                "carteira": row["carteira"],
+                "taxa_venda": row["taxa_venda"],
+                "preco_carregado": row["preco_carregado"],
+            }
+            for row in resultado_t18["linhas"]
+            if row["preco_carregado"]
+        ]
+    
+        dados_grafico_por_taxa = {
+            taxa: [
+                {
+                    "data": data,
+                    **{
+                        carteira: float(linhas_por_data_taxa[(data, taxa)][carteira]["valor_brl"])
+                        for carteira in _CARTEIRAS
+                    },
+                }
+                for data in datas
+            ]
+            for taxa in _TAXAS
+        }
+    
+        metricas: dict[str, dict[Decimal, dict[str, Any]]] = {}
+        dias_preco_carregado: dict[str, dict[Decimal, int]] = {}
+        finais: dict[str, dict[str, Any]] = {}
+        for carteira in _CARTEIRAS:
+            metricas[carteira] = {}
+            dias_preco_carregado[carteira] = {}
+            finais[carteira] = {"carteira": carteira}
+            for taxa in _TAXAS:
+                linhas_carteira = [
+                    row
+                    for row in resultado_t18["linhas"]
+                    if row["carteira"] == carteira and row["taxa_venda"] == taxa
+                ]
+>               linha_final = linhas_carteira[-1]
+                              ^^^^^^^^^^^^^^^^^^^
+E               IndexError: list index out of range
+
+dashboard/p_carteiras.py:88: IndexError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_local_dashboard_propagates_t18_calculation_failure
+1 failed in 0.06s
+
+MUTATION_KILLED=ignorar T-18/T-25 e fabricar linhas
+
+MUTATION=nulo convertido em zero
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.07s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_null_contract_value_is_not_zero_and_is_reported _____________
+
+    def test_null_contract_value_is_not_zero_and_is_reported():
+        rows = _class_contract()
+        rows.append(
+            {
+                "data": START,
+                "group_id": 404,
+                "carteira": "selado",
+                "valor_brl": None,
+                "retorno_acumulado": None,
+                "taxa_venda": NO_FEE,
+            }
+        )
+        result = p_placar.preparar_placar(rows)
+    
+        coverage = {item["group_id"]: item for item in result["cobertura"]}
+>       assert coverage[404]["data_inicio"] is None
+E       assert datetime.date(2026, 1, 1) is None
+
+tests/test_class_leaderboard.py:165: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_null_contract_value_is_not_zero_and_is_reported
+1 failed in 0.06s
+
+MUTATION_KILLED=nulo convertido em zero
+
+MUTATION=taxa aplicada incorretamente ao dólar
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.13s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_local_dashboard_preserves_t18_fee_scope_for_dollar_and_cdi ________
+
+    def test_local_dashboard_preserves_t18_fee_scope_for_dollar_and_cdi():
+        prices, products, fx, cdi = _local_inputs()
+        result = p_placar.preparar_dados_locais(prices, products, fx, cdi)
+        finals = {row["carteira"]: row for row in result["resultados_finais"]}
+    
+>       assert finals["dolar"]["sem_taxa"] == finals["dolar"]["com_taxa"]
+E       AssertionError: assert Decimal('1000.00') == Decimal('850.00')
+
+tests/test_class_leaderboard.py:235: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_local_dashboard_preserves_t18_fee_scope_for_dollar_and_cdi
+1 failed in 0.05s
+
+MUTATION_KILLED=taxa aplicada incorretamente ao dólar
+
+MUTATION=leitura/publicação bucket aceitas
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.06s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_bucket_reads_and_publication_are_refused _________________
+
+    def test_bucket_reads_and_publication_are_refused():
+>       with pytest.raises(p_placar.PlacarError, match="bucket|Bucket"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PlacarError
+
+tests/test_class_leaderboard.py:266: Failed
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_bucket_reads_and_publication_are_refused
+1 failed in 0.05s
+
+MUTATION_KILLED=leitura/publicação bucket aceitas
+
+ALL_SIX_MUTATIONS_KILLED=true
+2026-12-03 21:18:17.047 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+PY_COMPILE=passed
+LAUNCH (from projeto_final): python -m streamlit run dashboard/app_placar.py
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py", line 801, in run
+    return self._tree.run(timeout=timeout)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/element_tree.py", line 4251, in run
+    result = self._runner._run(widget_states, timeout=timeout)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py", line 698, in _run
+    self._tree = script_runner.run(
+                 ~~~~~~~~~~~~~~~~~^
+        widget_state,
+        ^^^^^^^^^^^^^
+    ...<3 lines>...
+        context_info=context_info,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py", line 198, in run
+    require_widgets_deltas(self, timeout)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py", line 266, in require_widgets_deltas
+    raise RuntimeError(err_string)
+RuntimeError: AppTest script run timed out after 3(s)
+2026-12-03 21:18:34.554 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+APPTEST=passed; warning=local scoreboard unavailable; final-values table rendered; no server started
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 84%]
+.....................................................                    [100%]
+341 passed in 24.28s
+PY_COMPILE_FINAL=passed
+2026-12-03 21:20:18.743 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+APPTEST_FINAL=passed; local-only warning and table rendered; no server started
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 84%]
+.....................................................                    [100%]
+341 passed in 23.78s
+FF.FF                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_local_indicator_formatter_uses_manual_one_collection_values _______
+
+    def test_local_indicator_formatter_uses_manual_one_collection_values():
+        result = p_placar.preparar_placar(_one_collection_contract())
+>       formatted = p_placar.formatar_indicadores_locais(result)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'formatar_indicadores_locais'
+
+tests/test_class_leaderboard.py:333: AttributeError
+_______________ test_local_indicators_keep_fee_variants_separate _______________
+
+    def test_local_indicators_keep_fee_variants_separate():
+        result = p_placar.preparar_placar(_one_collection_contract())
+>       formatted = p_placar.formatar_indicadores_locais(result)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'formatar_indicadores_locais'
+
+tests/test_class_leaderboard.py:357: AttributeError
+________ test_app_shows_local_collection_label_and_unavailable_warning _________
+
+    def test_app_shows_local_collection_label_and_unavailable_warning():
+        app = AppTest.from_file(
+            str(Path(__file__).parents[1] / "dashboard" / "app_placar.py")
+        ).run(timeout=120)
+    
+        assert not app.exception
+        assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
+>       assert any(
+            "1 coleção local: não é o placar da turma; as demais coleções exigem "
+            "leitura do bucket, desabilitada" in item.value
+            for item in app.caption
+        )
+E       assert False
+E        +  where False = any(<generator object test_app_shows_local_collection_label_and_unavailable_warning.<locals>.<genexpr> at 0x7a1f4a01e8e0>)
+
+tests/test_class_leaderboard.py:403: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:28:06.147 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________________ test_app_renders_all_local_indicators _____________________
+
+    def test_app_renders_all_local_indicators():
+        app = AppTest.from_file(
+            str(Path(__file__).parents[1] / "dashboard" / "app_placar.py")
+        ).run(timeout=120)
+    
+        assert not app.exception
+>       assert any("Selado venceu CDI — sem taxa" == item.label for item in app.metric)
+E       assert False
+E        +  where False = any(<generator object test_app_renders_all_local_indicators.<locals>.<genexpr> at 0x7a1f4876cc70>)
+
+tests/test_class_leaderboard.py:416: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:28:09.731 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_local_indicator_formatter_uses_manual_one_collection_values
+FAILED tests/test_class_leaderboard.py::test_local_indicators_keep_fee_variants_separate
+FAILED tests/test_class_leaderboard.py::test_app_shows_local_collection_label_and_unavailable_warning
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+4 failed, 1 passed, 13 deselected in 6.61s
+F...F                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_local_indicator_formatter_uses_manual_one_collection_values _______
+
+    def test_local_indicator_formatter_uses_manual_one_collection_values():
+        result = p_placar.preparar_placar(_one_collection_contract())
+        formatted = p_placar.formatar_indicadores_locais(result)
+    
+        no_fee = formatted["variantes"][NO_FEE]
+        with_fee = formatted["variantes"][FEE]
+        assert no_fee["selado_sobre_cdi"]["vitorias"] == 1
+        assert no_fee["cesta_raras_sobre_dolar"]["vitorias"] == 1
+        assert with_fee["selado_sobre_cdi"]["vitorias"] == 0
+        assert with_fee["cesta_raras_sobre_dolar"]["vitorias"] == 0
+>       assert no_fee["menores_perdas_maximas"]["selado"] == {
+            "perda_maxima": Decimal("0.083333"),
+            "group_ids_minimos": (23651,),
+        }
+E       AssertionError: assert {'perda_maxim...encia': False} == {'perda_maxim...os': (23651,)}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'referencia': False}
+E         Use -v to get more diff
+
+tests/test_class_leaderboard.py:341: AssertionError
+____________________ test_app_renders_all_local_indicators _____________________
+
+    def test_app_renders_all_local_indicators():
+        app = AppTest.from_file(
+            str(Path(__file__).parents[1] / "dashboard" / "app_placar.py")
+        ).run(timeout=120)
+    
+        assert not app.exception
+        assert any("Selado venceu CDI — sem taxa" == item.label for item in app.metric)
+        assert any("Cesta raras venceu dólar — sem taxa" == item.label for item in app.metric)
+        assert any("Menor perda máxima por carteira — sem taxa" == item.value for item in app.subheader)
+>       assert any("Selado venceu CDI — com taxa de 15%" == item.label for item in app.metric)
+E       assert False
+E        +  where False = any(<generator object test_app_renders_all_local_indicators.<locals>.<genexpr> at 0x78f216e54520>)
+
+tests/test_class_leaderboard.py:419: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:28:50.066 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_local_indicator_formatter_uses_manual_one_collection_values
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+2 failed, 3 passed, 13 deselected in 6.96s
+.....                                                                    [100%]
+5 passed, 13 deselected in 6.91s
+...FF                                                                    [100%]
+=================================== FAILURES ===================================
+________ test_app_shows_local_collection_label_and_unavailable_warning _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73f843435220>
+
+    def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'app_placar' is not defined", stack_trace=['File "/tmp/tmpm0ikyy83/3248f9e7...b64709bcc2c91befa5862bd", line 2, in executar_tela\n    app_placar.main(Path("data_local/silver"))\n    ^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'app_placar' is not defined", stack_trace=['File "/tmp/tmpm0ikyy83/3248f9e7...b64709bcc2c91befa5862bd", line 2, in executar_tela\n    app_placar.main(Path("data_local/silver"))\n    ^^^^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_class_leaderboard.py:418: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:29:33.686 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 21:29:34.176 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 4, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 2, in executar_tela
+    app_placar.main(Path("data_local/silver"))
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 4, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 2, in executar_tela
+    app_placar.main(Path("data_local/silver"))
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+____________________ test_app_renders_all_local_indicators _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73f8434368b0>
+
+    def test_app_renders_all_local_indicators(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'app_placar' is not defined", stack_trace=['File "/tmp/tmpm0ikyy83/3248f9e7...b64709bcc2c91befa5862bd", line 2, in executar_tela\n    app_placar.main(Path("data_local/silver"))\n    ^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'app_placar' is not defined", stack_trace=['File "/tmp/tmpm0ikyy83/3248f9e7...b64709bcc2c91befa5862bd", line 2, in executar_tela\n    app_placar.main(Path("data_local/silver"))\n    ^^^^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_class_leaderboard.py:430: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:29:34.366 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 21:29:34.915 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 4, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 2, in executar_tela
+    app_placar.main(Path("data_local/silver"))
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 4, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpm0ikyy83/3248f9e7fb64709bcc2c91befa5862bd", line 2, in executar_tela
+    app_placar.main(Path("data_local/silver"))
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_shows_local_collection_label_and_unavailable_warning
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+2 failed, 3 passed, 13 deselected in 2.29s
+..                                                                       [100%]
+2 passed, 16 deselected in 3.58s
+..................                                                       [100%]
+18 passed in 3.21s
+
+MUTATION=linhas da coleção omitidas ao alimentar preparar_placar
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 2.15s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_app_renders_all_local_indicators _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7762373a8d60>
+
+    def test_app_renders_all_local_indicators(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+        metrics = {item.label: item.value for item in app.metric}
+>       assert metrics["Selado venceu CDI — sem taxa"] == "1 / 1"
+E       AssertionError: assert '0 / 0' == '1 / 1'
+E         
+E         - 1 / 1
+E         + 0 / 0
+
+tests/test_class_leaderboard.py:435: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:30:31.280 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+1 failed in 2.20s
+
+MUTATION_KILLED=linhas da coleção omitidas ao alimentar preparar_placar
+
+MUTATION=variantes de taxa misturadas pelo formatador
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.70s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_local_indicators_keep_fee_variants_separate _______________
+
+    def test_local_indicators_keep_fee_variants_separate():
+        result = p_placar.preparar_placar(_one_collection_contract())
+        formatted = p_placar.formatar_indicadores_locais(result)
+    
+        assert set(formatted["variantes"]) == {NO_FEE, FEE}
+        assert formatted["variantes"][NO_FEE]["selado_sobre_cdi"]["vitorias"] == 1
+>       assert formatted["variantes"][FEE]["selado_sobre_cdi"]["vitorias"] == 0
+E       assert 1 == 0
+
+tests/test_class_leaderboard.py:383: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_local_indicators_keep_fee_variants_separate
+1 failed in 0.74s
+
+MUTATION_KILLED=variantes de taxa misturadas pelo formatador
+
+MUTATION=rótulo da coleção local removido
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 2.16s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_app_shows_local_collection_label_and_unavailable_warning _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7286bc930d60>
+
+    def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+        assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
+>       assert any(
+            "1 coleção local: não é o placar da turma; as demais coleções exigem "
+            "leitura do bucket, desabilitada" in item.value
+            for item in app.caption
+        )
+E       assert False
+E        +  where False = any(<generator object test_app_shows_local_collection_label_and_unavailable_warning.<locals>.<genexpr> at 0x7286bc82bed0>)
+
+tests/test_class_leaderboard.py:423: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:30:41.607 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_shows_local_collection_label_and_unavailable_warning
+1 failed in 2.34s
+
+MUTATION_KILLED=rótulo da coleção local removido
+
+MUTATION=empate contado como vitória
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 1.05s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups _____
+
+    def test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups():
+        rows = _class_contract()
+        result = p_placar.preparar_placar(rows)
+    
+        basket = result["vitorias"][NO_FEE]["cesta_raras_sobre_dolar"]
+>       assert basket["empates"] == (202,)
+E       assert () == (202,)
+E         
+E         Right contains one more item: 202
+E         Use -v to get more diff
+
+tests/test_class_leaderboard.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups
+1 failed in 0.76s
+
+MUTATION_KILLED=empate contado como vitória
+
+ALL_FOUR_MUTATIONS_KILLED=true
+== Indicadores da coleção local (03/12/2026) ==
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/produto/group_id=23651/produto.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+READ=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver/cdi_diario/group_id=23651/cdi.parquet
+PERIODO_COMUM=2026-10-31..2026-12-02; ultima_data_comum=2026-12-02
+COVERAGE group_id=23651 name=— range=2026-10-31..2026-12-02 observed_days=28 missing_wallets=() null_values=0 common_gaps=()
+LABEL=1 coleção local: não é o placar da turma; as demais coleções exigem leitura do bucket, desabilitada
+VARIANT fee=0 hypothesis_note=sem taxa
+  INDICATOR=selado_sobre_cdi wins=1/1 comparables=(23651,) last_common=2026-12-02 ties=()
+  INDICATOR=cesta_raras_sobre_dolar wins=1/1 comparables=(23651,) last_common=2026-12-02 ties=()
+  MAX_DRAWDOWN wallet=selado reference=False minimum=0.055949 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=cesta_raras reference=False minimum=0.033524 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=propria reference=False minimum=0.060778 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=dolar reference=True minimum=0.058739 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=cdi reference=True minimum=0.000000 group_ids=(23651,)
+VARIANT fee=0.15 hypothesis_note=hipótese, validação pendente
+  INDICATOR=selado_sobre_cdi wins=0/1 comparables=(23651,) last_common=2026-12-02 ties=()
+  INDICATOR=cesta_raras_sobre_dolar wins=0/1 comparables=(23651,) last_common=2026-12-02 ties=()
+  MAX_DRAWDOWN wallet=selado reference=False minimum=0.052799 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=cesta_raras reference=False minimum=0.031039 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=propria reference=False minimum=0.058022 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=dolar reference=True minimum=0.058739 group_ids=(23651,)
+  MAX_DRAWDOWN wallet=cdi reference=True minimum=0.000000 group_ids=(23651,)
+EVIDENCE_COMPARE wallet=selado fee=0 direct_t18_value=1023.88 t18_drawdown=0.055949 panel_t25_equal=True prior_t26_t25=(Decimal('1023.88'), Decimal('0.055949')) matches_prior=True
+EVIDENCE_COMPARE wallet=cesta_raras fee=0 direct_t18_value=1040.55 t18_drawdown=0.033524 panel_t25_equal=True prior_t26_t25=(Decimal('1040.55'), Decimal('0.033524')) matches_prior=True
+EVIDENCE_COMPARE wallet=propria fee=0 direct_t18_value=1021.47 t18_drawdown=0.060778 panel_t25_equal=True prior_t26_t25=(Decimal('1021.47'), Decimal('0.060778')) matches_prior=True
+EVIDENCE_COMPARE wallet=dolar fee=0 direct_t18_value=1031.25 t18_drawdown=0.058739 panel_t25_equal=True prior_t26_t25=(Decimal('1031.25'), Decimal('0.058739')) matches_prior=True
+EVIDENCE_COMPARE wallet=cdi fee=0 direct_t18_value=1010.21 t18_drawdown=0.000000 panel_t25_equal=True prior_t26_t25=(Decimal('1010.21'), Decimal('0.000000')) matches_prior=True
+EVIDENCE_COMPARE wallet=selado fee=0.15 direct_t18_value=923.35 t18_drawdown=0.052799 panel_t25_equal=True prior_t26_t25=(Decimal('923.35'), Decimal('0.052799')) matches_prior=True
+EVIDENCE_COMPARE wallet=cesta_raras fee=0.15 direct_t18_value=954.03 t18_drawdown=0.031039 panel_t25_equal=True prior_t26_t25=(Decimal('954.03'), Decimal('0.031039')) matches_prior=True
+EVIDENCE_COMPARE wallet=propria fee=0.15 direct_t18_value=910.11 t18_drawdown=0.058022 panel_t25_equal=True prior_t26_t25=(Decimal('910.11'), Decimal('0.058022')) matches_prior=True
+EVIDENCE_COMPARE wallet=dolar fee=0.15 direct_t18_value=1031.25 t18_drawdown=0.058739 panel_t25_equal=True prior_t26_t25=(Decimal('1031.25'), Decimal('0.058739')) matches_prior=True
+EVIDENCE_COMPARE wallet=cdi fee=0.15 direct_t18_value=1010.21 t18_drawdown=0.000000 panel_t25_equal=True prior_t26_t25=(Decimal('1010.21'), Decimal('0.000000')) matches_prior=True
+CLASS_SCOREBOARD=unavailable locally; no peer/bucket data was read
+................PY_COMPILE_FINAL=passed
+..                                                       [100%]
+18 passed in 3.26s
+
+MUTATION=omitir linhas T-25 ao preparar placar
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 2.15s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_app_renders_all_local_indicators _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x721ec8468e90>
+
+    def test_app_renders_all_local_indicators(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+>       assert any("Período comum local: 2026-01-01 a 2026-01-02" in item.value for item in app.caption)
+E       assert False
+E        +  where False = any(<generator object test_app_renders_all_local_indicators.<locals>.<genexpr> at 0x721ec3524e10>)
+
+tests/test_class_leaderboard.py:434: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:31:51.745 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+1 failed in 2.06s
+
+MUTATION_KILLED=omitir linhas T-25 ao preparar placar
+
+MUTATION=misturar variantes no formatador
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.59s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_local_indicators_keep_fee_variants_separate _______________
+
+    def test_local_indicators_keep_fee_variants_separate():
+        result = p_placar.preparar_placar(_one_collection_contract())
+        formatted = p_placar.formatar_indicadores_locais(result)
+    
+        assert set(formatted["variantes"]) == {NO_FEE, FEE}
+        assert formatted["variantes"][NO_FEE]["selado_sobre_cdi"]["vitorias"] == 1
+>       assert formatted["variantes"][FEE]["selado_sobre_cdi"]["vitorias"] == 0
+E       assert 1 == 0
+
+tests/test_class_leaderboard.py:383: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_local_indicators_keep_fee_variants_separate
+1 failed in 0.80s
+
+MUTATION_KILLED=misturar variantes no formatador
+
+MUTATION=remover rótulo de uma coleção
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 2.17s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_app_shows_local_collection_label_and_unavailable_warning _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x781cd7c1ce90>
+
+    def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+        assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
+>       assert any(
+            "1 coleção local: não é o placar da turma; as demais coleções exigem "
+            "leitura do bucket, desabilitada" in item.value
+            for item in app.caption
+        )
+E       assert False
+E        +  where False = any(<generator object test_app_shows_local_collection_label_and_unavailable_warning.<locals>.<genexpr> at 0x781cd7b13ed0>)
+
+tests/test_class_leaderboard.py:423: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:32:02.149 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_shows_local_collection_label_and_unavailable_warning
+1 failed in 2.30s
+
+MUTATION_KILLED=remover rótulo de uma coleção
+
+MUTATION=contar empate como vitória
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.83s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups _____
+
+    def test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups():
+        rows = _class_contract()
+        result = p_placar.preparar_placar(rows)
+    
+        basket = result["vitorias"][NO_FEE]["cesta_raras_sobre_dolar"]
+>       assert basket["empates"] == (202,)
+E       assert () == (202,)
+E         
+E         Right contains one more item: 202
+E         Use -v to get more diff
+
+tests/test_class_leaderboard.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups
+1 failed in 0.65s
+
+MUTATION_KILLED=contar empate como vitória
+
+ALL_FOUR_MUTATIONS_KILLED=true
+..                                                                       [100%]
+2 passed, 16 deselected in 3.05s
+
+MUTATION=omitir linhas T-25 ao preparar placar
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 2.11s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_app_renders_all_local_indicators _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8c859b4e90>
+
+    def test_app_renders_all_local_indicators(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+        metrics = {item.label: item.value for item in app.metric}
+>       assert metrics["Selado venceu CDI — sem taxa"] == "1 / 1"
+E       AssertionError: assert '0 / 0' == '1 / 1'
+E         
+E         - 1 / 1
+E         + 0 / 0
+
+tests/test_class_leaderboard.py:435: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:32:42.847 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+1 failed in 2.06s
+
+MUTATION_KILLED=omitir linhas T-25 ao preparar placar
+
+MUTATION=misturar variantes no formatador
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.63s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_local_indicators_keep_fee_variants_separate _______________
+
+    def test_local_indicators_keep_fee_variants_separate():
+        result = p_placar.preparar_placar(_one_collection_contract())
+        formatted = p_placar.formatar_indicadores_locais(result)
+    
+        assert set(formatted["variantes"]) == {NO_FEE, FEE}
+        assert formatted["variantes"][NO_FEE]["selado_sobre_cdi"]["vitorias"] == 1
+>       assert formatted["variantes"][FEE]["selado_sobre_cdi"]["vitorias"] == 0
+E       assert 1 == 0
+
+tests/test_class_leaderboard.py:383: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_local_indicators_keep_fee_variants_separate
+1 failed in 1.02s
+
+MUTATION_KILLED=misturar variantes no formatador
+
+MUTATION=remover rótulo de uma coleção
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 2.20s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_app_shows_local_collection_label_and_unavailable_warning _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77570d7b0e90>
+
+    def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+        assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
+>       assert any(
+            "1 coleção local: não é o placar da turma; as demais coleções exigem "
+            "leitura do bucket, desabilitada" in item.value
+            for item in app.caption
+        )
+E       assert False
+E        +  where False = any(<generator object test_app_shows_local_collection_label_and_unavailable_warning.<locals>.<genexpr> at 0x77570d6b3ed0>)
+
+tests/test_class_leaderboard.py:423: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:32:53.173 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_shows_local_collection_label_and_unavailable_warning
+1 failed in 2.25s
+
+MUTATION_KILLED=remover rótulo de uma coleção
+
+MUTATION=contar empate como vitória
+BASELINE_EXIT=0
+.                                                                        [100%]
+1 passed in 0.62s
+
+MUTANT_EXIT=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups _____
+
+    def test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups():
+        rows = _class_contract()
+        result = p_placar.preparar_placar(rows)
+    
+        basket = result["vitorias"][NO_FEE]["cesta_raras_sobre_dolar"]
+>       assert basket["empates"] == (202,)
+E       assert () == (202,)
+E         
+E         Right contains one more item: 202
+E         Use -v to get more diff
+
+tests/test_class_leaderboard.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_tied_final_values_are_not_wins_and_drawdown_ties_list_all_groups
+1 failed in 0.90s
+
+MUTATION_KILLED=contar empate como vitória
+
+ALL_FOUR_MUTATIONS_KILLED=true
+2026-12-03 21:33:06.297 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+APPTEST_REAL=passed; local label, unavailable warning, four fee-specific win indicators rendered; no server started
+PY_COMPILE_FINAL=passed
+LAUNCH (from projeto_final): python -m streamlit run dashboard/app_placar.py
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 83%]
+..........................................................               [100%]
+346 passed in 24.89s
+
+== Complemento T-26 (03/12/2026) ==
+
+Os testes novos foram escritos antes da implementação: a primeira execução
+falhou em quatro casos (formatador ainda inexistente, rótulo ausente e
+indicadores não renderizados); o caso de integração com linhas da projeção
+T-25 já passou. Depois da implementação, `tests/test_class_leaderboard.py`
+passou com 18 testes e a suíte completa passou com 346 testes, partindo do
+baseline informado de 341.
+
+A tela agora passa `painel_local["linhas_contrato"]` a `preparar_placar` e
+`formatar_indicadores_locais` (função pura). AppTest com fixture confirma
+contagens `1/1` sem taxa e `0/1` com taxa para os dois indicadores; a tabela
+de perda máxima mantém valores, coleções mínimas e referências por carteira
+e variante. AppTest com a silver local também passou; sem servidor.
+
+As quatro mutações foram demonstradas depois da versão final dos testes:
+omitir as linhas T-25 falhou ao obter `0/0` em vez de `1/1`; misturar variantes
+falhou porque a variante com taxa herdou uma vitória sem taxa; remover o
+rótulo falhou no teste AppTest; contar empate como vitória falhou no teste de
+empate. Em cada caso o mesmo teste passou antes da mutação. Saídas completas
+e `ALL_FOUR_MUTATIONS_KILLED=true` estão acima.
+
+Pergunta aberta para ADR: a T-26 não nomeia qual carteira define seu terceiro
+indicador; a apresentação permanece por carteira e variante, destacando
+`selado`, `cesta_raras` e `propria`, com `dolar` e `cdi` como referências,
+sem mínimo agregado.
+T25_LOCAL_GAPS_NOT_FILLED=2026-11-23,2026-11-24,2026-11-26,2026-11-27,2026-11-30
+T25_LOCAL_OBSERVED_DATES=2026-10-31,2026-11-01,2026-11-02,2026-11-03,2026-11-04,2026-11-05,2026-11-06,2026-11-07,2026-11-08,2026-11-09,2026-11-10,2026-11-11,2026-11-12,2026-11-13,2026-11-14,2026-11-15,2026-11-16,2026-11-17,2026-11-18,2026-11-19,2026-11-20,2026-11-21,2026-11-22,2026-11-25,2026-11-28,2026-11-29,2026-12-01,2026-12-02
+
+Lacunas de calendário são declaradas pela T-25, sem interpolação:
+`2026-11-23`, `2026-11-24`, `2026-11-26`, `2026-11-27` e `2026-11-30`.
