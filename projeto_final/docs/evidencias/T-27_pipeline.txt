@@ -1,0 +1,1867 @@
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+.............................                                            [100%]
+317 passed in 27.71s
+
+==================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_pipeline.py ____________________
+ImportError while importing test module '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_pipeline.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_pipeline.py:12: in <module>
+    from src import pipeline
+E   ImportError: cannot import name 'pipeline' from 'src' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/src/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/test_pipeline.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.33s
+...........                                                              [100%]
+11 passed in 4.28s
+...........                                                              [100%]
+11 passed in 3.60s
+...........                                                              [100%]
+11 passed in 3.83s
+
+=== stage order: baseline ===
+.                                                                        [100%]
+1 passed in 0.23s
+=== stage order: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_pipeline_orders_silver_then_gold _____________________
+
+fonte = <src.pipeline._RecordingLake object at 0x778cbe75a0d0>
+destino = <src.pipeline._RecordingLake object at 0x778cbe75a0d0>
+group_id = 23651
+
+    def build(fonte, destino, group_id):
+        calls.append("gold")
+>       assert fonte.get("silver/test.parquet") == b"silver"
+E       AssertionError: assert None == b'silver'
+E        +  where None = get('silver/test.parquet')
+E        +    where get = <src.pipeline._RecordingLake object at 0x778cbe75a0d0>.get
+
+tests/test_pipeline.py:105: AssertionError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-7/test_pipeline_orders_silver_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x778cbe747e10>
+
+    def test_pipeline_orders_silver_then_gold(tmp_path, monkeypatch):
+        calls = []
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: _fake_stages(calls))
+    
+>       report = pipeline.run_pipeline(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raiz = PosixPath('/tmp/pytest-of-codespace/pytest-7/test_pipeline_orders_silver_th0')
+fonte = 'local', destino = 'local', gravar = False
+
+    def run_pipeline(
+        raiz: str | Path = Path("data_local"),
+        *,
+        fonte: str = "local",
+        destino: str = "local",
+        gravar: bool = False,
+    ) -> PipelineReport:
+        if fonte != "local" or destino != "local":
+            raise PipelineError("S3 está desabilitado neste pipeline; use fonte e destino local")
+    
+        _ensure_dotenv_disabled()
+        root = Path(raiz)
+        silver, gold = _load_stages()
+        raw = _RecordingLake(silver.LocalLake(root), read_only=True)
+        price_dates = _price_dates(raw)
+        gaps = _find_gaps(price_dates)
+        existing_derived = _existing_derived_keys(root)
+    
+        if gravar:
+            output = _RecordingLake(silver.LocalLake(root))
+            mode = "local"
+        else:
+            output = _RecordingLake(_MemoryLake())
+            mode = "simulação"
+    
+        counts: dict[str, dict[str, Any]] = {}
+        try:
+            counts["gold"] = gold.build(output, output, group_id=GROUP_ID)
+        except Exception as exc:
+>           raise PipelineError(f"falha em gold.build: {exc}") from exc
+E           src.pipeline.PipelineError: falha em gold.build: assert None == b'silver'
+E            +  where None = get('silver/test.parquet')
+E            +    where get = <src.pipeline._RecordingLake object at 0x778cbe75a0d0>.get
+
+src/pipeline.py:167: PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_pipeline_orders_silver_then_gold - src.pi...
+1 failed in 0.14s
+MUTATION DETECTED: stage order (pytest exit 1)
+
+=== swallow stage failure: baseline ===
+.                                                                        [100%]
+1 passed in 0.06s
+=== swallow stage failure: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_failure_stops_following_steps_and_cli_returns_nonzero __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-9/test_failure_stops_following_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e8124d03e10>
+capsys = <_pytest.capture.CaptureFixture object at 0x7e8124c04590>
+
+    def test_failure_stops_following_steps_and_cli_returns_nonzero(
+        tmp_path, monkeypatch, capsys
+    ):
+        calls = []
+    
+        def rebuild(*args, **kwargs):
+            calls.append("silver")
+            raise ValueError("silver failed")
+    
+        silver = SimpleNamespace(rebuild=rebuild, LocalLake=_FakeLocalLake)
+        gold = SimpleNamespace(build=lambda *args, **kwargs: calls.append("gold"))
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: (silver, gold))
+    
+        result = pipeline.main(
+            ["rebuild", "--fonte", "local", "--destino", "local", "--raiz-local", str(tmp_path)]
+        )
+    
+>       assert result != 0
+E       assert 0 != 0
+
+tests/test_pipeline.py:142: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{
+  "contagens": {
+    "gold": null,
+    "silver": {}
+  },
+  "etapas_executadas": [
+    "silver.rebuild",
+    "gold.build"
+  ],
+  "etapas_puladas": [
+    {
+      "etapa": "coleta",
+      "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta."
+    },
+    {
+      "etapa": "gravação",
+      "motivo": "modo seguro de simulação; use --gravar para gravar localmente."
+    }
+  ],
+  "janela_lacunas": "hipótese, validação pendente: lacunas entre a primeira e a última data com prices.json no raw",
+  "lacunas": [],
+  "modo": "simulação",
+  "particoes_gravadas": [],
+  "particoes_lidas": [],
+  "particoes_orfas": [],
+  "particoes_previstas": []
+}
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_failure_stops_following_steps_and_cli_returns_nonzero
+1 failed in 0.06s
+MUTATION DETECTED: swallow stage failure (pytest exit 1)
+
+=== simulation writes: baseline ===
+.                                                                        [100%]
+1 passed in 0.04s
+=== simulation writes: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_simulation_writes_no_files ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-11/test_simulation_writes_no_file0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ce5ba79fe10>
+
+    def test_simulation_writes_no_files(tmp_path, monkeypatch):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        before = _tree_hashes(tmp_path, "")
+        calls = []
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: _fake_stages(calls))
+    
+        report = pipeline.run_pipeline(tmp_path)
+    
+>       assert _tree_hashes(tmp_path, "") == before
+E       AssertionError: assert {'gold/test.p...2898feefac21'} == {'raw/tcgplay...7d9412520a71'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 2 more items:
+E         {'gold/test.parquet': '24d7f03d8dc3c3666969e6fa5bb1fac4736d3f1353c28307ed51b320f9dc42d3',
+E          'silver/test.parquet': '78cde64c3e47f2cbfd9da721f54aacde33779916683c79de86962898feefac21'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:155: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_simulation_writes_no_files - AssertionErr...
+1 failed in 0.10s
+MUTATION DETECTED: simulation writes (pytest exit 1)
+
+=== raw write: baseline ===
+.                                                                        [100%]
+1 passed in 1.32s
+=== raw write: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________________ test_raw_is_unchanged _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-13/test_raw_is_unchanged0')
+
+    def test_raw_is_unchanged(tmp_path):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        before = _tree_hashes(tmp_path)
+    
+        pipeline.run_pipeline(tmp_path, gravar=True)
+    
+>       assert _tree_hashes(tmp_path) == before
+E       AssertionError: assert {'raw/tcgplay...7d9412520a71'} == {'raw/tcgplay...7d9412520a71'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'raw/tcgplayer/group_id=23651/data=2026-10-01/mutated.json': '7e030e2d23c5e83ffb8c73d440e409f65857c79a69c1a1de3433b0aaf10999b6'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:167: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_raw_is_unchanged - AssertionError: assert...
+1 failed in 1.27s
+MUTATION DETECTED: raw write (pytest exit 1)
+
+=== accept S3: baseline ===
+.                                                                        [100%]
+1 passed in 0.04s
+=== accept S3: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_s3_destination_is_rejected_before_io ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-15/test_s3_destination_is_rejecte0')
+
+    def test_s3_destination_is_rejected_before_io(tmp_path):
+        root = tmp_path / "destination"
+>       with pytest.raises(pipeline.PipelineError, match="S3|s3"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'S3|s3'
+E         Actual message: 'falha em gold.build: tabela silver ausente: silver/produto/group_id=23651/produto.parquet'
+
+tests/test_pipeline.py:184: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_s3_destination_is_rejected_before_io - As...
+1 failed in 1.77s
+MUTATION DETECTED: accept S3 (pytest exit 1)
+
+=== fill price gap: baseline ===
+.                                                                        [100%]
+1 passed in 1.29s
+=== fill price gap: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_gaps_are_reported_without_synthetic_partitions ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-17/test_gaps_are_reported_without0')
+
+    def test_gaps_are_reported_without_synthetic_partitions(tmp_path):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        _write_raw_day(tmp_path, date(2026, 10, 3))
+    
+        report = pipeline.run_pipeline(tmp_path, gravar=True)
+    
+        assert "2026-10-02" in report.lacunas
+>       assert all("data=2026-10-02" not in key for key in report.particoes_gravadas)
+E       assert False
+E        +  where False = all(<generator object test_gaps_are_reported_without_synthetic_partitions.<locals>.<genexpr> at 0x7cfe79d5db10>)
+
+tests/test_pipeline.py:197: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_gaps_are_reported_without_synthetic_partitions
+1 failed in 1.25s
+MUTATION DETECTED: fill price gap (pytest exit 1)
+
+=== call collection: baseline ===
+.                                                                        [100%]
+1 passed in 1.26s
+=== call collection: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_pipeline_never_calls_collection_or_network ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-19/test_pipeline_never_calls_coll0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be0c9258050>
+
+    def test_pipeline_never_calls_collection_or_network(tmp_path, monkeypatch):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "true")
+        from src import collector
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("collection/network must not run")
+    
+        monkeypatch.setattr(collector, "coletar", forbidden)
+        monkeypatch.setattr(collector, "http_get", forbidden)
+    
+        monkeypatch.delenv("PYTHON_DOTENV_DISABLED")
+>       report = pipeline.run_pipeline(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/pipeline.py:151: in run_pipeline
+    silver, gold = _load_stages()
+                   ^^^^^^^^^^^^^^
+src/pipeline.py:96: in _load_stages
+    collector.coletar(None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (None,), kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       raise AssertionError("collection/network must not run")
+E       AssertionError: collection/network must not run
+
+tests/test_pipeline.py:242: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_pipeline_never_calls_collection_or_network
+1 failed in 0.74s
+MUTATION DETECTED: call collection (pytest exit 1)
+
+=== read dotenv: baseline ===
+.                                                                        [100%]
+1 passed in 1.76s
+=== read dotenv: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_cli_disables_dotenv_before_importing_stages _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-21/test_cli_disables_dotenv_befor0')
+
+    def test_cli_disables_dotenv_before_importing_stages(tmp_path):
+        root = tmp_path / "lake"
+        _write_raw_day(root, date(2026, 10, 1))
+        work = tmp_path / "work"
+        work.mkdir()
+        (work / ".env").write_text("T27_DOTENV_SENTINEL=must_not_load\n")
+        project = Path(__file__).resolve().parents[1]
+        script = """
+    import os
+    from src.pipeline import main
+    result = main([
+        "rebuild", "--fonte", "local", "--destino", "local",
+        "--raiz-local", os.environ["T27_ROOT"],
+    ])
+    print("dotenv_sentinel_loaded=", os.getenv("T27_DOTENV_SENTINEL"))
+    raise SystemExit(result)
+    """
+        environment = os.environ.copy()
+        environment.pop("PYTHON_DOTENV_DISABLED", None)
+        environment.pop("T27_DOTENV_SENTINEL", None)
+        environment["PYTHONPATH"] = str(project)
+        environment["T27_ROOT"] = str(root)
+    
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=work,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    
+        assert result.returncode == 0, result.stderr
+>       assert "dotenv_sentinel_loaded= None" in result.stdout
+E       assert 'dotenv_sentinel_loaded= None' in '{\n  "contagens": {\n    "gold": {\n      "dim_acabamento": 1,\n      "dim_colecao": 1,\n      "dim_data": 1,\n      .../preco.parquet",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n'
+E        +  where '{\n  "contagens": {\n    "gold": {\n      "dim_acabamento": 1,\n      "dim_colecao": 1,\n      "dim_data": 1,\n      .../preco.parquet",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n' = CompletedProcess(args=['/home/codespace/.python/current/bin/python', '-c', '\nimport os\nfrom src.pipeline import main...et",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n', stderr='').stdout
+
+tests/test_pipeline.py:287: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_cli_disables_dotenv_before_importing_stages
+1 failed in 1.47s
+MUTATION DETECTED: read dotenv (pytest exit 1)
+All requested mutation checks were detected.
+...........                                                              [100%]
+11 passed in 3.60s
+py_compile: OK
+
+=== stage order: baseline ===
+.                                                                        [100%]
+1 passed in 0.09s
+=== stage order: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_pipeline_orders_silver_then_gold _____________________
+
+fonte = <src.pipeline._RecordingLake object at 0x736e0924a0d0>
+destino = <src.pipeline._RecordingLake object at 0x736e0924a0d0>
+group_id = 23651
+
+    def build(fonte, destino, group_id):
+        calls.append("gold")
+>       assert fonte.get("silver/test.parquet") == b"silver"
+E       AssertionError: assert None == b'silver'
+E        +  where None = get('silver/test.parquet')
+E        +    where get = <src.pipeline._RecordingLake object at 0x736e0924a0d0>.get
+
+tests/test_pipeline.py:105: AssertionError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-24/test_pipeline_orders_silver_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x736e09237e10>
+
+    def test_pipeline_orders_silver_then_gold(tmp_path, monkeypatch):
+        calls = []
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: _fake_stages(calls))
+    
+>       report = pipeline.run_pipeline(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raiz = PosixPath('/tmp/pytest-of-codespace/pytest-24/test_pipeline_orders_silver_th0')
+fonte = 'local', destino = 'local', gravar = False
+
+    def run_pipeline(
+        raiz: str | Path = Path("data_local"),
+        *,
+        fonte: str = "local",
+        destino: str = "local",
+        gravar: bool = False,
+    ) -> PipelineReport:
+        if fonte != "local" or destino != "local":
+            raise PipelineError("S3 está desabilitado neste pipeline; use fonte e destino local")
+    
+        _ensure_dotenv_disabled()
+        root = Path(raiz)
+        silver, gold = _load_stages()
+        raw = _RecordingLake(silver.LocalLake(root), read_only=True)
+        price_dates = _price_dates(raw)
+        gaps = _find_gaps(price_dates)
+        existing_derived = _existing_derived_keys(root)
+    
+        if gravar:
+            output = _RecordingLake(silver.LocalLake(root))
+            mode = "local"
+        else:
+            output = _RecordingLake(_MemoryLake())
+            mode = "simulação"
+    
+        counts: dict[str, dict[str, Any]] = {}
+        executed: list[str] = []
+        skipped = [
+            {
+                "etapa": "coleta",
+                "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta.",
+            }
+        ]
+        if not gravar:
+            skipped.append(
+                {
+                    "etapa": "gravação",
+                    "motivo": "modo seguro de simulação; use --gravar para gravar localmente.",
+                }
+            )
+    
+        def report(failure: dict[str, str] | None = None) -> PipelineReport:
+            written = tuple(sorted(output.write_keys)) if gravar else ()
+            planned = () if gravar else tuple(sorted(output.write_keys))
+            return PipelineReport(
+                modo=mode,
+                etapas_executadas=tuple(executed),
+                etapas_puladas=tuple(skipped),
+                particoes_lidas=tuple(sorted(raw.read_keys | output.read_keys)),
+                particoes_gravadas=written,
+                particoes_previstas=planned,
+                lacunas=gaps,
+                janela_lacunas=JANELA_LACUNAS,
+                particoes_orfas=tuple(sorted(existing_derived - output.write_keys)),
+                contagens=counts.copy(),
+                falha=failure,
+            )
+    
+        try:
+            counts["gold"] = gold.build(output, output, group_id=GROUP_ID)
+        except Exception as exc:
+>           raise PipelineError(
+                f"falha em gold.build: {exc}",
+                report({"etapa": "gold.build", "erro": str(exc)}),
+            ) from exc
+E           src.pipeline.PipelineError: falha em gold.build: assert None == b'silver'
+E            +  where None = get('silver/test.parquet')
+E            +    where get = <src.pipeline._RecordingLake object at 0x736e0924a0d0>.get
+
+src/pipeline.py:204: PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_pipeline_orders_silver_then_gold - src.pi...
+1 failed in 0.09s
+MUTATION DETECTED: stage order (pytest exit 1)
+
+=== swallow stage failure: baseline ===
+.                                                                        [100%]
+1 passed in 0.06s
+=== swallow stage failure: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_failure_stops_following_steps_and_cli_returns_nonzero __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-26/test_failure_stops_following_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc1af763e10>
+capsys = <_pytest.capture.CaptureFixture object at 0x7bc1af664590>
+
+    def test_failure_stops_following_steps_and_cli_returns_nonzero(
+        tmp_path, monkeypatch, capsys
+    ):
+        calls = []
+    
+        def rebuild(*args, **kwargs):
+            calls.append("silver")
+            raise ValueError("silver failed")
+    
+        silver = SimpleNamespace(rebuild=rebuild, LocalLake=_FakeLocalLake)
+        gold = SimpleNamespace(build=lambda *args, **kwargs: calls.append("gold"))
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: (silver, gold))
+    
+        result = pipeline.main(
+            ["rebuild", "--fonte", "local", "--destino", "local", "--raiz-local", str(tmp_path)]
+        )
+    
+>       assert result != 0
+E       assert 0 != 0
+
+tests/test_pipeline.py:142: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{
+  "contagens": {
+    "gold": null,
+    "silver": {}
+  },
+  "etapas_executadas": [
+    "silver.rebuild",
+    "gold.build"
+  ],
+  "etapas_puladas": [
+    {
+      "etapa": "coleta",
+      "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta."
+    },
+    {
+      "etapa": "gravação",
+      "motivo": "modo seguro de simulação; use --gravar para gravar localmente."
+    }
+  ],
+  "falha": null,
+  "janela_lacunas": "hipótese, validação pendente: lacunas entre a primeira e a última data com prices.json no raw",
+  "lacunas": [],
+  "modo": "simulação",
+  "particoes_gravadas": [],
+  "particoes_lidas": [],
+  "particoes_orfas": [],
+  "particoes_previstas": []
+}
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_failure_stops_following_steps_and_cli_returns_nonzero
+1 failed in 0.07s
+MUTATION DETECTED: swallow stage failure (pytest exit 1)
+
+=== simulation writes: baseline ===
+.                                                                        [100%]
+1 passed in 0.05s
+=== simulation writes: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_simulation_writes_no_files ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-28/test_simulation_writes_no_file0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f3c4afbe10>
+
+    def test_simulation_writes_no_files(tmp_path, monkeypatch):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        before = _tree_hashes(tmp_path, "")
+        calls = []
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: _fake_stages(calls))
+    
+        report = pipeline.run_pipeline(tmp_path)
+    
+>       assert _tree_hashes(tmp_path, "") == before
+E       AssertionError: assert {'gold/test.p...2898feefac21'} == {'raw/tcgplay...7d9412520a71'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 2 more items:
+E         {'gold/test.parquet': '24d7f03d8dc3c3666969e6fa5bb1fac4736d3f1353c28307ed51b320f9dc42d3',
+E          'silver/test.parquet': '78cde64c3e47f2cbfd9da721f54aacde33779916683c79de86962898feefac21'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_simulation_writes_no_files - AssertionErr...
+1 failed in 0.06s
+MUTATION DETECTED: simulation writes (pytest exit 1)
+
+=== raw write: baseline ===
+.                                                                        [100%]
+1 passed in 1.44s
+=== raw write: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________________ test_raw_is_unchanged _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-30/test_raw_is_unchanged0')
+
+    def test_raw_is_unchanged(tmp_path):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        before = _tree_hashes(tmp_path)
+    
+        pipeline.run_pipeline(tmp_path, gravar=True)
+    
+>       assert _tree_hashes(tmp_path) == before
+E       AssertionError: assert {'raw/tcgplay...7d9412520a71'} == {'raw/tcgplay...7d9412520a71'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'raw/tcgplayer/group_id=23651/data=2026-10-01/mutated.json': '7e030e2d23c5e83ffb8c73d440e409f65857c79a69c1a1de3433b0aaf10999b6'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_raw_is_unchanged - AssertionError: assert...
+1 failed in 1.25s
+MUTATION DETECTED: raw write (pytest exit 1)
+
+=== accept S3: baseline ===
+.                                                                        [100%]
+1 passed in 0.06s
+=== accept S3: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_s3_destination_is_rejected_before_io ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-32/test_s3_destination_is_rejecte0')
+
+    def test_s3_destination_is_rejected_before_io(tmp_path):
+        root = tmp_path / "destination"
+>       with pytest.raises(pipeline.PipelineError, match="S3|s3"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'S3|s3'
+E         Actual message: 'falha em gold.build: tabela silver ausente: silver/produto/group_id=23651/produto.parquet'
+
+tests/test_pipeline.py:187: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_s3_destination_is_rejected_before_io - As...
+1 failed in 1.44s
+MUTATION DETECTED: accept S3 (pytest exit 1)
+
+=== fill price gap: baseline ===
+.                                                                        [100%]
+1 passed in 1.29s
+=== fill price gap: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_gaps_are_reported_without_synthetic_partitions ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-34/test_gaps_are_reported_without0')
+
+    def test_gaps_are_reported_without_synthetic_partitions(tmp_path):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        _write_raw_day(tmp_path, date(2026, 10, 3))
+    
+        report = pipeline.run_pipeline(tmp_path, gravar=True)
+    
+        assert "2026-10-02" in report.lacunas
+>       assert all("data=2026-10-02" not in key for key in report.particoes_gravadas)
+E       assert False
+E        +  where False = all(<generator object test_gaps_are_reported_without_synthetic_partitions.<locals>.<genexpr> at 0x707a0196d970>)
+
+tests/test_pipeline.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_gaps_are_reported_without_synthetic_partitions
+1 failed in 1.53s
+MUTATION DETECTED: fill price gap (pytest exit 1)
+
+=== call collection: baseline ===
+.                                                                        [100%]
+1 passed in 1.41s
+=== call collection: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_pipeline_never_calls_collection_or_network ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-36/test_pipeline_never_calls_coll0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c501c5f8050>
+
+    def test_pipeline_never_calls_collection_or_network(tmp_path, monkeypatch):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "true")
+        from src import collector
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("collection/network must not run")
+    
+        monkeypatch.setattr(collector, "coletar", forbidden)
+        monkeypatch.setattr(collector, "http_get", forbidden)
+    
+        monkeypatch.delenv("PYTHON_DOTENV_DISABLED")
+>       report = pipeline.run_pipeline(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/pipeline.py:156: in run_pipeline
+    silver, gold = _load_stages()
+                   ^^^^^^^^^^^^^^
+src/pipeline.py:101: in _load_stages
+    collector.coletar(None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (None,), kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       raise AssertionError("collection/network must not run")
+E       AssertionError: collection/network must not run
+
+tests/test_pipeline.py:245: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_pipeline_never_calls_collection_or_network
+1 failed in 0.73s
+MUTATION DETECTED: call collection (pytest exit 1)
+
+=== read dotenv: baseline ===
+.                                                                        [100%]
+1 passed in 1.64s
+=== read dotenv: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_cli_disables_dotenv_before_importing_stages _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-38/test_cli_disables_dotenv_befor0')
+
+    def test_cli_disables_dotenv_before_importing_stages(tmp_path):
+        root = tmp_path / "lake"
+        _write_raw_day(root, date(2026, 10, 1))
+        work = tmp_path / "work"
+        work.mkdir()
+        (work / ".env").write_text("T27_DOTENV_SENTINEL=must_not_load\n")
+        project = Path(__file__).resolve().parents[1]
+        script = """
+    import os
+    from src.pipeline import main
+    result = main([
+        "rebuild", "--fonte", "local", "--destino", "local",
+        "--raiz-local", os.environ["T27_ROOT"],
+    ])
+    print("dotenv_sentinel_loaded=", os.getenv("T27_DOTENV_SENTINEL"))
+    raise SystemExit(result)
+    """
+        environment = os.environ.copy()
+        environment.pop("PYTHON_DOTENV_DISABLED", None)
+        environment.pop("T27_DOTENV_SENTINEL", None)
+        environment["PYTHONPATH"] = str(project)
+        environment["T27_ROOT"] = str(root)
+    
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=work,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    
+        assert result.returncode == 0, result.stderr
+>       assert "dotenv_sentinel_loaded= None" in result.stdout
+E       assert 'dotenv_sentinel_loaded= None' in '{\n  "contagens": {\n    "gold": {\n      "dim_acabamento": 1,\n      "dim_colecao": 1,\n      "dim_data": 1,\n      .../preco.parquet",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n'
+E        +  where '{\n  "contagens": {\n    "gold": {\n      "dim_acabamento": 1,\n      "dim_colecao": 1,\n      "dim_data": 1,\n      .../preco.parquet",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n' = CompletedProcess(args=['/home/codespace/.python/current/bin/python', '-c', '\nimport os\nfrom src.pipeline import main...et",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n', stderr='').stdout
+
+tests/test_pipeline.py:290: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_cli_disables_dotenv_before_importing_stages
+1 failed in 1.28s
+MUTATION DETECTED: read dotenv (pytest exit 1)
+All eight mutation checks were detected.
+temporary_root=/tmp/t27-local-copy-ny6d26ge
+real_data_local_touched=false
+
+=== Pipeline simulation command ===
+PYTHON_DOTENV_DISABLED=true /home/codespace/.python/current/bin/python -m src.pipeline rebuild --fonte local --destino local --raiz-local /tmp/t27-local-copy-ny6d26ge/pipeline-root
+{
+  "contagens": {
+    "gold": {
+      "dim_acabamento": 3,
+      "dim_colecao": 1,
+      "dim_data": 14,
+      "dim_produto": 289,
+      "fato_cambio_diario": 1,
+      "fato_preco_diario": 6339
+    },
+    "silver": {
+      "cambio_diario": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "cdi_diario": {
+        "lidos": 7,
+        "quarentena": 0,
+        "validos": 7
+      },
+      "colecao": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "preco_diario": {
+        "lidos": 6339,
+        "quarentena": 0,
+        "validos": 6339
+      },
+      "produto": {
+        "lidos": 289,
+        "quarentena": 0,
+        "validos": 289
+      }
+    }
+  },
+  "etapas_executadas": [
+    "silver.rebuild",
+    "gold.build"
+  ],
+  "etapas_puladas": [
+    {
+      "etapa": "coleta",
+      "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta."
+    },
+    {
+      "etapa": "gravação",
+      "motivo": "modo seguro de simulação; use --gravar para gravar localmente."
+    }
+  ],
+  "falha": null,
+  "janela_lacunas": "hipótese, validação pendente: lacunas entre a primeira e a última data com prices.json no raw",
+  "lacunas": [],
+  "modo": "simulação",
+  "particoes_gravadas": [],
+  "particoes_lidas": [
+    "raw/bcb_cdi/group_id=23651/data=2026-11-12/cdi.json",
+    "raw/bcb_ptax/group_id=23651/data=2026-11-12/cotacao.json",
+    "raw/tcgplayer/group_id=23651/data=2026-10-31/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-02/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-03/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-04/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-05/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-06/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-07/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-08/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-09/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-10/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-11/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/products.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-13/prices.json",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ],
+  "particoes_orfas": [
+    "silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet"
+  ],
+  "particoes_previstas": [
+    "gold/group_id=23651/dim_acabamento.parquet",
+    "gold/group_id=23651/dim_colecao.parquet",
+    "gold/group_id=23651/dim_data.parquet",
+    "gold/group_id=23651/dim_produto.parquet",
+    "gold/group_id=23651/fato_cambio_diario.parquet",
+    "gold/group_id=23651/fato_preco_diario.parquet",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/cdi_diario/group_id=23651/cdi.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ]
+}
+simulation_no_files_written=True
+
+=== Pipeline local-write command (temporary copy only) ===
+PYTHON_DOTENV_DISABLED=true /home/codespace/.python/current/bin/python -m src.pipeline rebuild --fonte local --destino local --raiz-local /tmp/t27-local-copy-ny6d26ge/pipeline-root --gravar
+{
+  "contagens": {
+    "gold": {
+      "dim_acabamento": 3,
+      "dim_colecao": 1,
+      "dim_data": 28,
+      "dim_produto": 289,
+      "fato_cambio_diario": 1,
+      "fato_preco_diario": 12672
+    },
+    "silver": {
+      "cambio_diario": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "cdi_diario": {
+        "lidos": 7,
+        "quarentena": 0,
+        "validos": 7
+      },
+      "colecao": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "preco_diario": {
+        "lidos": 6339,
+        "quarentena": 0,
+        "validos": 6339
+      },
+      "produto": {
+        "lidos": 289,
+        "quarentena": 0,
+        "validos": 289
+      }
+    }
+  },
+  "etapas_executadas": [
+    "silver.rebuild",
+    "gold.build"
+  ],
+  "etapas_puladas": [
+    {
+      "etapa": "coleta",
+      "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta."
+    }
+  ],
+  "falha": null,
+  "janela_lacunas": "hipótese, validação pendente: lacunas entre a primeira e a última data com prices.json no raw",
+  "lacunas": [],
+  "modo": "local",
+  "particoes_gravadas": [
+    "gold/group_id=23651/dim_acabamento.parquet",
+    "gold/group_id=23651/dim_colecao.parquet",
+    "gold/group_id=23651/dim_data.parquet",
+    "gold/group_id=23651/dim_produto.parquet",
+    "gold/group_id=23651/fato_cambio_diario.parquet",
+    "gold/group_id=23651/fato_preco_diario.parquet",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/cdi_diario/group_id=23651/cdi.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ],
+  "particoes_lidas": [
+    "raw/bcb_cdi/group_id=23651/data=2026-11-12/cdi.json",
+    "raw/bcb_ptax/group_id=23651/data=2026-11-12/cotacao.json",
+    "raw/tcgplayer/group_id=23651/data=2026-10-31/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-02/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-03/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-04/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-05/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-06/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-07/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-08/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-09/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-10/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-11/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/products.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-13/prices.json",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ],
+  "particoes_orfas": [
+    "silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet"
+  ],
+  "particoes_previstas": []
+}
+simulation_predictions_match_writes=True
+
+=== Direct existing stage functions ===
+silver.rebuild(LocalLake(raw-root), LocalLake(raw-root), group_id=23651)
+gold.build(LocalLake(raw-root), LocalLake(raw-root), group_id=23651)
+direct_counts={"gold": {"dim_acabamento": 3, "dim_colecao": 1, "dim_data": 14, "dim_produto": 289, "fato_cambio_diario": 1, "fato_preco_diario": 6339}, "silver": {"cambio_diario": {"lidos": 1, "quarentena": 0, "validos": 1}, "cdi_diario": {"lidos": 7, "quarentena": 0, "validos": 7}, "colecao": {"lidos": 1, "quarentena": 0, "validos": 1}, "preco_diario": {"lidos": 6339, "quarentena": 0, "validos": 6339}, "produto": {"lidos": 289, "quarentena": 0, "validos": 289}}}
+pipeline_counts_match_direct=False
+pipeline_written_keys_match_direct_outputs=True
+pipeline_bytes_match_direct_outputs=False
+gap_count=0
+gaps=[]
+orphan_count=14
+orphan_paths=["silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet"]
+STOP: pipeline differiu da saída direta das etapas existentes
+...........                                                              [100%]
+11 passed in 3.71s
+py_compile: OK
+temporary_root=/tmp/t27-local-copy-8a02tq8x
+copied=data_local/raw + data_local/silver; direct comparison gets a separate raw-only copy
+real_data_local_touched=false; bucket_access=false; dotenv_read=false
+
+=== Pipeline simulation command ===
+PYTHON_DOTENV_DISABLED=true /home/codespace/.python/current/bin/python -m src.pipeline rebuild --fonte local --destino local --raiz-local /tmp/t27-local-copy-8a02tq8x/pipeline-root
+{
+  "contagens": {
+    "gold": {
+      "dim_acabamento": 3,
+      "dim_colecao": 1,
+      "dim_data": 14,
+      "dim_produto": 289,
+      "fato_cambio_diario": 1,
+      "fato_preco_diario": 6339
+    },
+    "silver": {
+      "cambio_diario": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "cdi_diario": {
+        "lidos": 7,
+        "quarentena": 0,
+        "validos": 7
+      },
+      "colecao": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "preco_diario": {
+        "lidos": 6339,
+        "quarentena": 0,
+        "validos": 6339
+      },
+      "produto": {
+        "lidos": 289,
+        "quarentena": 0,
+        "validos": 289
+      }
+    }
+  },
+  "etapas_executadas": [
+    "silver.rebuild",
+    "gold.build"
+  ],
+  "etapas_puladas": [
+    {
+      "etapa": "coleta",
+      "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta."
+    },
+    {
+      "etapa": "gravação",
+      "motivo": "modo seguro de simulação; use --gravar para gravar localmente."
+    }
+  ],
+  "falha": null,
+  "janela_lacunas": "hipótese, validação pendente: lacunas entre a primeira e a última data com prices.json no raw",
+  "lacunas": [],
+  "modo": "simulação",
+  "particoes_gravadas": [],
+  "particoes_lidas": [
+    "raw/bcb_cdi/group_id=23651/data=2026-11-12/cdi.json",
+    "raw/bcb_ptax/group_id=23651/data=2026-11-12/cotacao.json",
+    "raw/tcgplayer/group_id=23651/data=2026-10-31/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-02/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-03/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-04/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-05/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-06/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-07/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-08/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-09/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-10/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-11/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/products.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-13/prices.json",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ],
+  "particoes_orfas": [
+    "silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet"
+  ],
+  "particoes_previstas": [
+    "gold/group_id=23651/dim_acabamento.parquet",
+    "gold/group_id=23651/dim_colecao.parquet",
+    "gold/group_id=23651/dim_data.parquet",
+    "gold/group_id=23651/dim_produto.parquet",
+    "gold/group_id=23651/fato_cambio_diario.parquet",
+    "gold/group_id=23651/fato_preco_diario.parquet",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/cdi_diario/group_id=23651/cdi.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ]
+}
+simulation_no_files_written=True
+
+=== Pipeline local-write command (temporary copy only) ===
+PYTHON_DOTENV_DISABLED=true /home/codespace/.python/current/bin/python -m src.pipeline rebuild --fonte local --destino local --raiz-local /tmp/t27-local-copy-8a02tq8x/pipeline-root --gravar
+{
+  "contagens": {
+    "gold": {
+      "dim_acabamento": 3,
+      "dim_colecao": 1,
+      "dim_data": 14,
+      "dim_produto": 289,
+      "fato_cambio_diario": 1,
+      "fato_preco_diario": 6339
+    },
+    "silver": {
+      "cambio_diario": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "cdi_diario": {
+        "lidos": 7,
+        "quarentena": 0,
+        "validos": 7
+      },
+      "colecao": {
+        "lidos": 1,
+        "quarentena": 0,
+        "validos": 1
+      },
+      "preco_diario": {
+        "lidos": 6339,
+        "quarentena": 0,
+        "validos": 6339
+      },
+      "produto": {
+        "lidos": 289,
+        "quarentena": 0,
+        "validos": 289
+      }
+    }
+  },
+  "etapas_executadas": [
+    "silver.rebuild",
+    "gold.build"
+  ],
+  "etapas_puladas": [
+    {
+      "etapa": "coleta",
+      "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta."
+    }
+  ],
+  "falha": null,
+  "janela_lacunas": "hipótese, validação pendente: lacunas entre a primeira e a última data com prices.json no raw",
+  "lacunas": [],
+  "modo": "local",
+  "particoes_gravadas": [
+    "gold/group_id=23651/dim_acabamento.parquet",
+    "gold/group_id=23651/dim_colecao.parquet",
+    "gold/group_id=23651/dim_data.parquet",
+    "gold/group_id=23651/dim_produto.parquet",
+    "gold/group_id=23651/fato_cambio_diario.parquet",
+    "gold/group_id=23651/fato_preco_diario.parquet",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/cdi_diario/group_id=23651/cdi.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ],
+  "particoes_lidas": [
+    "raw/bcb_cdi/group_id=23651/data=2026-11-12/cdi.json",
+    "raw/bcb_ptax/group_id=23651/data=2026-11-12/cotacao.json",
+    "raw/tcgplayer/group_id=23651/data=2026-10-31/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-02/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-03/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-04/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-05/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-06/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-07/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-08/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-09/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-10/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-11/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/prices.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-12/products.json",
+    "raw/tcgplayer/group_id=23651/data=2026-11-13/prices.json",
+    "silver/cambio_diario/group_id=23651/cambio.parquet",
+    "silver/colecao/group_id=23651/colecao.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet",
+    "silver/produto/group_id=23651/produto.parquet"
+  ],
+  "particoes_orfas": [
+    "silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet",
+    "silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet"
+  ],
+  "particoes_previstas": []
+}
+simulation_predictions_match_writes=True
+
+=== Direct existing stage functions ===
+silver.rebuild(LocalLake(raw-root), LocalLake(raw-root), group_id=23651)
+gold.build(LocalLake(raw-root), LocalLake(raw-root), group_id=23651)
+direct_counts={"gold": {"dim_acabamento": 3, "dim_colecao": 1, "dim_data": 14, "dim_produto": 289, "fato_cambio_diario": 1, "fato_preco_diario": 6339}, "silver": {"cambio_diario": {"lidos": 1, "quarentena": 0, "validos": 1}, "cdi_diario": {"lidos": 7, "quarentena": 0, "validos": 7}, "colecao": {"lidos": 1, "quarentena": 0, "validos": 1}, "preco_diario": {"lidos": 6339, "quarentena": 0, "validos": 6339}, "produto": {"lidos": 289, "quarentena": 0, "validos": 289}}}
+pipeline_counts_match_direct=True
+pipeline_written_keys_match_direct_outputs=True
+pipeline_bytes_match_direct_outputs=True
+gap_count=0
+gaps=[]
+orphan_count=14
+orphan_paths=["silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet", "silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet"]
+
+=== stage order: baseline ===
+.                                                                        [100%]
+1 passed in 0.05s
+=== stage order: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_pipeline_orders_silver_then_gold _____________________
+
+fonte = <src.pipeline._RecordingLake object at 0x7ec70d4820d0>
+destino = <src.pipeline._RecordingLake object at 0x7ec70d483610>
+group_id = 23651
+
+    def build(fonte, destino, group_id):
+        calls.append("gold")
+>       assert fonte.get("silver/test.parquet") == b"silver"
+E       AssertionError: assert None == b'silver'
+E        +  where None = get('silver/test.parquet')
+E        +    where get = <src.pipeline._RecordingLake object at 0x7ec70d4820d0>.get
+
+tests/test_pipeline.py:105: AssertionError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-41/test_pipeline_orders_silver_th0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ec70d3b4050>
+
+    def test_pipeline_orders_silver_then_gold(tmp_path, monkeypatch):
+        calls = []
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: _fake_stages(calls))
+    
+>       report = pipeline.run_pipeline(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+raiz = PosixPath('/tmp/pytest-of-codespace/pytest-41/test_pipeline_orders_silver_th0')
+fonte = 'local', destino = 'local', gravar = False
+
+    def run_pipeline(
+        raiz: str | Path = Path("data_local"),
+        *,
+        fonte: str = "local",
+        destino: str = "local",
+        gravar: bool = False,
+    ) -> PipelineReport:
+        if fonte != "local" or destino != "local":
+            raise PipelineError("S3 está desabilitado neste pipeline; use fonte e destino local")
+    
+        _ensure_dotenv_disabled()
+        root = Path(raiz)
+        silver, gold = _load_stages()
+        raw = _RecordingLake(silver.LocalLake(root), read_only=True)
+        price_dates = _price_dates(raw)
+        gaps = _find_gaps(price_dates)
+        existing_derived = _existing_derived_keys(root)
+    
+        fresh_silver = _RecordingLake(_MemoryLake())
+        silver_disk = _RecordingLake(silver.LocalLake(root)) if gravar else None
+        gold_output = (
+            _RecordingLake(silver.LocalLake(root)) if gravar else _RecordingLake(_MemoryLake())
+        )
+        mode = "local" if gravar else "simulação"
+    
+        counts: dict[str, dict[str, Any]] = {}
+        executed: list[str] = []
+        skipped = [
+            {
+                "etapa": "coleta",
+                "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta.",
+            }
+        ]
+        if not gravar:
+            skipped.append(
+                {
+                    "etapa": "gravação",
+                    "motivo": "modo seguro de simulação; use --gravar para gravar localmente.",
+                }
+            )
+    
+        def report(failure: dict[str, str] | None = None) -> PipelineReport:
+            if gravar:
+                written_keys = silver_disk.write_keys | gold_output.write_keys
+                written = tuple(sorted(written_keys))
+                planned = ()
+            else:
+                written_keys = fresh_silver.write_keys | gold_output.write_keys
+                written = ()
+                planned = tuple(sorted(written_keys))
+            return PipelineReport(
+                modo=mode,
+                etapas_executadas=tuple(executed),
+                etapas_puladas=tuple(skipped),
+                particoes_lidas=tuple(
+                    sorted(raw.read_keys | fresh_silver.read_keys | gold_output.read_keys)
+                ),
+                particoes_gravadas=written,
+                particoes_previstas=planned,
+                lacunas=gaps,
+                janela_lacunas=JANELA_LACUNAS,
+                particoes_orfas=tuple(sorted(existing_derived - written_keys)),
+                contagens=counts.copy(),
+                falha=failure,
+            )
+    
+        try:
+            counts["gold"] = gold.build(fresh_silver, gold_output, group_id=GROUP_ID)
+        except Exception as exc:
+>           raise PipelineError(
+                f"falha em gold.build: {exc}",
+                report({"etapa": "gold.build", "erro": str(exc)}),
+            ) from exc
+E           src.pipeline.PipelineError: falha em gold.build: assert None == b'silver'
+E            +  where None = get('silver/test.parquet')
+E            +    where get = <src.pipeline._RecordingLake object at 0x7ec70d4820d0>.get
+
+src/pipeline.py:212: PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_pipeline_orders_silver_then_gold - src.pi...
+1 failed in 0.08s
+MUTATION DETECTED: stage order (pytest exit 1)
+
+=== swallow stage failure: baseline ===
+.                                                                        [100%]
+1 passed in 0.08s
+=== swallow stage failure: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_failure_stops_following_steps_and_cli_returns_nonzero __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-43/test_failure_stops_following_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7727af8f0050>
+capsys = <_pytest.capture.CaptureFixture object at 0x7727af8a8590>
+
+    def test_failure_stops_following_steps_and_cli_returns_nonzero(
+        tmp_path, monkeypatch, capsys
+    ):
+        calls = []
+    
+        def rebuild(*args, **kwargs):
+            calls.append("silver")
+            raise ValueError("silver failed")
+    
+        silver = SimpleNamespace(rebuild=rebuild, LocalLake=_FakeLocalLake)
+        gold = SimpleNamespace(build=lambda *args, **kwargs: calls.append("gold"))
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: (silver, gold))
+    
+        result = pipeline.main(
+            ["rebuild", "--fonte", "local", "--destino", "local", "--raiz-local", str(tmp_path)]
+        )
+    
+>       assert result != 0
+E       assert 0 != 0
+
+tests/test_pipeline.py:142: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{
+  "contagens": {
+    "gold": null,
+    "silver": {}
+  },
+  "etapas_executadas": [
+    "silver.rebuild",
+    "gold.build"
+  ],
+  "etapas_puladas": [
+    {
+      "etapa": "coleta",
+      "motivo": "T-27 reconstrói as camadas a partir do raw existente; não coleta."
+    },
+    {
+      "etapa": "gravação",
+      "motivo": "modo seguro de simulação; use --gravar para gravar localmente."
+    }
+  ],
+  "falha": null,
+  "janela_lacunas": "hipótese, validação pendente: lacunas entre a primeira e a última data com prices.json no raw",
+  "lacunas": [],
+  "modo": "simulação",
+  "particoes_gravadas": [],
+  "particoes_lidas": [],
+  "particoes_orfas": [],
+  "particoes_previstas": []
+}
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_failure_stops_following_steps_and_cli_returns_nonzero
+1 failed in 0.09s
+MUTATION DETECTED: swallow stage failure (pytest exit 1)
+
+=== simulation writes: baseline ===
+.                                                                        [100%]
+1 passed in 0.06s
+=== simulation writes: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_simulation_writes_no_files ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-45/test_simulation_writes_no_file0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7afee3d68050>
+
+    def test_simulation_writes_no_files(tmp_path, monkeypatch):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        before = _tree_hashes(tmp_path, "")
+        calls = []
+        monkeypatch.setattr(pipeline, "_load_stages", lambda: _fake_stages(calls))
+    
+        report = pipeline.run_pipeline(tmp_path)
+    
+>       assert _tree_hashes(tmp_path, "") == before
+E       AssertionError: assert {'gold/test.p...7d9412520a71'} == {'raw/tcgplay...7d9412520a71'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'gold/test.parquet': '24d7f03d8dc3c3666969e6fa5bb1fac4736d3f1353c28307ed51b320f9dc42d3'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_simulation_writes_no_files - AssertionErr...
+1 failed in 0.07s
+MUTATION DETECTED: simulation writes (pytest exit 1)
+
+=== raw write: baseline ===
+.                                                                        [100%]
+1 passed in 1.25s
+=== raw write: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________________ test_raw_is_unchanged _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-47/test_raw_is_unchanged0')
+
+    def test_raw_is_unchanged(tmp_path):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        before = _tree_hashes(tmp_path)
+    
+        pipeline.run_pipeline(tmp_path, gravar=True)
+    
+>       assert _tree_hashes(tmp_path) == before
+E       AssertionError: assert {'raw/tcgplay...7d9412520a71'} == {'raw/tcgplay...7d9412520a71'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'raw/tcgplayer/group_id=23651/data=2026-10-01/mutated.json': '7e030e2d23c5e83ffb8c73d440e409f65857c79a69c1a1de3433b0aaf10999b6'}
+E         Use -v to get more diff
+
+tests/test_pipeline.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_raw_is_unchanged - AssertionError: assert...
+1 failed in 1.68s
+MUTATION DETECTED: raw write (pytest exit 1)
+
+=== accept S3: baseline ===
+.                                                                        [100%]
+1 passed in 0.13s
+=== accept S3: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_s3_destination_is_rejected_before_io ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-49/test_s3_destination_is_rejecte0')
+
+    def test_s3_destination_is_rejected_before_io(tmp_path):
+        root = tmp_path / "destination"
+>       with pytest.raises(pipeline.PipelineError, match="S3|s3"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'S3|s3'
+E         Actual message: 'falha em gold.build: tabela silver ausente: silver/produto/group_id=23651/produto.parquet'
+
+tests/test_pipeline.py:187: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_s3_destination_is_rejected_before_io - As...
+1 failed in 1.26s
+MUTATION DETECTED: accept S3 (pytest exit 1)
+
+=== fill price gap: baseline ===
+.                                                                        [100%]
+1 passed in 1.12s
+=== fill price gap: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_gaps_are_reported_without_synthetic_partitions ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-51/test_gaps_are_reported_without0')
+
+    def test_gaps_are_reported_without_synthetic_partitions(tmp_path):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        _write_raw_day(tmp_path, date(2026, 10, 3))
+    
+        report = pipeline.run_pipeline(tmp_path, gravar=True)
+    
+        assert "2026-10-02" in report.lacunas
+>       assert all("data=2026-10-02" not in key for key in report.particoes_gravadas)
+E       assert False
+E        +  where False = all(<generator object test_gaps_are_reported_without_synthetic_partitions.<locals>.<genexpr> at 0x7741270997d0>)
+
+tests/test_pipeline.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_gaps_are_reported_without_synthetic_partitions
+1 failed in 1.35s
+MUTATION DETECTED: fill price gap (pytest exit 1)
+
+=== call collection: baseline ===
+.                                                                        [100%]
+1 passed in 1.17s
+=== call collection: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_pipeline_never_calls_collection_or_network ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-53/test_pipeline_never_calls_coll0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c3c8f654180>
+
+    def test_pipeline_never_calls_collection_or_network(tmp_path, monkeypatch):
+        _write_raw_day(tmp_path, date(2026, 10, 1))
+        monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "true")
+        from src import collector
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("collection/network must not run")
+    
+        monkeypatch.setattr(collector, "coletar", forbidden)
+        monkeypatch.setattr(collector, "http_get", forbidden)
+    
+        monkeypatch.delenv("PYTHON_DOTENV_DISABLED")
+>       report = pipeline.run_pipeline(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/pipeline.py:156: in run_pipeline
+    silver, gold = _load_stages()
+                   ^^^^^^^^^^^^^^
+src/pipeline.py:101: in _load_stages
+    collector.coletar(None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (None,), kwargs = {}
+
+    def forbidden(*args, **kwargs):
+>       raise AssertionError("collection/network must not run")
+E       AssertionError: collection/network must not run
+
+tests/test_pipeline.py:245: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_pipeline_never_calls_collection_or_network
+1 failed in 0.78s
+MUTATION DETECTED: call collection (pytest exit 1)
+
+=== read dotenv: baseline ===
+.                                                                        [100%]
+1 passed in 1.44s
+=== read dotenv: mutated ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_cli_disables_dotenv_before_importing_stages _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-55/test_cli_disables_dotenv_befor0')
+
+    def test_cli_disables_dotenv_before_importing_stages(tmp_path):
+        root = tmp_path / "lake"
+        _write_raw_day(root, date(2026, 10, 1))
+        work = tmp_path / "work"
+        work.mkdir()
+        (work / ".env").write_text("T27_DOTENV_SENTINEL=must_not_load\n")
+        project = Path(__file__).resolve().parents[1]
+        script = """
+    import os
+    from src.pipeline import main
+    result = main([
+        "rebuild", "--fonte", "local", "--destino", "local",
+        "--raiz-local", os.environ["T27_ROOT"],
+    ])
+    print("dotenv_sentinel_loaded=", os.getenv("T27_DOTENV_SENTINEL"))
+    raise SystemExit(result)
+    """
+        environment = os.environ.copy()
+        environment.pop("PYTHON_DOTENV_DISABLED", None)
+        environment.pop("T27_DOTENV_SENTINEL", None)
+        environment["PYTHONPATH"] = str(project)
+        environment["T27_ROOT"] = str(root)
+    
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=work,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    
+        assert result.returncode == 0, result.stderr
+>       assert "dotenv_sentinel_loaded= None" in result.stdout
+E       assert 'dotenv_sentinel_loaded= None' in '{\n  "contagens": {\n    "gold": {\n      "dim_acabamento": 1,\n      "dim_colecao": 1,\n      "dim_data": 1,\n      .../preco.parquet",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n'
+E        +  where '{\n  "contagens": {\n    "gold": {\n      "dim_acabamento": 1,\n      "dim_colecao": 1,\n      "dim_data": 1,\n      .../preco.parquet",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n' = CompletedProcess(args=['/home/codespace/.python/current/bin/python', '-c', '\nimport os\nfrom src.pipeline import main...et",\n    "silver/produto/group_id=23651/produto.parquet"\n  ]\n}\ndotenv_sentinel_loaded= must_not_load\n', stderr='').stdout
+
+tests/test_pipeline.py:290: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_cli_disables_dotenv_before_importing_stages
+1 failed in 1.54s
+MUTATION DETECTED: read dotenv (pytest exit 1)
+All eight final-code mutation checks were detected.
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 328 items
+
+tests/test_collection_comparison.py .............                        [  3%]
+tests/test_collector.py ....................                             [ 10%]
+tests/test_dashboard_q1.py ..............                                [ 14%]
+tests/test_dashboard_q2.py .........                                     [ 17%]
+tests/test_dashboard_q3.py ..........                                    [ 20%]
+tests/test_dashboard_q4.py ...........                                   [ 23%]
+tests/test_dashboard_q5.py .................                             [ 28%]
+tests/test_decomposition.py .........                                    [ 31%]
+tests/test_fx_asof.py .....                                              [ 32%]
+tests/test_gold_schema.py ........                                       [ 35%]
+tests/test_pipeline.py ...........                                       [ 38%]
+tests/test_portfolio_dashboard.py .............                          [ 42%]
+tests/test_portfolio_returns.py .................                        [ 47%]
+tests/test_portfolio_selection.py .............................          [ 56%]
+tests/test_prefix_isolation.py .......                                   [ 58%]
+tests/test_ptax_backfill.py .......                                      [ 60%]
+tests/test_rare_basket_stability.py ....                                 [ 62%]
+tests/test_retroactive_load.py .......                                   [ 64%]
+tests/test_return_risk_metrics.py ........................               [ 71%]
+tests/test_s3_timeouts.py ..                                             [ 72%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 75%]
+tests/test_secrets_not_versioned.py ..........                           [ 78%]
+tests/test_silver.py ...............................                     [ 88%]
+tests/test_silver_prefix.py ........                                     [ 90%]
+tests/test_silver_retro_catalog.py .........                             [ 93%]
+tests/test_tcgcsv_limits.py .                                            [ 93%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 328 passed in 24.32s =============================
+py_compile final: OK
+pipeline direct collector references: none
+
+=== T-27 implementation and verification notes ===
+Only new task files: src/pipeline.py, tests/test_pipeline.py, docs/evidencias/T-27_pipeline.txt. No existing source, dashboard, workflow, requirements, ADR, or spec file was changed. No commit/push, bucket, network collection, or read of .env occurred. PYTHON_DOTENV_DISABLED=true was used for every project execution; the CLI also sets it before importing src.silver/src.gold. The pipeline has no direct collector import or collection call.
+
+CLI contract: `python -m src.pipeline rebuild --fonte local --destino local` simulates by default. Local writes require `--gravar`; `--raiz-local PATH` redirects the root. Either S3 source or destination is rejected before loading stages or touching the path. The collector remains outside the pipeline and is reported as skipped. Silver is rebuilt into an in-memory fresh layer, then gold reads that fresh layer; only generated silver keys are persisted in local-write mode. Existing derived paths not regenerated are reported as orphans and preserved.
+
+Initial temporary-copy comparison exposed stale silver being consumed by gold: the first attempt showed 12,672 gold price rows versus 6,339 from direct rebuild. This occurred because existing copied silver had 14 partitions absent from raw. The pipeline was revised so gold consumes the freshly rebuilt in-memory silver, while old derived partitions remain untouched and are reported. The final temporary-copy comparison passed for counts, generated keys, and bytes.
+
+Final temporary-copy run (raw plus existing silver copied from data_local; direct comparison used a separate raw-only copy):
+- Simulation default: no files changed; planned writes matched the later actual local writes.
+- Silver counts: colecao 1/1/0, produto 289/289/0, preco_diario 6339/6339/0, cambio_diario 1/1/0, cdi_diario 7/7/0 (lidos/validos/quarentena).
+- Gold counts: fato_preco_diario 6339, fato_cambio_diario 1, dim_produto 289, dim_colecao 1, dim_data 14, dim_acabamento 3.
+- Raw prices were available 2026-10-31 through 2026-11-13, with no missing price date inside that window. Lacuna window is explicitly labeled “hipótese, validação pendente”; it does not extend to today.
+- Fourteen old silver price partitions (2026-11-14 through 2026-11-22, 2026-11-25, 2026-11-28, 2026-11-29, 2026-12-01 and 2026-12-02) were reported as orphans and preserved. They were not read by gold in the final run.
+- Direct calls to `src.silver.rebuild` and `src.gold.build` matched pipeline counts, generated keys, and bytes. Temporary directories were outside the repository and removed automatically. data_local/ real was not written.
+
+Pre-code evidence: existing suite baseline was 317 passed; the new test file initially failed collection because `src.pipeline` did not exist. Focused final tests: 11 passed. Full suite after addition: 328 passed. `python -m py_compile src/pipeline.py`: OK.
+
+Mutation checks on isolated temporary source copies, each with its same test passing first and failing after mutation:
+- Reordered stages — `test_pipeline_orders_silver_then_gold`.
+- Swallowed silver error — `test_failure_stops_following_steps_and_cli_returns_nonzero`.
+- Simulation writes locally — `test_simulation_writes_no_files`.
+- Raw write — `test_raw_is_unchanged`.
+- Accepted S3 — `test_s3_destination_is_rejected_before_io`.
+- Synthetic gap partition — `test_gaps_are_reported_without_synthetic_partitions`.
+- Called collection/network — `test_pipeline_never_calls_collection_or_network`.
+- Enabled dotenv read — `test_cli_disables_dotenv_before_importing_stages` (the temporary sentinel loaded in the mutant and the test failed).
+All eight mutations were detected; actual pytest output and baselines are appended above.
+
+Open ADR/requirements questions to carry forward:
+- ADR-003, ADR-004 and ADR-008 are referenced by specs/plan.md but absent from docs/adr/.
+- Collection remains outside T-27’s pipeline; the current workflow owns it.
+- Whether to remove old silver/gold derivatives remains undecided; this implementation preserves and reports them.
+- Gap window is currently first-to-last raw prices only and remains hypothesis, validation pending.
+- Dashboard still reads silver; gold consumption by the dashboard and gold persistence remain open in specs/plan.md.
+- src.silver/src.gold import src.collector transitively; collector calls load_dotenv at import. This pipeline disables dotenv before the transitive import, but the coupling remains.
+- T-27’s literal command acceptance expects a rebuild, while the safer default now simulates; actual local rebuild requires `--gravar`. Clarify the documented acceptance command in the later README task without changing specs here.
