@@ -6,15 +6,15 @@ Projeto individual. Coleção: SSP (SV08: Surging Sparks), groupId 23651. Respon
 O agente analisa, propõe e executa o que foi autorizado. Não cria requisito, não aceita risco e não encerra divergência: essas decisões são do aluno e ficam em ADR com nome e motivo.
 Comandos
 Permitidos (dentro de `projeto\_final/`):
-
 `pip install -r requirements.txt`, `python -m pytest`
 `python -m src.collector check` (somente leitura)
 `python -m src.silver rebuild --fonte local --destino local` (ensaio sem rede)
-`python -m src.pipeline`
+`python -m src.pipeline` (simulação e execução local, sem bucket)
 `git status`, `git diff`, `git log`
 Somente com autorização expressa do aluno na mesma mensagem:
 - `python -m src.carga_retroativa --de AAAA-MM-DD --ate AAAA-MM-DD --destino s3` (grava só preços do TCGplayer no prefixo `group_id=23651`; não sobrescreve chave existente)
-- `python -m src.silver rebuild --fonte s3 --destino local` (lê o bucket, só no prefixo `group_id=23651`, e grava apenas em diretório local; não grava no bucket) `python -m src.pipeline` com destino s3 (grava no bucket compartilhado, só no prefixo `group_id=23651`)
+- `python -m src.silver rebuild --fonte s3 --destino local` (lê o bucket, só no prefixo `group_id=23651`, e grava apenas em diretório local; não grava no bucket)
+- `python -m src.pipeline` com destino s3 (grava no bucket compartilhado, só no prefixo `group_id=23651`)
 `python -m src.collector collect | upload | backfill-ptax`, `python -m src.silver rebuild --destino s3` (gravam no bucket compartilhado, só no prefixo `group\_id=23651`)
 Proibidos: `git commit`, `git push`, apagar ou sobrescrever objetos do bucket, ler ou imprimir `.env`.
 O agente propõe a mensagem de commit; quem comita é o aluno.
