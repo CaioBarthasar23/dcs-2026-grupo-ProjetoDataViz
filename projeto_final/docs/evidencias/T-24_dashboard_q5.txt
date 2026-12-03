@@ -297,3 +297,623 @@ python -m py_compile dashboard/app_p5.py: exit code 0
 - Confirmar se o limite interativo de linhas (padrão 50) e a ordenação por
   retorno decrescente devem ser decisões permanentes; ambos estão marcados como
   hipótese, validação pendente.
+
+== Correção do caso sem séries elegíveis (02/12/2026) ==
+
+### Reprodução antes da correção: vazio falha; total 1 e normal passam
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a7ec875b950>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+        monkeypatch,
+        entradas,
+    ):
+        at = _app_test(monkeypatch, entradas)
+    
+>       at.number_input[0].set_value(100000).run()
+        ^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_q5.py:282: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = WidgetList(), idx = 0
+
+    def __getitem__(self, idx: int | slice) -> El_co | ElementList[El_co]:
+        if isinstance(idx, slice):
+            return ElementList(self._list[idx])
+>       return self._list[idx]
+               ^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/element_tree.py:576: IndexError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:02:40.335 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 03:02:41.019 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65", line 1, in <module>
+    def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+                                       ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65", line 1, in <module>
+    def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+                                       ^^^^
+NameError: name 'Path' is not defined
+____________ test_tela_com_uma_serie_elegivel_mantem_limite_valido _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a7ec875a3f0>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_com_uma_serie_elegivel_mantem_limite_valido(
+        monkeypatch,
+        entradas,
+    ):
+        fatos, produtos = entradas
+        fatos = [row for row in fatos if row["product_id"] == 1]
+        produtos = [row for row in produtos if row["product_id"] == 1]
+        at = _app_test(monkeypatch, (fatos, produtos))
+    
+>       assert not at.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3ec...ef main(raiz_silver: str | Path = Path("data_local/silver")) -> None:\n                                       ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3ec...ef main(raiz_silver: str | Path = Path("data_local/silver")) -> None:\n                                       ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_q5.py:303: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:02:41.371 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 03:02:41.860 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65", line 1, in <module>
+    def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+                                       ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65", line 1, in <module>
+    def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+                                       ^^^^
+NameError: name 'Path' is not defined
+________________________ test_tela_normal_sem_regressao ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a7ebc38e570>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_normal_sem_regressao(monkeypatch, entradas):
+        at = _app_test(monkeypatch, entradas)
+    
+>       assert not at.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3ec...ef main(raiz_silver: str | Path = Path("data_local/silver")) -> None:\n                                       ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3ec...ef main(raiz_silver: str | Path = Path("data_local/silver")) -> None:\n                                       ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_q5.py:317: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:02:41.898 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 03:02:42.410 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65", line 1, in <module>
+    def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+                                       ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpu0nhtgp5/a7ec1eebe4a3eca9a91b3bed8e4bde65", line 1, in <module>
+    def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+                                       ^^^^
+NameError: name 'Path' is not defined
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela
+FAILED tests/test_dashboard_q5.py::test_tela_com_uma_serie_elegivel_mantem_limite_valido
+FAILED tests/test_dashboard_q5.py::test_tela_normal_sem_regressao - assert no...
+3 failed, 13 deselected in 3.62s
+
+### Reexecução após corrigir o harness AppTest (ainda antes da correção da tela)
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bdc89afb820>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+        monkeypatch,
+        entradas,
+    ):
+>       at = _app_test(monkeypatch, entradas)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_q5.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_q5.py:111: in _app_test
+    return AppTest.from_function(executar_tela).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py:801: in run
+    return self._tree.run(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/element_tree.py:4251: in run
+    result = self._runner._run(widget_states, timeout=timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py:698: in _run
+    self._tree = script_runner.run(
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py:198: in run
+    require_widgets_deltas(self, timeout)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runner = LocalScriptRunner(forward_msg_queue=<streamlit.runtime.forward_msg_queue.ForwardMsgQueue object at 0x7bdc7c1acad0>, sc...5-4cee-9636-9de2413666c8', fragment_ids=())}, {'client_state': page_script_hash: "d81d21d12fae49f95a038dd4611166d4"
+}])
+timeout = 3
+
+    def require_widgets_deltas(runner: LocalScriptRunner, timeout: float = 3) -> None:
+        """Wait for the given ScriptRunner to emit a completion event. If the timeout
+        is reached, the runner will be shutdown and an error will be thrown.
+        """
+    
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            time.sleep(0.001)
+            if runner.script_stopped():
+                return
+    
+        # If we get here, the runner hasn't yet completed before our
+        # timeout. Create an error string for debugging.
+        err_string = f"AppTest script run timed out after {timeout}(s)"
+    
+        # Shutdown the runner before throwing an error, so that the script
+        # doesn't hang forever.
+        runner.request_stop()
+        runner.join()
+    
+>       raise RuntimeError(err_string)
+E       RuntimeError: AppTest script run timed out after 3(s)
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py:266: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:02:59.525 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_tela_com_uma_serie_elegivel_mantem_limite_valido _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bdc66cbb100>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_com_uma_serie_elegivel_mantem_limite_valido(
+        monkeypatch,
+        entradas,
+    ):
+        fatos, produtos = entradas
+        fatos = [row for row in fatos if row["product_id"] == 1]
+        produtos = [row for row in produtos if row["product_id"] == 1]
+        at = _app_test(monkeypatch, (fatos, produtos))
+    
+        assert not at.exception
+>       assert any("Séries elegíveis: 1" in element.value for element in at.main)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_q5.py:310: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <generator object Block.__iter__ at 0x7bdc66cf3760>
+
+>   assert any("Séries elegíveis: 1" in element.value for element in at.main)
+                                        ^^^^^^^^^^^^^
+E   AttributeError: 'SpecialBlock' object has no attribute 'value'
+
+tests/test_dashboard_q5.py:310: AttributeError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:03:15.398 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________________ test_tela_normal_sem_regressao ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bdc26b84290>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_normal_sem_regressao(monkeypatch, entradas):
+        at = _app_test(monkeypatch, entradas)
+    
+        assert not at.exception
+>       assert any("Séries elegíveis: 4" in element.value for element in at.main)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_q5.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <generator object Block.__iter__ at 0x7bdc26b31c40>
+
+>   assert any("Séries elegíveis: 4" in element.value for element in at.main)
+                                        ^^^^^^^^^^^^^
+E   AttributeError: 'SpecialBlock' object has no attribute 'value'
+
+tests/test_dashboard_q5.py:324: AttributeError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:03:15.956 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela
+FAILED tests/test_dashboard_q5.py::test_tela_com_uma_serie_elegivel_mantem_limite_valido
+FAILED tests/test_dashboard_q5.py::test_tela_normal_sem_regressao - Attribute...
+3 failed, 13 deselected in 18.28s
+Saída pré-correção (esperada): pytest exit code 1
+
+### Reexecução do teste com timeout adequado e seleção de elementos AppTest
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7257944bf820>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+        monkeypatch,
+        entradas,
+    ):
+>       at = _app_test(monkeypatch, entradas)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_q5.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_q5.py:111: in _app_test
+    return AppTest.from_function(executar_tela).run(timeout=10)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py:801: in run
+    return self._tree.run(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/element_tree.py:4251: in run
+    result = self._runner._run(widget_states, timeout=timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py:698: in _run
+    self._tree = script_runner.run(
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py:198: in run
+    require_widgets_deltas(self, timeout)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runner = LocalScriptRunner(forward_msg_queue=<streamlit.runtime.forward_msg_queue.ForwardMsgQueue object at 0x7257881acad0>, sc...f-4b14-8fce-3130bc81da34', fragment_ids=())}, {'client_state': page_script_hash: "5b7d278f7ba88af0c9740a8f4fb1092c"
+}])
+timeout = 10
+
+    def require_widgets_deltas(runner: LocalScriptRunner, timeout: float = 3) -> None:
+        """Wait for the given ScriptRunner to emit a completion event. If the timeout
+        is reached, the runner will be shutdown and an error will be thrown.
+        """
+    
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            time.sleep(0.001)
+            if runner.script_stopped():
+                return
+    
+        # If we get here, the runner hasn't yet completed before our
+        # timeout. Create an error string for debugging.
+        err_string = f"AppTest script run timed out after {timeout}(s)"
+    
+        # Shutdown the runner before throwing an error, so that the script
+        # doesn't hang forever.
+        runner.request_stop()
+        runner.join()
+    
+>       raise RuntimeError(err_string)
+E       RuntimeError: AppTest script run timed out after 10(s)
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py:266: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:03:32.657 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_tela_com_uma_serie_elegivel_mantem_limite_valido _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x725775677100>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_com_uma_serie_elegivel_mantem_limite_valido(
+        monkeypatch,
+        entradas,
+    ):
+        fatos, produtos = entradas
+        fatos = [row for row in fatos if row["product_id"] == 1]
+        produtos = [row for row in produtos if row["product_id"] == 1]
+        at = _app_test(monkeypatch, (fatos, produtos))
+    
+        assert not at.exception
+>       assert any("Séries elegíveis: 1" in element.value for element in at.text)
+E       assert False
+E        +  where False = any(<generator object test_tela_com_uma_serie_elegivel_mantem_limite_valido.<locals>.<genexpr> at 0x7257753486c0>)
+
+tests/test_dashboard_q5.py:310: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:03:44.991 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________________ test_tela_normal_sem_regressao ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7257753005f0>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_normal_sem_regressao(monkeypatch, entradas):
+        at = _app_test(monkeypatch, entradas)
+    
+        assert not at.exception
+>       assert any("Séries elegíveis: 4" in element.value for element in at.text)
+E       assert False
+E        +  where False = any(<generator object test_tela_normal_sem_regressao.<locals>.<genexpr> at 0x7257753493c0>)
+
+tests/test_dashboard_q5.py:324: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:03:45.542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela
+FAILED tests/test_dashboard_q5.py::test_tela_com_uma_serie_elegivel_mantem_limite_valido
+FAILED tests/test_dashboard_q5.py::test_tela_normal_sem_regressao - assert False
+3 failed, 13 deselected in 14.48s
+Saída pré-correção (esperada): pytest exit code 1
+
+### Reprodução AppTest antes da correção: mensagem T-16 não tratada
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c3eb1b27820>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+        monkeypatch,
+        entradas,
+    ):
+        at = _app_test(monkeypatch, entradas)
+    
+        at.number_input[0].set_value(100000).run(timeout=10)
+    
+        assert not at.exception
+>       assert len(at.error) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = len(ElementList(_list=[Error()]))
+E        +    where ElementList(_list=[Error()]) = AppTest(\n    _script_path='/tmp/tmpbbxc21uv/e28c9ac2e9adcbd02e15c3f8d899ae63',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).error
+
+tests/test_dashboard_q5.py:295: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:04:40.401 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela
+1 failed, 2 passed, 13 deselected in 12.54s
+Saída pré-correção (esperada): pytest exit code 1
+
+### Testes após a correção: vazio, uma série e caminho normal
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a0209b17950>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+        monkeypatch,
+        entradas,
+    ):
+        at = _app_test(monkeypatch, entradas)
+    
+        at.number_input[0].set_value(100000).run(timeout=10)
+    
+        assert not at.exception
+        assert len(at.error) == 0
+>       assert any(
+            "Nenhuma carta acima de US$ 100000,00 no período" in element.value
+            for element in at.info
+        )
+E       assert False
+E        +  where False = any(<generator object test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela.<locals>.<genexpr> at 0x7a01e6cf5b10>)
+
+tests/test_dashboard_q5.py:296: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:05:12.063 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela
+1 failed, 2 passed, 13 deselected in 12.76s
+...                                                                      [100%]
+3 passed, 13 deselected in 12.51s
+
+### Suíte focada T-24 após a correção
+.................                                                        [100%]
+17 passed in 12.84s
+
+### Reprodução independente das duas exceções pré-correção (sem servidor)
+2026-12-02 03:06:48.355 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-02 03:06:49.138 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5bsjq8en/ae6a800339c5f2497442510c47775403", line 2, in <module>
+    st.number_input("Máximo de linhas", min_value=1, max_value=0, value=0)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/widgets/number_input.py", line 636, in number_input
+    return self._number_input(
+           ~~~~~~~~~~~~~~~~~~^
+        label=label,
+        ^^^^^^^^^^^^
+    ...<18 lines>...
+        ctx=ctx,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/widgets/number_input.py", line 794, in _number_input
+    raise StreamlitInvalidMinMaxError(min_value, max_value)
+streamlit.errors.StreamlitInvalidMinMaxError: The `min_value`, set to 1, cannot be greater than the `max_value`, set to 0.
+preparação com limite US$ 100000: 'nenhuma série elegível'
+AppTest number_input min_value=1/max_value=0: ['The `min_value`, set to 1, cannot be greater than the `max_value`, set to 0.']
+
+### Baseline sem mutação do mesmo teste de regressão
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7b45e0bd8050>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+        monkeypatch,
+        entradas,
+    ):
+>       at = _app_test(monkeypatch, entradas)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_q5.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_q5.py:115: in _app_test
+    return AppTest.from_function(executar_tela).run(timeout=10)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py:801: in run
+    return self._tree.run(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/element_tree.py:4251: in run
+    result = self._runner._run(widget_states, timeout=timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py:698: in _run
+    self._tree = script_runner.run(
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py:198: in run
+    require_widgets_deltas(self, timeout)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runner = LocalScriptRunner(forward_msg_queue=<streamlit.runtime.forward_msg_queue.ForwardMsgQueue object at 0x7b45d4994d70>, sc...a-473e-b668-5ac8cc66968e', fragment_ids=())}, {'client_state': page_script_hash: "02bf79cce13d1b5b3e1a29462cde009e"
+}])
+timeout = 10
+
+    def require_widgets_deltas(runner: LocalScriptRunner, timeout: float = 3) -> None:
+        """Wait for the given ScriptRunner to emit a completion event. If the timeout
+        is reached, the runner will be shutdown and an error will be thrown.
+        """
+    
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            time.sleep(0.001)
+            if runner.script_stopped():
+                return
+    
+        # If we get here, the runner hasn't yet completed before our
+        # timeout. Create an error string for debugging.
+        err_string = f"AppTest script run timed out after {timeout}(s)"
+    
+        # Shutdown the runner before throwing an error, so that the script
+        # doesn't hang forever.
+        runner.request_stop()
+        runner.join()
+    
+>       raise RuntimeError(err_string)
+E       RuntimeError: AppTest script run timed out after 10(s)
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py:266: RuntimeError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:07:12.993 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela
+1 failed in 12.54s
+.                                                                        [100%]
+1 passed in 11.20s
+
+### Mutação em cópias temporárias externas ao repositório: remover o tratamento do caso vazio
+.                                                                        [100%]
+1 passed in 11.45s
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb82a7ffce0>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+        monkeypatch,
+        entradas,
+    ):
+        at = _app_test(monkeypatch, entradas)
+    
+        at.number_input[0].set_value(100000).run(timeout=30)
+    
+        assert not at.exception
+>       assert len(at.error) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = len(ElementList(_list=[Error()]))
+E        +    where ElementList(_list=[Error()]) = AppTest(\n    _script_path='/tmp/tmpj7jh6q6v/e28c9ac2e9adcbd02e15c3f8d899ae63',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).error
+
+tests/test_dashboard_q5.py:295: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-02 03:08:24.429 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q5.py::test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela
+1 failed in 11.17s
+Baseline copy outside repository:
+baseline exit code: 0
+Mutant copy outside repository (empty-case catch removed):
+mutant exit code: 1
+
+### Suíte completa da T-24 após a correção
+.................                                                        [100%]
+17 passed in 13.88s
+
+### py_compile e suíte completa do projeto_final
+python -m py_compile dashboard/app_p5.py: exit code 0
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 71%]
+........................................................................ [ 94%]
+................                                                         [100%]
+304 passed in 25.82s
+
+### Síntese da correção (02/12/2026)
+- Streamlit 1.67.0 disponibiliza AppTest. Com filtro US$ 100000, a T-16 levanta ValueError("nenhuma série elegível") (src/retorno_risco.py:225-226) antes de devolver contagens. Sem tratamento, a tela renderiza um erro; não chega ao seletor. AppTest isolado confirmou que min_value=1/max_value=0 gera StreamlitInvalidMinMaxError.
+- A tela captura somente ValueError cuja mensagem é exatamente "nenhuma série elegível"; outros ValueError são relançados. Para o vazio, exibe somente "Nenhuma carta acima de US$ X no período." e retorna antes dos totais, seletor, gráfico e tabelas. Como a T-16 não devolve o resultado nem as contagens nesse caso, as contagens de exclusão não são mostradas nem inferidas; nenhuma contagem foi inventada.
+- Antes da correção: o teste AppTest do vazio falhou e os testes de uma série e do caminho normal passaram (2 passed, 1 failed). Após: os três passaram; suíte T-24: 17 passed. Há também teste que verifica que outro ValueError permanece visível.
+- Mutação fora do repositório, com o mesmo teste: cópia baseline 1 passed; cópia mutante sem o tratamento do vazio 1 failed. As cópias temporárias foram removidas pelo TemporaryDirectory.
+- py_compile: exit code 0; suíte completa: 304 passed (baseline anterior: 300).
+- Nota de execução: as primeiras tentativas do harness AppTest falharam por escopo de globals/tempo de execução, não pela lógica da tela; o harness foi ajustado e os resultados finais registrados acima foram repetidos com sucesso.
