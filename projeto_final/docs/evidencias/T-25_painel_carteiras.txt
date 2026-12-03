@@ -1,0 +1,603 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_portfolio_dashboard.py ______________
+ImportError while importing test module '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_portfolio_dashboard.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_portfolio_dashboard.py:5: in <module>
+    from dashboard.p_carteiras import preparar_painel_carteiras
+E   ModuleNotFoundError: No module named 'dashboard.p_carteiras'
+=========================== short test summary info ============================
+ERROR tests/test_portfolio_dashboard.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.30s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 13 items
+
+tests/test_portfolio_dashboard.py .FF.F.F..FFF.                          [100%]
+
+=================================== FAILURES ===================================
+________ test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof ________
+
+    def test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof():
+        resultado = preparar(entradas())
+    
+        # product 10 costs $1,100 at the sale PTAX and must not be selected.
+        assert resultado["composicao_inicial"]["selado"]["posicoes"][0]["product_id"] == 1
+        # D1 uses purchase PTAX 8, not sale PTAX 10 or the future D2 quote.
+        assert linha(resultado, D1, "selado", TAXA_ZERO)["valor_brl"] == Decimal("820.00")
+        # On D2 the market price changes and the latest eligible purchase PTAX is 9.
+>       assert linha(resultado, D2, "selado", TAXA_ZERO)["valor_brl"] == Decimal("910.00")
+E       AssertionError: assert Decimal('911.00') == Decimal('910.00')
+E        +  where Decimal('910.00') = Decimal('910.00')
+
+tests/test_portfolio_dashboard.py:143: AssertionError
+__________________ test_dolar_stays_in_usd_and_uses_ptax_asof __________________
+
+    def test_dolar_stays_in_usd_and_uses_ptax_asof():
+        resultado = preparar(entradas())
+    
+        assert linha(resultado, D1, "dolar", TAXA_ZERO)["valor_brl"] == Decimal("800.00")
+        assert linha(resultado, D2, "dolar", TAXA_ZERO)["valor_brl"] == Decimal("900.00")
+>       assert linha(resultado, D3, "dolar", TAXA_ZERO)["valor_brl"] == Decimal("1200.00")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_portfolio_dashboard.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resultado = {'capital_inicial_brl': Decimal('1000'), 'capital_inicial_por_carteira': {'selado': Decimal('1000'), 'cesta_raras': De...r': Decimal('1000'), ...}, 'data_inicial': datetime.date(2026, 10, 31), 'ultima_data': datetime.date(2026, 11, 1), ...}
+dia = datetime.date(2026, 11, 2), carteira = 'dolar', taxa = Decimal('0')
+
+    def linha(resultado, dia, carteira, taxa):
+>       return next(
+            row
+            for row in resultado["linhas_contrato"]
+            if row["data"] == dia
+            and row["carteira"] == carteira
+            and row["taxa_venda"] == taxa
+        )
+E       StopIteration
+
+tests/test_portfolio_dashboard.py:102: StopIteration
+____ test_fee_changes_positions_only_and_final_table_compares_both_variants ____
+
+    def test_fee_changes_positions_only_and_final_table_compares_both_variants():
+        resultado = preparar(entradas())
+    
+        assert linha(resultado, D1, "selado", TAXA_VENDA)["valor_brl"] == Decimal("712.00")
+        assert linha(resultado, D1, "cesta_raras", TAXA_VENDA)["valor_brl"] == Decimal("968.00")
+        assert linha(resultado, D1, "propria", TAXA_VENDA)["valor_brl"] == Decimal("856.00")
+        for carteira in ("dolar", "cdi"):
+            assert linha(resultado, D1, carteira, TAXA_VENDA)["valor_brl"] == linha(
+                resultado, D1, carteira, TAXA_ZERO
+            )["valor_brl"]
+    
+        finais = {row["carteira"]: row for row in resultado["resultados_finais"]}
+>       assert finais["selado"]["sem_taxa"] == Decimal("910.00")
+E       AssertionError: assert Decimal('911.00') == Decimal('910.00')
+E        +  where Decimal('910.00') = Decimal('910.00')
+
+tests/test_portfolio_dashboard.py:174: AssertionError
+__________ test_null_position_price_carries_last_value_and_is_marked ___________
+
+    def test_null_position_price_carries_last_value_and_is_marked():
+        resultado = preparar(entradas(null_price=True))
+    
+>       assert linha(resultado, D2, "selado", TAXA_ZERO)["valor_brl"] == Decimal("820.00")
+E       AssertionError: assert Decimal('911.00') == Decimal('820.00')
+E        +  where Decimal('820.00') = Decimal('820.00')
+
+tests/test_portfolio_dashboard.py:198: AssertionError
+_____________ test_cumulative_return_metric_matches_t18_final_row ______________
+
+    def test_cumulative_return_metric_matches_t18_final_row():
+        resultado = preparar(entradas(drawdown=True))
+    
+>       assert metricas(resultado, "selado")["retorno_acumulado"] == Decimal("-0.540000")
+E       AssertionError: assert Decimal('-0.538490') == Decimal('-0.540000')
+E        +  where Decimal('-0.540000') = Decimal('-0.540000')
+
+tests/test_portfolio_dashboard.py:244: AssertionError
+______________ test_excess_over_cdi_metric_matches_t18_final_row _______________
+
+    def test_excess_over_cdi_metric_matches_t18_final_row():
+        resultado = preparar(entradas(drawdown=True))
+    
+>       assert metricas(resultado, "selado")["excesso_sobre_cdi"] == Decimal("-0.555050")
+E       AssertionError: assert Decimal('-0.553540') == Decimal('-0.555050')
+E        +  where Decimal('-0.555050') = Decimal('-0.555050')
+
+tests/test_portfolio_dashboard.py:253: AssertionError
+_________ test_maximum_drawdown_metric_uses_peak_to_subsequent_trough __________
+
+    def test_maximum_drawdown_metric_uses_peak_to_subsequent_trough():
+        resultado = preparar(entradas(drawdown=True))
+    
+>       assert metricas(resultado, "selado")["perda_maxima"] == Decimal("0.610169")
+E       AssertionError: assert Decimal('0.609221') == Decimal('0.610169')
+E        +  where Decimal('0.610169') = Decimal('0.610169')
+
+tests/test_portfolio_dashboard.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof
+FAILED tests/test_portfolio_dashboard.py::test_dolar_stays_in_usd_and_uses_ptax_asof
+FAILED tests/test_portfolio_dashboard.py::test_fee_changes_positions_only_and_final_table_compares_both_variants
+FAILED tests/test_portfolio_dashboard.py::test_null_position_price_carries_last_value_and_is_marked
+FAILED tests/test_portfolio_dashboard.py::test_cumulative_return_metric_matches_t18_final_row
+FAILED tests/test_portfolio_dashboard.py::test_excess_over_cdi_metric_matches_t18_final_row
+FAILED tests/test_portfolio_dashboard.py::test_maximum_drawdown_metric_uses_peak_to_subsequent_trough
+========================= 7 failed, 6 passed in 0.59s ==========================
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 13 items
+
+tests/test_portfolio_dashboard.py ..........F..                          [100%]
+
+=================================== FAILURES ===================================
+______________ test_excess_over_cdi_metric_matches_t18_final_row _______________
+
+    def test_excess_over_cdi_metric_matches_t18_final_row():
+        resultado = preparar(entradas(drawdown=True))
+    
+        assert metricas(resultado, "selado")["excesso_sobre_cdi"] == Decimal("-0.553540")
+>       assert metricas(resultado, "selado")["excesso_sobre_cdi"] == linha(
+            resultado, D3, "selado", TAXA_ZERO
+        )["excesso_sobre_cdi"]
+E       KeyError: 'excesso_sobre_cdi'
+
+tests/test_portfolio_dashboard.py:254: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_excess_over_cdi_metric_matches_t18_final_row
+========================= 1 failed, 12 passed in 0.17s =========================
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 13 items
+
+tests/test_portfolio_dashboard.py .............                          [100%]
+
+============================== 13 passed in 0.10s ==============================
+
+=== Mutation i-a: baseline PTAX at purchase ===
+.                                                                        [100%]
+1 passed in 0.13s
+
+=== Mutation i-a: selection uses PTAX compra instead of venda ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof ________
+
+    def test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof():
+        resultado = preparar(entradas())
+    
+        # product 10 costs $1,100 at the sale PTAX and must not be selected.
+>       assert resultado["composicao_inicial"]["selado"]["posicoes"][0]["product_id"] == 1
+E       assert 10 == 1
+
+tests/test_portfolio_dashboard.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof
+1 failed in 0.06s
+
+=== Mutation i-b: baseline liquidation PTAX ASOF ===
+.                                                                        [100%]
+1 passed in 0.10s
+
+=== Mutation i-b: liquidation uses PTAX venda instead of compra ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof ________
+
+    def test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof():
+        resultado = preparar(entradas())
+    
+        # product 10 costs $1,100 at the sale PTAX and must not be selected.
+        assert resultado["composicao_inicial"]["selado"]["posicoes"][0]["product_id"] == 1
+        # D1 uses purchase PTAX 8, not sale PTAX 10 or the future D2 quote.
+>       assert linha(resultado, D1, "selado", TAXA_ZERO)["valor_brl"] == Decimal("820.00")
+E       AssertionError: assert Decimal('1000.00') == Decimal('820.00')
+E        +  where Decimal('820.00') = Decimal('820.00')
+
+tests/test_portfolio_dashboard.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_buy_uses_ptax_venda_and_liquidation_uses_ptax_compra_asof
+1 failed in 0.15s
+
+=== Mutation ii: baseline sale-fee test ===
+.                                                                        [100%]
+1 passed in 0.11s
+
+=== Mutation ii: remove the 15 percent fee from positions ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_fee_changes_positions_only_and_final_table_compares_both_variants ____
+
+    def test_fee_changes_positions_only_and_final_table_compares_both_variants():
+        resultado = preparar(entradas())
+    
+>       assert linha(resultado, D1, "selado", TAXA_VENDA)["valor_brl"] == Decimal("712.00")
+E       AssertionError: assert Decimal('820.00') == Decimal('712.00')
+E        +  where Decimal('712.00') = Decimal('712.00')
+
+tests/test_portfolio_dashboard.py:165: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_fee_changes_positions_only_and_final_table_compares_both_variants
+1 failed in 0.05s
+
+=== Mutation iii: baseline static-dollar test ===
+.                                                                        [100%]
+1 passed in 0.18s
+
+=== Mutation iii: dollar follows a card price instead of PTAX ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_dolar_stays_in_usd_and_uses_ptax_asof __________________
+
+    def test_dolar_stays_in_usd_and_uses_ptax_asof():
+        resultado = preparar(entradas(drawdown=True))
+    
+>       assert linha(resultado, D1, "dolar", TAXA_ZERO)["valor_brl"] == Decimal("800.00")
+E       AssertionError: assert Decimal('9000.00') == Decimal('800.00')
+E        +  where Decimal('800.00') = Decimal('800.00')
+
+tests/test_portfolio_dashboard.py:149: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_dolar_stays_in_usd_and_uses_ptax_asof
+1 failed in 0.05s
+
+=== Mutation iv: baseline gap test ===
+.                                                                        [100%]
+1 passed in 0.07s
+
+=== Mutation iv: fill an uncollected day with zero-valued points ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_uncollected_dates_remain_gaps_without_interpolation_or_zero _______
+
+    def test_uncollected_dates_remain_gaps_without_interpolation_or_zero():
+        resultado = preparar(entradas(gaps=True))
+    
+        assert resultado["datas_observadas"] == [D1, D3]
+        assert resultado["datas_sem_coleta"] == [D2]
+        assert all(row["data"] != D2 for row in resultado["linhas_contrato"])
+>       assert all(
+            D2 not in [point["data"] for point in points]
+            for points in resultado["dados_grafico_por_taxa"].values()
+        )
+E       assert False
+E        +  where False = all(<generator object test_uncollected_dates_remain_gaps_without_interpolation_or_zero.<locals>.<genexpr> at 0x7e6a5b497d40>)
+
+tests/test_portfolio_dashboard.py:185: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_uncollected_dates_remain_gaps_without_interpolation_or_zero
+1 failed in 0.05s
+
+=== Mutation v: baseline initial-capital test ===
+.                                                                        [100%]
+1 passed in 0.05s
+
+=== Mutation v: change default initial capital to R$ 900 ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_five_portfolios_use_1000_initial_capital_without_normalizing_t18_values _
+
+    def test_five_portfolios_use_1000_initial_capital_without_normalizing_t18_values():
+        resultado = preparar(entradas())
+    
+>       assert resultado["capital_inicial_brl"] == Decimal("1000")
+E       AssertionError: assert Decimal('900') == Decimal('1000')
+E        +  where Decimal('1000') = Decimal('1000')
+
+tests/test_portfolio_dashboard.py:118: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_five_portfolios_use_1000_initial_capital_without_normalizing_t18_values
+1 failed in 0.11s
+
+=== Mutation vi: baseline max-drawdown test ===
+.                                                                        [100%]
+1 passed in 0.08s
+
+=== Mutation vi: force maximum drawdown to zero ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_maximum_drawdown_metric_uses_peak_to_subsequent_trough __________
+
+    def test_maximum_drawdown_metric_uses_peak_to_subsequent_trough():
+        resultado = preparar(entradas(drawdown=True))
+    
+>       assert metricas(resultado, "selado")["perda_maxima"] == Decimal("0.609221")
+E       AssertionError: assert Decimal('0.000000') == Decimal('0.609221')
+E        +  where Decimal('0.609221') = Decimal('0.609221')
+
+tests/test_portfolio_dashboard.py:259: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_portfolio_dashboard.py::test_maximum_drawdown_metric_uses_peak_to_subsequent_trough
+1 failed in 0.06s
+  File "<stdin>", line 17
+    ).to_arrow_table().to_pylist()
+    ^
+SyntaxError: closing parenthesis ')' does not match opening parenthesis '[' on line 16
+
+=== T-25: leitura somente local de data_local/silver ===
+lido: data_local/silver/produto/group_id=23651/produto.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-10-31/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-02/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-03/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-04/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-05/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-06/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-07/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-08/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-09/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-10/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-11/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-12/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-13/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-14/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-15/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-16/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-17/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-18/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-19/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-20/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-21/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-22/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-25/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-28/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-11-29/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-12-01/preco.parquet
+lido: data_local/silver/preco_diario/group_id=23651/data=2026-12-02/preco.parquet
+lido: data_local/silver/cambio_diario/group_id=23651/cambio.parquet
+lido: data_local/silver/cdi_diario/group_id=23651/cdi.parquet
+primeiro_dia=2026-10-31 ultimo_dia=2026-12-02
+ptax_compra_asof=2026-12-02 cotacao_compra=5.5906
+valores_finais_e_comparacao_direta_t18=
+selado taxa=0 valor_brl=1023.88 retorno=0.023880 excesso_sobre_cdi=0.013670 perda_maxima=0.055949 dias_preco_carregado=0 igual_painel=True
+cesta_raras taxa=0 valor_brl=1040.55 retorno=0.040550 excesso_sobre_cdi=0.030340 perda_maxima=0.033524 dias_preco_carregado=0 igual_painel=True
+propria taxa=0 valor_brl=1021.47 retorno=0.021470 excesso_sobre_cdi=0.011260 perda_maxima=0.060778 dias_preco_carregado=0 igual_painel=True
+dolar taxa=0 valor_brl=1031.25 retorno=0.031250 excesso_sobre_cdi=0.021040 perda_maxima=0.058739 dias_preco_carregado=0 igual_painel=True
+cdi taxa=0 valor_brl=1010.21 retorno=0.010210 excesso_sobre_cdi=0.000000 perda_maxima=0.000000 dias_preco_carregado=0 igual_painel=True
+selado taxa=0.15 valor_brl=923.35 retorno=-0.076650 excesso_sobre_cdi=-0.086860 perda_maxima=0.052799 dias_preco_carregado=0 igual_painel=True
+cesta_raras taxa=0.15 valor_brl=954.03 retorno=-0.045970 excesso_sobre_cdi=-0.056180 perda_maxima=0.031039 dias_preco_carregado=0 igual_painel=True
+propria taxa=0.15 valor_brl=910.11 retorno=-0.089890 excesso_sobre_cdi=-0.100100 perda_maxima=0.058022 dias_preco_carregado=0 igual_painel=True
+dolar taxa=0.15 valor_brl=1031.25 retorno=0.031250 excesso_sobre_cdi=0.021040 perda_maxima=0.058739 dias_preco_carregado=0 igual_painel=True
+cdi taxa=0.15 valor_brl=1010.21 retorno=0.010210 excesso_sobre_cdi=0.000000 perda_maxima=0.000000 dias_preco_carregado=0 igual_painel=True
+comparacao_evidencia_T18_2026-11-21=
+selado taxa=0 atual=1069.15 evidencia_T18=1069.15 igual=True
+cesta_raras taxa=0 atual=1051.72 evidencia_T18=1051.72 igual=True
+propria taxa=0 atual=1079.51 evidencia_T18=1079.51 igual=True
+dolar taxa=0 atual=1086.16 evidencia_T18=1086.16 igual=True
+cdi taxa=0 atual=1006.62 evidencia_T18=1006.62 igual=True
+selado taxa=0.15 atual=961.64 evidencia_T18=961.64 igual=True
+cesta_raras taxa=0.15 atual=963.28 evidencia_T18=963.28 igual=True
+propria taxa=0.15 atual=959.29 evidencia_T18=959.29 igual=True
+dolar taxa=0.15 atual=1086.16 evidencia_T18=1086.16 igual=True
+cdi taxa=0.15 atual=1006.62 evidencia_T18=1006.62 igual=True
+datas_sem_coleta=2026-11-23, 2026-11-24, 2026-11-26, 2026-11-27, 2026-11-30
+arquivos_de_preco_lidos=28
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 317 items
+
+tests/test_collection_comparison.py .............                        [  4%]
+tests/test_collector.py ....................                             [ 10%]
+tests/test_dashboard_q1.py ..............                                [ 14%]
+tests/test_dashboard_q2.py .........                                     [ 17%]
+tests/test_dashboard_q3.py ..........                                    [ 20%]
+tests/test_dashboard_q4.py ...........                                   [ 24%]
+tests/test_dashboard_q5.py .................                             [ 29%]
+tests/test_decomposition.py .........                                    [ 32%]
+tests/test_fx_asof.py .....                                              [ 34%]
+tests/test_gold_schema.py ........                                       [ 36%]
+tests/test_portfolio_dashboard.py .............                          [ 40%]
+tests/test_portfolio_returns.py .................                        [ 46%]
+tests/test_portfolio_selection.py .............................          [ 55%]
+tests/test_prefix_isolation.py .......                                   [ 57%]
+tests/test_ptax_backfill.py .......                                      [ 59%]
+tests/test_rare_basket_stability.py ....                                 [ 60%]
+tests/test_retroactive_load.py .......                                   [ 63%]
+tests/test_return_risk_metrics.py ........................               [ 70%]
+tests/test_s3_timeouts.py ..                                             [ 71%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 74%]
+tests/test_secrets_not_versioned.py ..........                           [ 77%]
+tests/test_silver.py ...............................                     [ 87%]
+tests/test_silver_prefix.py ........                                     [ 90%]
+tests/test_silver_retro_catalog.py .........                             [ 93%]
+tests/test_tcgcsv_limits.py .                                            [ 93%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 317 passed in 25.47s =============================
+
+Resumo e interpretação
+----------------------
+- A preparação pura em dashboard/p_carteiras.py chama selecionar_carteiras
+  (T-17) e calcular_valor_carteiras (T-18). Não recalcula valor, PTAX,
+  conversão nem taxa; faz somente a projeção dos resultados de T-18 para a
+  visualização.
+- dashboard/app_carteiras.py chama carregar_silver(raiz) para produto, preços
+  e câmbio, e lê somente
+  data_local/silver/cdi_diario/group_id=23651/cdi.parquet para o CDI. Não lê
+  bucket, não publica, não importa nem lê .env e recusa uma raiz silver_t08_*.
+- O capital base de R$ 1.000,00 é mostrado separadamente. A série não é
+  normalizada: o primeiro valor permanece o valor de liquidação T-18, com a
+  PTAX de compra e a variante de taxa escolhida.
+- O gráfico usa um seletor entre taxa 0 e 0,15; a tabela contratual exibe as
+  seis colunas RF-13. Outra tabela compara valores finais com e sem taxa, e
+  métricas/carregamentos são apresentados separadamente.
+- A primeira execução test-first falhou na coleta porque
+  dashboard.p_carteiras ainda não existia (ModuleNotFoundError). Duas rodadas
+  de ajuste também detectaram expectativas manuais incorretas: a sobra das
+  carteiras já recebe CDI nos dias publicados. Os valores esperados foram
+  corrigidos conforme a regra T-18; a execução final do arquivo novo passou
+  com 13 testes.
+- Os logs brutos de cada baseline e mutação estão acima. Resultado discriminante:
+  i-a PTAX compra na seleção: baseline 1 passed; mutação falhou, escolheu
+  product_id 10 em vez de 1.
+  i-b PTAX venda na liquidação: baseline 1 passed; mutação falhou, R$ 1.000,00
+  em vez de R$ 820,00.
+  ii taxa removida: baseline 1 passed; mutação falhou, R$ 820,00 em vez de
+  R$ 712,00.
+  iii dólar seguindo preço de carta: baseline 1 passed; mutação falhou,
+  R$ 9.000,00 em vez de R$ 800,00.
+  iv lacuna preenchida com zeros: baseline 1 passed; mutação falhou ao
+  encontrar D2 nos dados do gráfico.
+  v capital alterado para R$ 900,00: baseline 1 passed; mutação falhou na
+  asserção de capital inicial.
+  vi perda máxima zerada: baseline 1 passed; mutação falhou, 0 em vez de
+  0,609221.
+
+Conferência local
+-----------------
+- Última data com preço: 2026-12-02; PTAX de compra ASOF usada:
+  2026-12-02, 5,5906. A silver lida contém 28 partições de preço.
+- No último dia, sem taxa: selado R$ 1.023,88; cesta_raras R$ 1.040,55;
+  propria R$ 1.021,47; dolar R$ 1.031,25; cdi R$ 1.010,21.
+- No último dia, com taxa 0,15: selado R$ 923,35; cesta_raras R$ 954,03;
+  propria R$ 910,11; dolar R$ 1.031,25; cdi R$ 1.010,21.
+- Para todas as linhas das duas variantes, a comparação dos seis campos
+  contratados entre o painel e a chamada direta de
+  src.valor_carteiras.calcular_valor_carteiras foi igual (igual_painel=True).
+- Em 2026-11-21, os dez valores (cinco carteiras, com e sem taxa) coincidiram
+  com docs/evidencias/T-18_valor_carteiras.txt. A PTAX de compra de referência
+  na evidência T-18 era 5,8883 em 19/11; a PTAX mais recente agora é 5,5906
+  em 02/12. Há dados novos após 21/11 em 22/11, 25/11, 28/11, 29/11, 01/12 e
+  02/12. Portanto, os valores finais atuais não são comparados aos valores de
+  21/11 como se fossem a mesma data.
+- Datas sem coleta reportadas como lacunas: 2026-11-23, 2026-11-24,
+  2026-11-26, 2026-11-27 e 2026-11-30. Não foram geradas linhas para elas.
+  Dias com preço carregado: zero nas cinco carteiras e nas duas variantes.
+- O que merece atenção, sem presumir erro: o capital inicial não coincide
+  necessariamente com o primeiro valor de liquidação por causa do spread
+  PTAX; a taxa reduz somente posições. Não houve divergência entre painel,
+  T-18 direta e evidência no período comum.
+
+Verificações
+------------
+- python -m pytest tests/test_portfolio_dashboard.py: 13 passed.
+- python -m py_compile dashboard/app_carteiras.py: exit code 0, sem saída.
+- python -m pytest: 317 passed; inclui os 13 testes T-25. Isso é consistente
+  com o baseline informado de 304 testes.
+- Para abrir a tela, a partir de projeto_final:
+  python -m streamlit run dashboard/app_carteiras.py
+  Nenhum servidor foi iniciado para esta evidência; a captura de tela fica
+  para o aluno.
+
+Perguntas abertas para registrar em ADR
+---------------------------------------
+1. A base investida de R$ 1.000,00 é distinta do primeiro valor de liquidação
+   (T-18); manter essa apresentação sem normalização.
+2. T-25 chama de contrato da T-19, mas T-19 testa estabilidade da composição
+   e não define schema; esta tela adotou as seis colunas descritas em RF-13,
+   com métricas e preço_carregado fora delas.
+3. ADR-005 registra divergência em relação a RF-13; T-25 exibe sem alteração
+   a seleção já calculada por T-17/T-18.
+4. A taxa de venda 0,15 continua hipótese, validação pendente (ADR-007).
+
+Mensagens de commit propostas (não executadas)
+----------------------------------------------
+feat(T-25): painel local das carteiras [RF-13]
+docs(T-25): evidência do painel das carteiras [RF-13]
+python -m py_compile dashboard/app_carteiras.py exit_code=0 (sem saída em sucesso)
+
+=== Igualdade completa T-18 direta vs preparação do painel ===
+linhas_comparadas=280 divergencias=0 todas_iguais=True
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 13 items
+
+tests/test_portfolio_dashboard.py .............                          [100%]
+
+============================== 13 passed in 0.08s ==============================
+2026-12-03 01:31:30.192 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py", line 801, in run
+    return self._tree.run(timeout=timeout)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/element_tree.py", line 4251, in run
+    result = self._runner._run(widget_states, timeout=timeout)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py", line 698, in _run
+    self._tree = script_runner.run(
+                 ~~~~~~~~~~~~~~~~~^
+        widget_state,
+        ^^^^^^^^^^^^^
+    ...<3 lines>...
+        context_info=context_info,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py", line 198, in run
+    require_widgets_deltas(self, timeout)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/local_script_runner.py", line 266, in require_widgets_deltas
+    raise RuntimeError(err_string)
+RuntimeError: AppTest script run timed out after 3(s)
+2026-12-03 01:31:45.155 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+AppTest sem taxa: sem exceções
+AppTest com taxa: sem exceções
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 317 items
+
+tests/test_collection_comparison.py .............                        [  4%]
+tests/test_collector.py ....................                             [ 10%]
+tests/test_dashboard_q1.py ..............                                [ 14%]
+tests/test_dashboard_q2.py .........                                     [ 17%]
+tests/test_dashboard_q3.py ..........                                    [ 20%]
+tests/test_dashboard_q4.py ...........                                   [ 24%]
+tests/test_dashboard_q5.py .................                             [ 29%]
+tests/test_decomposition.py .........                                    [ 32%]
+tests/test_fx_asof.py .....                                              [ 34%]
+tests/test_gold_schema.py ........                                       [ 36%]
+tests/test_portfolio_dashboard.py .............                          [ 40%]
+tests/test_portfolio_returns.py .................                        [ 46%]
+tests/test_portfolio_selection.py .............................          [ 55%]
+tests/test_prefix_isolation.py .......                                   [ 57%]
+tests/test_ptax_backfill.py .......                                      [ 59%]
+tests/test_rare_basket_stability.py ....                                 [ 60%]
+tests/test_retroactive_load.py .......                                   [ 63%]
+tests/test_return_risk_metrics.py ........................               [ 70%]
+tests/test_s3_timeouts.py ..                                             [ 71%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 74%]
+tests/test_secrets_not_versioned.py ..........                           [ 77%]
+tests/test_silver.py ...............................                     [ 87%]
+tests/test_silver_prefix.py ........                                     [ 90%]
+tests/test_silver_retro_catalog.py .........                             [ 93%]
+tests/test_tcgcsv_limits.py .                                            [ 93%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 317 passed in 18.28s =============================
+
+Conferência final
+-----------------
+- Comparação completa: 280 linhas comparadas entre T-18 direta e preparação
+  do painel; divergências=0, todas_iguais=True.
+- AppTest sem servidor: a primeira chamada usou o timeout padrão de 3 segundos
+  e expirou durante a leitura local. Reexecutada com timeout=60, a tela passou
+  nas opções “Sem taxa” e “Com taxa de 15%”, sem exceções. A saída real da
+  primeira tentativa e da reexecução permanece registrada acima.
+- Suíte completa final, após a última alteração nos testes: 317 passed em
+  18.28s.
