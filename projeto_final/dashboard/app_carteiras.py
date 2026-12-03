@@ -1,0 +1,181 @@
+"""Aplicação Streamlit local do painel das carteiras."""
+from __future__ import annotations
+
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import duckdb
+import streamlit as st
+
+from dashboard.common import carregar_silver
+from dashboard.p_carteiras import preparar_painel_carteiras
+
+
+_TAXA_ZERO = Decimal("0")
+_TAXA_VENDA = Decimal("0.15")
+
+
+def _carregar_cdi_local(raiz_silver: Path) -> list[dict[str, Any]]:
+    caminho = (
+        raiz_silver
+        / "cdi_diario"
+        / "group_id=23651"
+        / "cdi.parquet"
+    )
+    if not caminho.is_file():
+        raise FileNotFoundError(f"silver de CDI ausente: {caminho}")
+    with duckdb.connect(database=":memory:") as con:
+        return con.execute(
+            "SELECT * FROM read_parquet(?)",
+            [str(caminho)],
+        ).to_arrow_table().to_pylist()
+
+
+def _preparar_linhas_contrato(
+    linhas: list[dict[str, Any]],
+    taxa: Decimal,
+) -> list[dict[str, Any]]:
+    return [
+        {
+            **row,
+            "valor_brl": float(row["valor_brl"]),
+            "retorno_acumulado": float(row["retorno_acumulado"]),
+            "taxa_venda": float(row["taxa_venda"]),
+        }
+        for row in linhas
+        if row["taxa_venda"] == taxa
+    ]
+
+
+def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+    raiz = Path(raiz_silver)
+    if any(part.startswith("silver_t08_") for part in raiz.parts):
+        raise ValueError("o painel não pode ler data_local/silver_t08_*")
+    raiz_resolvida = raiz.resolve()
+    if any(part.startswith("silver_t08_") for part in raiz_resolvida.parts):
+        raise ValueError("o painel não pode ler data_local/silver_t08_*")
+
+    st.set_page_config(page_title="Carteiras — evolução e liquidação", layout="wide")
+    st.title("Como evoluem as cinco carteiras?")
+    escolha_taxa = st.radio(
+        "Série do gráfico e tabela contratual",
+        ("Sem taxa", "Com taxa de 15% (hipótese, validação pendente)"),
+        horizontal=True,
+    )
+    taxa_selecionada = _TAXA_ZERO if escolha_taxa == "Sem taxa" else _TAXA_VENDA
+
+    dados = carregar_silver(raiz_resolvida)
+    cdi_diario = _carregar_cdi_local(raiz_resolvida)
+    resultado = preparar_painel_carteiras(
+        dados["precos"],
+        dados["produtos"],
+        dados["cambios"],
+        cdi_diario,
+    )
+
+    st.caption(
+        "Capital inicial: R$ 1.000,00 por carteira. O primeiro ponto é o valor "
+        "de liquidação calculado pela T-18, sem normalização (compra pela PTAX "
+        "de venda e avaliação pela PTAX de compra); hipótese, validação pendente "
+        "(ADR-006, ADR-007)."
+    )
+    st.caption(
+        f"Período observado: {resultado['data_inicial']} a "
+        f"{resultado['ultima_data']} · último dia disponível: "
+        f"{resultado['ultima_data']}"
+    )
+    st.caption(
+        "A carteira dolar permanece em USD e varia pela PTAX de compra ASOF; "
+        "a carteira cdi capitaliza somente as taxas CDI publicadas após o dia inicial."
+    )
+    st.caption(
+        "Dias sem coleta não são interpolados nem recebem zero; a série conserva "
+        "somente as datas observadas."
+    )
+    if resultado["datas_sem_coleta"]:
+        st.write(
+            "Lacunas sem coleta:",
+            ", ".join(str(dia) for dia in resultado["datas_sem_coleta"]),
+        )
+    else:
+        st.write("Lacunas sem coleta no intervalo observado: nenhuma.")
+
+    dados_grafico = resultado["dados_grafico_por_taxa"][
+        taxa_selecionada
+    ]
+    st.line_chart(dados_grafico, x="data")
+
+    st.subheader("Série temporal — contrato RF-13")
+    st.dataframe(
+        _preparar_linhas_contrato(
+            resultado["linhas_contrato"],
+            taxa_selecionada,
+        ),
+        hide_index=True,
+    )
+
+    st.subheader("Resultado final: sem e com taxa")
+    st.dataframe(
+        [
+            {
+                "carteira": row["carteira"],
+                "sem taxa": float(row["sem_taxa"]),
+                "com taxa de 15% (hipótese, validação pendente)": float(
+                    row["com_taxa"]
+                ),
+            }
+            for row in resultado["resultados_finais"]
+        ],
+        hide_index=True,
+    )
+
+    st.subheader(f"Métricas T-18 — {escolha_taxa}")
+    metricas = [
+        {
+            "carteira": carteira,
+            "retorno_acumulado": float(
+                resultado["metricas"][carteira][taxa_selecionada][
+                    "retorno_acumulado"
+                ]
+            ),
+            "excesso_sobre_cdi": float(
+                resultado["metricas"][carteira][taxa_selecionada][
+                    "excesso_sobre_cdi"
+                ]
+            ),
+            "perda_maxima": float(
+                resultado["metricas"][carteira][taxa_selecionada]["perda_maxima"]
+            ),
+            "dias_preco_carregado": resultado["metricas"][carteira][
+                taxa_selecionada
+            ]["dias_preco_carregado"],
+        }
+        for carteira in ("selado", "cesta_raras", "propria", "dolar", "cdi")
+    ]
+    st.dataframe(metricas, hide_index=True)
+
+    st.subheader("Preços carregados")
+    precos_carregados = [
+        {
+            "data": row["data"],
+            "carteira": row["carteira"],
+            "preco_carregado": row["preco_carregado"],
+        }
+        for row in resultado["preco_carregado_por_dia"]
+        if row["taxa_venda"] == taxa_selecionada
+    ]
+    if precos_carregados:
+        st.dataframe(precos_carregados, hide_index=True)
+    else:
+        st.write("Nenhum dia com preço carregado nesta variante.")
+
+    caminhos_lidos = [
+        *dados["caminhos"],
+        str(raiz_resolvida / "cdi_diario" / "group_id=23651" / "cdi.parquet"),
+    ]
+    st.caption("Arquivos locais lidos: " + " · ".join(caminhos_lidos))
+
+
+if __name__ == "__main__":
+    main()
