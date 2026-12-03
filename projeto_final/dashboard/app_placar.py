@@ -9,7 +9,11 @@ import duckdb
 import streamlit as st
 
 from dashboard.common import GROUP_ID, carregar_silver
-from dashboard.p_placar import preparar_dados_locais
+from dashboard.p_placar import (
+    formatar_indicadores_locais,
+    preparar_dados_locais,
+    preparar_placar,
+)
 
 
 _TAXAS = (Decimal("0"), Decimal("0.15"))
@@ -79,23 +83,101 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
         dados["cambios"],
         cdi_diario,
     )
+    nomes_colecoes = (
+        {GROUP_ID: nome_colecao}
+        if nome_colecao != "—"
+        else None
+    )
+    placar_local = preparar_placar(
+        painel_local["linhas_contrato"],
+        nomes_colecoes=nomes_colecoes,
+    )
+    indicadores = formatar_indicadores_locais(placar_local)
 
     st.set_page_config(page_title="Placar da turma — carteiras", layout="wide")
     st.title("Placar da turma — carteiras")
     st.warning("placar da turma indisponível localmente")
     st.caption(
-        "A leitura de contratos de outras coleções e a publicação compartilhada "
-        "estão desabilitadas; esta tela usa apenas silver local."
+        "1 coleção local: não é o placar da turma; as demais coleções exigem "
+        "leitura do bucket, desabilitada"
     )
     st.caption(
         f"Cobertura local: 1 coleção · group_id={GROUP_ID} · "
         f"{nome_colecao}"
     )
+    periodo = indicadores["periodo"]
+    ultima_data_comum = periodo["ultima_data_comum"]
     st.caption(
-        f"Período observado: {painel_local['data_inicial']} a "
-        f"{painel_local['ultima_data']} · "
-        "cobertura entre coleções: insuficiente para calcular o placar."
+        f"Período comum local: {periodo['inicio']} a {periodo['fim']} · "
+        f"última data comum: {ultima_data_comum if ultima_data_comum is not None else 'sem data'}"
     )
+
+    st.subheader("Cobertura do placar local")
+    cobertura = [
+        {
+            "group_id": row["group_id"],
+            "coleção": row["nome"],
+            "data_inicio": row["data_inicio"],
+            "data_fim": row["data_fim"],
+            "dias_observados": row["dias_observados"],
+            "carteiras_ausentes": ", ".join(row["carteiras_ausentes"]) or "nenhuma",
+            "valores_nulos": row["valores_nulos"],
+        }
+        for row in indicadores["cobertura"]
+    ]
+    st.dataframe(cobertura, hide_index=True)
+    if painel_local["datas_sem_coleta"]:
+        st.caption(
+            "Lacunas sem coleta (não preenchidas): "
+            + ", ".join(map(str, painel_local["datas_sem_coleta"]))
+        )
+    else:
+        st.caption("Lacunas sem coleta no intervalo local: nenhuma.")
+
+    st.subheader("Indicadores da coleção local")
+    for taxa in _TAXAS:
+        taxa_label = (
+            "sem taxa"
+            if taxa == Decimal("0")
+            else "com taxa de 15% (hipótese, validação pendente)"
+        )
+        variante = indicadores["variantes"][taxa]
+        st.markdown(f"**{taxa_label}**")
+        primeiro = variante["selado_sobre_cdi"]
+        segundo = variante["cesta_raras_sobre_dolar"]
+        st.metric(
+            f"Selado venceu CDI — {taxa_label}",
+            f"{primeiro['vitorias']} / {primeiro['total_comparavel']}",
+        )
+        st.metric(
+            f"Cesta raras venceu dólar — {taxa_label}",
+            f"{segundo['vitorias']} / {segundo['total_comparavel']}",
+        )
+        st.subheader(f"Menor perda máxima por carteira — {taxa_label}")
+        menores = variante["menores_perdas_maximas"]
+        st.dataframe(
+            [
+                {
+                    "carteira": carteira,
+                    "perda máxima": (
+                        None
+                        if menores[carteira]["perda_maxima"] is None
+                        else f"{float(menores[carteira]['perda_maxima']):.2%}"
+                    ),
+                    "coleção(ões) mínima(s)": (
+                        ", ".join(map(str, menores[carteira]["group_ids_minimos"]))
+                        or "sem dados"
+                    ),
+                    "papel": (
+                        "referência"
+                        if menores[carteira]["referencia"]
+                        else "indicador"
+                    ),
+                }
+                for carteira in ("selado", "cesta_raras", "propria", "dolar", "cdi")
+            ],
+            hide_index=True,
+        )
 
     finais = []
     for row in painel_local["resultados_finais"]:

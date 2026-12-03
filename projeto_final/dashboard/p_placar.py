@@ -65,7 +65,7 @@ def preparar_dados_locais(
     cambio_diario: Sequence[Mapping[str, Any]],
     cdi_diario: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
-    """Delega composição, valoración e métricas à projeção T-25/T-18."""
+    """Delega composição, valoração e métricas à projeção T-25/T-18."""
     return preparar_painel_carteiras(
         preco_diario,
         produto,
@@ -316,6 +316,45 @@ def preparar_placar(
         "vitorias": vitorias,
         "perdas_maximas": perdas,
         "disponibilidade": None,
+    }
+
+
+def formatar_indicadores_locais(resultado: Mapping[str, Any]) -> dict[str, Any]:
+    """Seleciona período, cobertura e indicadores por carteira/variante."""
+    variantes = {}
+    for taxa in resultado["taxas"]:
+        perdas_por_carteira = {}
+        for carteira in _CARTEIRAS:
+            minima = resultado["perdas_maximas"][taxa][carteira]
+            group_ids = tuple(minima.get("group_ids_minimos", ()))
+            por_colecao = minima.get("por_colecao", ())
+            menor_perda = min(
+                (
+                    row["perda_maxima"]
+                    for row in por_colecao
+                    if row["group_id"] in group_ids
+                    and row["perda_maxima"] is not None
+                ),
+                default=None,
+            )
+            perdas_por_carteira[carteira] = {
+                "perda_maxima": menor_perda,
+                "group_ids_minimos": group_ids,
+                "referencia": carteira in ("dolar", "cdi"),
+            }
+        variantes[taxa] = {
+            "selado_sobre_cdi": dict(
+                resultado["vitorias"][taxa]["selado_sobre_cdi"]
+            ),
+            "cesta_raras_sobre_dolar": dict(
+                resultado["vitorias"][taxa]["cesta_raras_sobre_dolar"]
+            ),
+            "menores_perdas_maximas": perdas_por_carteira,
+        }
+    return {
+        "periodo": dict(resultado["periodo"]),
+        "cobertura": tuple(dict(row) for row in resultado["cobertura"]),
+        "variantes": variantes,
     }
 
 

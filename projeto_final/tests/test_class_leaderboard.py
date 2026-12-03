@@ -1,10 +1,13 @@
 from copy import deepcopy
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from dashboard import p_placar
+from src.selecao_carteiras import selecionar_carteiras
 from src.valor_carteiras import calcular_valor_carteiras
 
 
@@ -102,6 +105,81 @@ def _local_inputs():
     ]
     cdi = [{"data": MID, "group_id": 23651, "taxa_dia": Decimal("1")}]
     return prices, products, fx, cdi
+
+
+def _one_collection_contract():
+    values = {
+        "selado": (1000, 1200, 1100),
+        "cesta_raras": (1000, 1100, 1050),
+        "propria": (1000, 1100, 1000),
+        "dolar": (1000, 1000, 1000),
+        "cdi": (1000, 1030, 1040),
+    }
+    rows = []
+    for wallet, amounts in values.items():
+        for fee in (NO_FEE, FEE):
+            for day, amount in zip((START, MID, END), amounts, strict=True):
+                if fee == FEE and wallet in ("selado", "cesta_raras", "propria"):
+                    amount = Decimal(amount) * Decimal("0.85")
+                rows.append(_row(23651, day, wallet, amount, fee))
+    return rows
+
+
+def _t25_fixture_inputs():
+    prices = [
+        {
+            "data": day,
+            "product_id": product_id,
+            "group_id": 23651,
+            "acabamento": "Normal",
+            "market_price": price,
+        }
+        for day, products_for_day in (
+            (START, ((1, 100), (2, 10))),
+            (MID, ((1, 110), (2, Decimal("10.5")))),
+        )
+        for product_id, price in products_for_day
+    ]
+    products = [
+        {"product_id": 1, "group_id": 23651, "tipo_produto": "selado", "raridade": None},
+        {"product_id": 2, "group_id": 23651, "tipo_produto": "carta", "raridade": "Comum"},
+    ]
+    fx = [
+        {
+            "data": day,
+            "group_id": 23651,
+            "cotacao_compra": 1,
+            "cotacao_venda": 1,
+        }
+        for day in (START, MID)
+    ]
+    return prices, products, fx, []
+
+
+def _run_app_with_t25_fixture(monkeypatch):
+    from dashboard import app_placar
+
+    prices, products, fx, cdi = _t25_fixture_inputs()
+    monkeypatch.setattr(
+        app_placar,
+        "carregar_silver",
+        lambda _root: {
+            "precos": prices,
+            "produtos": products,
+            "cambios": fx,
+            "caminhos": [],
+        },
+    )
+    monkeypatch.setattr(app_placar, "_carregar_cdi", lambda _root: cdi)
+    monkeypatch.setattr(app_placar, "_nome_colecao_local", lambda _root: "—")
+
+    def executar_tela():
+        from pathlib import Path
+        from dashboard import app_placar as tela
+
+        tela.main(Path("data_local/silver"))
+
+    return AppTest.from_function(executar_tela).run(timeout=120)
 
 
 def test_scoreboard_counts_strict_wins_separately_for_each_fee_variant():
@@ -274,3 +352,96 @@ def test_no_local_peer_data_is_explicitly_unavailable():
 
     assert result["disponibilidade"] == "placar da turma indisponível localmente"
     assert result["cobertura"] == ()
+
+
+def test_local_indicator_formatter_uses_manual_one_collection_values():
+    result = p_placar.preparar_placar(_one_collection_contract())
+    formatted = p_placar.formatar_indicadores_locais(result)
+
+    no_fee = formatted["variantes"][NO_FEE]
+    with_fee = formatted["variantes"][FEE]
+    assert no_fee["selado_sobre_cdi"]["vitorias"] == 1
+    assert no_fee["cesta_raras_sobre_dolar"]["vitorias"] == 1
+    assert with_fee["selado_sobre_cdi"]["vitorias"] == 0
+    assert with_fee["cesta_raras_sobre_dolar"]["vitorias"] == 0
+    for wallet, expected_loss in (
+        ("selado", Decimal("0.083333")),
+        ("cesta_raras", Decimal("0.045455")),
+        ("propria", Decimal("0.090909")),
+    ):
+        minimum = no_fee["menores_perdas_maximas"][wallet]
+        assert minimum["perda_maxima"] == expected_loss
+        assert minimum["group_ids_minimos"] == (23651,)
+
+
+def test_local_indicators_keep_fee_variants_separate():
+    result = p_placar.preparar_placar(_one_collection_contract())
+    formatted = p_placar.formatar_indicadores_locais(result)
+
+    assert set(formatted["variantes"]) == {NO_FEE, FEE}
+    assert formatted["variantes"][NO_FEE]["selado_sobre_cdi"]["vitorias"] == 1
+    assert formatted["variantes"][FEE]["selado_sobre_cdi"]["vitorias"] == 0
+    assert formatted["variantes"][NO_FEE]["cesta_raras_sobre_dolar"]["vitorias"] == 1
+    assert formatted["variantes"][FEE]["cesta_raras_sobre_dolar"]["vitorias"] == 0
+
+
+def test_t25_contract_rows_feed_scoreboard_and_match_t18():
+    prices, products, fx, cdi = _t25_fixture_inputs()
+    painel = p_placar.preparar_dados_locais(prices, products, fx, cdi)
+    composition = selecionar_carteiras(prices, products, fx)
+    t18 = calcular_valor_carteiras(composition, prices, fx, cdi)
+    expected_contract = [
+        {
+            key: row[key]
+            for key in (
+                "data",
+                "group_id",
+                "carteira",
+                "valor_brl",
+                "retorno_acumulado",
+                "taxa_venda",
+            )
+        }
+        for row in t18["linhas"]
+    ]
+    assert painel["linhas_contrato"] == expected_contract
+
+    result = p_placar.preparar_placar(painel["linhas_contrato"])
+    assert result["periodo"]["inicio"] == START
+    assert result["periodo"]["fim"] == MID
+    assert result["vitorias"][NO_FEE]["selado_sobre_cdi"]["vitorias"] == 1
+    assert result["vitorias"][FEE]["selado_sobre_cdi"]["vitorias"] == 0
+    assert result["vitorias"][NO_FEE]["cesta_raras_sobre_dolar"]["vitorias"] == 1
+    assert result["vitorias"][FEE]["cesta_raras_sobre_dolar"]["vitorias"] == 0
+
+
+def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
+    app = _run_app_with_t25_fixture(monkeypatch)
+
+    assert not app.exception
+    assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
+    assert any(
+        "1 coleção local: não é o placar da turma; as demais coleções exigem "
+        "leitura do bucket, desabilitada" in item.value
+        for item in app.caption
+    )
+
+
+def test_app_renders_all_local_indicators(monkeypatch):
+    app = _run_app_with_t25_fixture(monkeypatch)
+
+    assert not app.exception
+    metrics = {item.label: item.value for item in app.metric}
+    assert metrics["Selado venceu CDI — sem taxa"] == "1 / 1"
+    assert metrics["Cesta raras venceu dólar — sem taxa"] == "1 / 1"
+    assert any("Menor perda máxima por carteira — sem taxa" == item.value for item in app.subheader)
+    assert metrics[
+        "Selado venceu CDI — com taxa de 15% (hipótese, validação pendente)"
+    ] == "0 / 1"
+    assert metrics[
+        "Cesta raras venceu dólar — com taxa de 15% (hipótese, validação pendente)"
+    ] == "0 / 1"
+    assert any("Menor perda máxima por carteira — com taxa de 15%" in item.value for item in app.subheader)
+    assert len(app.dataframe) >= 3
+    assert any("Período comum local: 2026-01-01 a 2026-01-02" in item.value for item in app.caption)
+    assert any("Cobertura do placar local" == item.value for item in app.subheader)
