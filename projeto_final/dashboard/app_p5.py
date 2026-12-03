@@ -26,12 +26,20 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
     )
     dados = carregar_silver(raiz_silver)
     fato = converter_precos(dados["precos"], dados["cambios"])
-    resultado = preparar_retorno_risco_p5(
-        fato,
-        dados["produtos"],
-        moeda="brl" if moeda == "R$" else "usd",
-        preco_minimo_usd=limite_usd,
-    )
+    try:
+        resultado = preparar_retorno_risco_p5(
+            fato,
+            dados["produtos"],
+            moeda="brl" if moeda == "R$" else "usd",
+            preco_minimo_usd=limite_usd,
+        )
+    except ValueError as erro:
+        if str(erro) != "nenhuma série elegível":
+            raise
+        st.info(
+            f"Nenhuma carta acima de US$ {limite_usd:.2f} no período."
+        )
+        return
     t16 = resultado["resultado_t16"]
 
     st.caption(

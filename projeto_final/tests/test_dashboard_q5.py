@@ -2,6 +2,7 @@ from copy import deepcopy
 from datetime import date
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from dashboard.p5 import preparar_retorno_risco_p5
 from src.retorno_risco import calcular_retorno_risco
@@ -85,6 +86,33 @@ def _preparar(entradas, moeda="brl", **kwargs):
         moeda=moeda,
         **kwargs,
     )
+
+
+def _app_test(monkeypatch, entradas):
+    from dashboard import app_p5
+
+    fatos, produtos = entradas
+    monkeypatch.setattr(
+        app_p5,
+        "carregar_silver",
+        lambda raiz: {"precos": [], "cambios": [], "produtos": produtos},
+    )
+    monkeypatch.setattr(
+        app_p5,
+        "converter_precos",
+        lambda precos, cambios: fatos,
+    )
+
+    def executar_tela():
+        from dashboard import app_p5 as tela
+        import streamlit as st
+
+        try:
+            tela.main()
+        except ValueError as erro:
+            st.error(str(erro))
+
+    return AppTest.from_function(executar_tela).run(timeout=30)
 
 
 def test_retorno_periodo_e_desvio_amostral_por_carta(entradas):
@@ -253,3 +281,76 @@ def test_seletor_limita_linhas_sem_alterar_total(entradas):
 def test_limite_negativo_e_recusado(entradas):
     with pytest.raises(ValueError, match="não negativo"):
         _preparar(entradas, preco_minimo_usd=-1)
+
+
+def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
+    monkeypatch,
+    entradas,
+):
+    at = _app_test(monkeypatch, entradas)
+
+    at.number_input[0].set_value(100000).run(timeout=30)
+
+    assert not at.exception
+    assert len(at.error) == 0
+    assert any(
+        "Nenhuma carta acima de US$ 100000.00 no período" in element.value
+        for element in at.info
+    )
+    assert len(at.number_input) == 1
+    assert len(at.dataframe) == 0
+    assert len(at.get("vega_lite_chart")) == 0
+
+
+def test_tela_com_uma_serie_elegivel_mantem_limite_valido(
+    monkeypatch,
+    entradas,
+):
+    fatos, produtos = entradas
+    fatos = [row for row in fatos if row["product_id"] == 1]
+    produtos = [row for row in produtos if row["product_id"] == 1]
+    at = _app_test(monkeypatch, (fatos, produtos))
+
+    assert not at.exception
+    assert any(
+        "Séries elegíveis: 1" in element.value for element in at.markdown
+    )
+    assert any(
+        "Exibindo 1 de 1 séries" in element.value
+        for element in at.caption
+    )
+    assert len(at.number_input) == 2
+    assert len(at.dataframe) == 2
+    assert len(at.get("vega_lite_chart")) == 1
+
+
+def test_tela_normal_sem_regressao(monkeypatch, entradas):
+    at = _app_test(monkeypatch, entradas)
+
+    assert not at.exception
+    assert any(
+        "Séries elegíveis: 4" in element.value for element in at.markdown
+    )
+    assert any(
+        "Exibindo 4 de 4 séries" in element.value
+        for element in at.caption
+    )
+    assert len(at.number_input) == 2
+    assert len(at.dataframe) == 2
+    assert len(at.get("vega_lite_chart")) == 1
+
+
+def test_tela_nao_silencia_outro_valueerror(monkeypatch, entradas):
+    from dashboard import app_p5
+
+    def falhar_com_erro_distinto(*args, **kwargs):
+        raise ValueError("erro distinto")
+
+    monkeypatch.setattr(
+        app_p5,
+        "preparar_retorno_risco_p5",
+        falhar_com_erro_distinto,
+    )
+    at = _app_test(monkeypatch, entradas)
+
+    assert any(element.value == "erro distinto" for element in at.error)
