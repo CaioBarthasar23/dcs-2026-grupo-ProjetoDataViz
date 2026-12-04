@@ -250,7 +250,7 @@ def test_cumulative_return_metric_matches_t18_final_row():
     )["retorno_acumulado"]
 
 
-def test_excess_over_cdi_metric_matches_t18_final_row():
+def test_excess_over_cdi_metric_matches_hand_calculated_value():
     resultado = preparar(entradas(drawdown=True))
 
     assert metricas(resultado, "selado")["excesso_sobre_cdi"] == Decimal("-0.553540")

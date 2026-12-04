@@ -9,6 +9,7 @@ import duckdb
 import streamlit as st
 
 from dashboard.common import carregar_silver
+from dashboard.graficos import grafico_linha
 from dashboard.p_carteiras import preparar_painel_carteiras
 
 
@@ -104,7 +105,17 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
     dados_grafico = resultado["dados_grafico_por_taxa"][
         taxa_selecionada
     ]
-    st.line_chart(dados_grafico, x="data")
+    st.altair_chart(
+        grafico_linha(
+            dados_grafico,
+            eixo_x="data",
+            series_y=("selado", "cesta_raras", "propria", "dolar", "cdi"),
+            margem=0.05,
+            margem_constante_relativa=0.001,
+            margem_minima_absoluta=0.01,
+        ),
+        use_container_width=True,
+    )
 
     st.subheader("Série temporal — contrato RF-13")
     st.dataframe(

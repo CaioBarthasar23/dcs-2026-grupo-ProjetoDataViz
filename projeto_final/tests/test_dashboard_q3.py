@@ -227,8 +227,8 @@ def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypa
                 return lambda *args, **kwargs: "R$"
             if nome == "dataframe":
                 return lambda data, **kwargs: self.dataframes.append(data)
-            if nome == "line_chart":
-                return lambda data, **kwargs: setattr(self, "chart", data)
+            if nome == "altair_chart":
+                return lambda chart, **kwargs: setattr(self, "chart", chart)
             return lambda *args, **kwargs: None
 
     fake_st = FakeStreamlit()
@@ -252,7 +252,12 @@ def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypa
         if table and "quantidade_carregados" in table[0]
     )
     dia_carregado = next(row for row in tabela_carregados if row["data"] == D2)
-    linha_grafico = next(row for row in fake_st.chart if row["data"] == D2)
+    dados_grafico = fake_st.chart.to_dict()["data"]["values"]
+    linha_grafico = next(
+        row
+        for row in dados_grafico
+        if row["data"] == D2.isoformat()
+    )
     indice_direto = direto["series"][303][1]["indice_colecao"]
 
     assert dia_carregado["quantidade_carregados"] == 1

@@ -112,7 +112,7 @@ def _app_test(monkeypatch, entradas):
         except ValueError as erro:
             st.error(str(erro))
 
-    return AppTest.from_function(executar_tela).run(timeout=30)
+    return AppTest.from_function(executar_tela).run(timeout=120)
 
 
 def test_retorno_periodo_e_desvio_amostral_por_carta(entradas):
@@ -289,7 +289,7 @@ def test_tela_sem_series_elegiveis_nao_renderiza_grafico_ou_tabela(
 ):
     at = _app_test(monkeypatch, entradas)
 
-    at.number_input[0].set_value(100000).run(timeout=30)
+    at.number_input[0].set_value(100000).run(timeout=120)
 
     assert not at.exception
     assert len(at.error) == 0

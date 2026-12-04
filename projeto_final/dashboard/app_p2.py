@@ -4,6 +4,7 @@ from pathlib import Path
 import streamlit as st
 
 from dashboard.common import carregar_silver
+from dashboard.graficos import grafico_linha
 from dashboard.p2 import preparar_comparacao_p2
 from src.fx_asof import converter_precos
 
@@ -84,7 +85,22 @@ def main() -> None:
     )
 
     if resultado["dados_grafico"]:
-        st.line_chart(resultado["dados_grafico"], x="data")
+        campos_y = tuple(
+            campo
+            for campo in resultado["dados_grafico"][0]
+            if campo != "data"
+        )
+        st.altair_chart(
+            grafico_linha(
+                resultado["dados_grafico"],
+                eixo_x="data",
+                series_y=campos_y,
+                margem=0.05,
+                margem_constante_relativa=0.001,
+                margem_minima_absoluta=0.01,
+            ),
+            use_container_width=True,
+        )
 
     st.write(
         "Pares selados na cesta T-13: "

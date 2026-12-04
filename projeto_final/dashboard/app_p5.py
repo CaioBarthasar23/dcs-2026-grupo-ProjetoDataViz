@@ -4,6 +4,7 @@ from pathlib import Path
 import streamlit as st
 
 from dashboard.common import carregar_silver
+from dashboard.graficos import grafico_dispersao
 from dashboard.p5 import limitar_series_p5, preparar_retorno_risco_p5
 from src.fx_asof import converter_precos
 
@@ -86,10 +87,16 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
     )
 
     st.subheader("Retorno do período e desvio-padrão")
-    st.scatter_chart(
-        resultado["dados_scatter"],
-        x="desvio_padrao_retornos_diarios",
-        y="retorno_no_periodo",
+    st.altair_chart(
+        grafico_dispersao(
+            resultado["dados_scatter"],
+            eixo_x="desvio_padrao_retornos_diarios",
+            eixo_y="retorno_no_periodo",
+            margem=0.05,
+            margem_constante_relativa=0.001,
+            margem_minima_absoluta=0.01,
+        ),
+        use_container_width=True,
     )
     st.caption(
         "Os retornos são frações (por exemplo, 0,10 = 10%); desvios nulos "
