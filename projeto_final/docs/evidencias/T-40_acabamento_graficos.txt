@@ -1,0 +1,2643 @@
+
+=== T-40 baseline antes de mudanças: suíte completa ===
+$ python -m pytest -q
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 83%]
+..........................................................               [100%]
+346 passed in 26.34s
+
+=== Fingerprints integrales pre-cambio de las salidas p1-p5 y T-25 ===
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+ImportError: cannot import name 'cargar_silver' from 'dashboard.common' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/common.py)
+
+=== Fingerprints integrales pre-cambio de las salidas p1-p5 y T-25 (repetición corregida) ===
+p1: sha256=ce4d8b3da02a33ac4b61929216ab8518d0fe6cdf42ae6ad4610f6dc98d020088 top_keys=6
+p2: sha256=fcf02fa969ac5517949f7c298d93b9b53d1810c497be1e765054c18ca9f74aea top_keys=20
+p3: sha256=81a753d20aade24e3c480fa4286a4ea1869dcab4f3de19f002577df242d2f15b top_keys=11
+p4: sha256=17f5e1e5b3a671dcc4875f41f945a854ee5a2c0759ea0dd872d171d8423a4b6f top_keys=16
+p5: sha256=cbfe631910cc186ed20455646cd4d2c24ec39edf38a491defd10e3a0d446c489 top_keys=11
+p_carteiras: sha256=9bc638d61875e34ab5c5ff0876a9152ccdd0f207ecea14d9c258d24930d52dd7 top_keys=13
+local_paths=30 silver_root=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver
+output_snapshot_bytes=283631 path=/tmp/t40_pre_change_outputs.json
+
+=== Testes T-40 antes do código (falha esperada) ===
+$ python -m pytest -q tests/test_dashboard_graficos.py
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+___________ test_dominio_y_usa_minimo_e_maximo_observados_com_margem ___________
+
+    def test_dominio_y_usa_minimo_e_maximo_observados_com_margem():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [10.0, 30.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+_____________ test_dominio_y_constante_usa_margem_minima_declarada _____________
+
+    def test_dominio_y_constante_usa_margem_minima_declarada():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [100.0, 100.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+______________ test_dominio_y_ignora_none_sem_converte_lo_em_zero ______________
+
+    def test_dominio_y_ignora_none_sem_converte_lo_em_zero():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [10.0, None, 20.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:247: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+__________________ test_dominio_de_linha_usa_todas_as_series ___________________
+
+    def test_dominio_de_linha_usa_todas_as_series():
+>       grafico = _graficos().grafico_linha(
+                  ^^^^^^^^^^^
+            [
+                {"data": D1, "primeira": 10.0, "segunda": 100.0},
+                {"data": D2, "primeira": 20.0, "segunda": 110.0},
+            ],
+            eixo_x="data",
+            series_y=("primeira", "segunda"),
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+___________________ test_grafico_de_barras_mantem_base_zero ____________________
+
+    def test_grafico_de_barras_mantem_base_zero():
+>       grafico = _graficos().grafico_barras(
+                  ^^^^^^^^^^^
+            [{"categoria": "a", "valor": 10.0}],
+            eixo_x="categoria",
+            eixo_y="valor",
+        )
+
+tests/test_dashboard_graficos.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+_______ test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas _______
+
+    def test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas():
+>       graficos = _graficos()
+                   ^^^^^^^^^^^
+
+tests/test_dashboard_graficos.py:280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+______________________ test_app_p1_renderiza_sem_grafico _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c1dc4e780>
+
+    def test_app_p1_renderiza_sem_grafico(monkeypatch):
+        from dashboard import app
+    
+        _instalar_silver_vazio(monkeypatch, app)
+        monkeypatch.setattr(
+            app,
+            "preparar_ranking_p1",
+            lambda *_args, **_kwargs: {
+                "data_inicio": D1,
+                "data_fim": D2,
+                "quantidade_comparacoes": 0,
+                "excluidas": {},
+                "maiores_altas": [],
+                "maiores_quedas": [],
+            },
+        )
+        app_test = AppTest.from_function(app.main).run(timeout=120)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message="name 'st' is not defined", stack_trace=['File "/tmp/tmp64m0vieo/ae1138b7ab753ab9...2d18c4aa8d", line 2, in main\n    st.set_page_config(page_title="Pergunta 1 — valorização", layout="wide")\n    ^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'st' is not defined", stack_trace=['File "/tmp/tmp64m0vieo/ae1138b7ab753ab9...2d18c4aa8d", line 2, in main\n    st.set_page_config(page_title="Pergunta 1 — valorização", layout="wide")\n    ^^'])]) = AppTest(\n    _script_path='/tmp/tmp64m0vieo/ae1138b7ab753ab936b7492d18c4aa8d',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:332: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:59:57.797 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 21:59:58.162 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/ae1138b7ab753ab936b7492d18c4aa8d", line 34, in <module>
+    main(*__args, **__kwargs)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/ae1138b7ab753ab936b7492d18c4aa8d", line 2, in main
+    st.set_page_config(page_title="Pergunta 1 — valorização", layout="wide")
+    ^^
+NameError: name 'st' is not defined. Did you mean: 'set'?
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/ae1138b7ab753ab936b7492d18c4aa8d", line 34, in <module>
+    main(*__args, **__kwargs)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/ae1138b7ab753ab936b7492d18c4aa8d", line 2, in main
+    st.set_page_config(page_title="Pergunta 1 — valorização", layout="wide")
+    ^^
+NameError: name 'st' is not defined. Did you mean: 'set'?
+_______________ test_app_p2_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c10577ce0>
+
+    def test_app_p2_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p2
+    
+        _instalar_silver_vazio(monkeypatch, app_p2)
+        monkeypatch.setattr(
+            app_p2,
+            "preparar_comparacao_p2",
+            lambda *_args, **_kwargs: _resultado_p2(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_p2, "grafico_linha")
+
+tests/test_dashboard_graficos.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c10577ce0>
+tela = <module 'dashboard.app_p2' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p2.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p2' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+_______________ test_app_p3_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c104d1a30>
+
+    def test_app_p3_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p3
+    
+        _instalar_silver_vazio(monkeypatch, app_p3)
+        monkeypatch.setattr(
+            app_p3,
+            "preparar_comparacao_p3",
+            lambda *_args, **_kwargs: _resultado_p3(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_p3, "grafico_linha")
+
+tests/test_dashboard_graficos.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c104d1a30>
+tela = <module 'dashboard.app_p3' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p3.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p3' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+______________________ test_app_p4_renderiza_sem_grafico _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c104ab570>
+
+    def test_app_p4_renderiza_sem_grafico(monkeypatch):
+        from dashboard import app_p4
+    
+        _instalar_silver_vazio(monkeypatch, app_p4)
+        monkeypatch.setattr(
+            app_p4,
+            "preparar_concentracao_p4",
+            lambda *_args, **_kwargs: {
+                "data_referencia": D2,
+                "quantidade_cartas_limite": 0,
+                "quantidade_cartas_limite_exibidas": 0,
+                "quantidade_cartas_validas": 0,
+                "quantidade_code_card_dimensao": 0,
+                "quantidade_code_card_com_preco": 0,
+                "participacao_por_raridade": [],
+                "cartas_limite": [],
+                "maximo_linhas": 50,
+            },
+        )
+        app_test = AppTest.from_function(app_p4.main).run(timeout=120)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message="name 'st' is not defined", stack_trace=['File "/tmp/tmp64m0vieo/617f583eb9851103...6bdd0baf0", line 2, in main\n    st.set_page_config(page_title="Pergunta 4 — concentração", layout="wide")\n    ^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'st' is not defined", stack_trace=['File "/tmp/tmp64m0vieo/617f583eb9851103...6bdd0baf0", line 2, in main\n    st.set_page_config(page_title="Pergunta 4 — concentração", layout="wide")\n    ^^'])]) = AppTest(\n    _script_path='/tmp/tmp64m0vieo/617f583eb985110357913ba6bdd0baf0',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:381: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 21:59:58.350 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 21:59:58.948 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/617f583eb985110357913ba6bdd0baf0", line 65, in <module>
+    main(*__args, **__kwargs)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/617f583eb985110357913ba6bdd0baf0", line 2, in main
+    st.set_page_config(page_title="Pergunta 4 — concentração", layout="wide")
+    ^^
+NameError: name 'st' is not defined. Did you mean: 'set'?
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/617f583eb985110357913ba6bdd0baf0", line 65, in <module>
+    main(*__args, **__kwargs)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp64m0vieo/617f583eb985110357913ba6bdd0baf0", line 2, in main
+    st.set_page_config(page_title="Pergunta 4 — concentração", layout="wide")
+    ^^
+NameError: name 'st' is not defined. Did you mean: 'set'?
+_____________ test_app_p5_renderiza_dispersao_com_dominio_dinamico _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c103dc050>
+
+    def test_app_p5_renderiza_dispersao_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p5
+    
+        _instalar_silver_vazio(monkeypatch, app_p5)
+        monkeypatch.setattr(
+            app_p5,
+            "preparar_retorno_risco_p5",
+            lambda *_args, **_kwargs: _resultado_p5(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_p5, "grafico_dispersao")
+
+tests/test_dashboard_graficos.py:394: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c103dc050>
+tela = <module 'dashboard.app_p5' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p5.py'>
+nome_funcao = 'grafico_dispersao'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p5' has no attribute 'grafico_dispersao'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+___________ test_app_carteiras_renderiza_linha_com_dominio_dinamico ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c104c3450>
+
+    def test_app_carteiras_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_carteiras
+    
+        _instalar_silver_vazio(monkeypatch, app_carteiras)
+        monkeypatch.setattr(app_carteiras, "_carregar_cdi_local", lambda _raiz: [])
+        monkeypatch.setattr(
+            app_carteiras,
+            "preparar_painel_carteiras",
+            lambda *_args, **_kwargs: _resultado_carteiras(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_carteiras, "grafico_linha")
+
+tests/test_dashboard_graficos.py:407: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x712c104c3450>
+tela = <module 'dashboard.app_carteiras' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_carteiras.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_carteiras' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_usa_minimo_e_maximo_observados_com_margem
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_constante_usa_margem_minima_declarada
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_ignora_none_sem_converte_lo_em_zero
+FAILED tests/test_dashboard_graficos.py::test_dominio_de_linha_usa_todas_as_series
+FAILED tests/test_dashboard_graficos.py::test_grafico_de_barras_mantem_base_zero
+FAILED tests/test_dashboard_graficos.py::test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas
+FAILED tests/test_dashboard_graficos.py::test_app_p1_renderiza_sem_grafico - ...
+FAILED tests/test_dashboard_graficos.py::test_app_p2_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p3_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p4_renderiza_sem_grafico - ...
+FAILED tests/test_dashboard_graficos.py::test_app_p5_renderiza_dispersao_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_carteiras_renderiza_linha_com_dominio_dinamico
+12 failed in 2.30s
+
+=== Testes T-40 antes do código (harness AppTest corrigido, falha esperada) ===
+$ python -m pytest -q tests/test_dashboard_graficos.py
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+___________ test_dominio_y_usa_minimo_e_maximo_observados_com_margem ___________
+
+    def test_dominio_y_usa_minimo_e_maximo_observados_com_margem():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [10.0, 30.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+_____________ test_dominio_y_constante_usa_margem_minima_declarada _____________
+
+    def test_dominio_y_constante_usa_margem_minima_declarada():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [100.0, 100.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+______________ test_dominio_y_ignora_none_sem_converte_lo_em_zero ______________
+
+    def test_dominio_y_ignora_none_sem_converte_lo_em_zero():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [10.0, None, 20.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+__________________ test_dominio_de_linha_usa_todas_as_series ___________________
+
+    def test_dominio_de_linha_usa_todas_as_series():
+>       grafico = _graficos().grafico_linha(
+                  ^^^^^^^^^^^
+            [
+                {"data": D1, "primeira": 10.0, "segunda": 100.0},
+                {"data": D2, "primeira": 20.0, "segunda": 110.0},
+            ],
+            eixo_x="data",
+            series_y=("primeira", "segunda"),
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+___________________ test_grafico_de_barras_mantem_base_zero ____________________
+
+    def test_grafico_de_barras_mantem_base_zero():
+>       grafico = _graficos().grafico_barras(
+                  ^^^^^^^^^^^
+            [{"categoria": "a", "valor": 10.0}],
+            eixo_x="categoria",
+            eixo_y="valor",
+        )
+
+tests/test_dashboard_graficos.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+_______ test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas _______
+
+    def test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas():
+>       graficos = _graficos()
+                   ^^^^^^^^^^^
+
+tests/test_dashboard_graficos.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+______________________ test_app_p1_renderiza_sem_grafico _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5e8abe8b0>
+
+    def test_app_p1_renderiza_sem_grafico(monkeypatch):
+        from dashboard import app
+    
+        _instalar_silver_vazio(monkeypatch, app)
+        monkeypatch.setattr(
+            app,
+            "preparar_ranking_p1",
+            lambda *_args, **_kwargs: {
+                "data_inicio": D1,
+                "data_fim": D2,
+                "quantidade_comparacoes": 0,
+                "excluidas": {},
+                "maiores_altas": [],
+                "maiores_quedas": [],
+            },
+        )
+        app_test = _rodar_app(app.__name__)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message="name 'nome_modulo' is not defined", stack_trace=['File "/tmp/tmpn5qgy2p7/7db7a6c...a4b78a8db2d094882", line 6, in executar_tela\n    import_module(nome_modulo).main()\n                  ^^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'nome_modulo' is not defined", stack_trace=['File "/tmp/tmpn5qgy2p7/7db7a6c...a4b78a8db2d094882", line 6, in executar_tela\n    import_module(nome_modulo).main()\n                  ^^^^^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:343: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:00:13.438 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 22:00:13.842 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 8, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 6, in executar_tela
+    import_module(nome_modulo).main()
+                  ^^^^^^^^^^^
+NameError: name 'nome_modulo' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 8, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 6, in executar_tela
+    import_module(nome_modulo).main()
+                  ^^^^^^^^^^^
+NameError: name 'nome_modulo' is not defined
+_______________ test_app_p2_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dc9f4180>
+
+    def test_app_p2_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p2
+    
+        _instalar_silver_vazio(monkeypatch, app_p2)
+        monkeypatch.setattr(
+            app_p2,
+            "preparar_comparacao_p2",
+            lambda *_args, **_kwargs: _resultado_p2(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_p2, "grafico_linha")
+
+tests/test_dashboard_graficos.py:356: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dc9f4180>
+tela = <module 'dashboard.app_p2' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p2.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p2' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+_______________ test_app_p3_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dcaf5a30>
+
+    def test_app_p3_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p3
+    
+        _instalar_silver_vazio(monkeypatch, app_p3)
+        monkeypatch.setattr(
+            app_p3,
+            "preparar_comparacao_p3",
+            lambda *_args, **_kwargs: _resultado_p3(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_p3, "grafico_linha")
+
+tests/test_dashboard_graficos.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dcaf5a30>
+tela = <module 'dashboard.app_p3' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p3.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p3' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+______________________ test_app_p4_renderiza_sem_grafico _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dcabf570>
+
+    def test_app_p4_renderiza_sem_grafico(monkeypatch):
+        from dashboard import app_p4
+    
+        _instalar_silver_vazio(monkeypatch, app_p4)
+        monkeypatch.setattr(
+            app_p4,
+            "preparar_concentracao_p4",
+            lambda *_args, **_kwargs: {
+                "data_referencia": D2,
+                "quantidade_cartas_limite": 0,
+                "quantidade_cartas_limite_exibidas": 0,
+                "quantidade_cartas_validas": 0,
+                "quantidade_code_card_dimensao": 0,
+                "quantidade_code_card_com_preco": 0,
+                "participacao_por_raridade": [],
+                "cartas_limite": [],
+                "maximo_linhas": 50,
+            },
+        )
+        app_test = _rodar_app(app_p4.__name__)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message="name 'nome_modulo' is not defined", stack_trace=['File "/tmp/tmpn5qgy2p7/7db7a6c...a4b78a8db2d094882", line 6, in executar_tela\n    import_module(nome_modulo).main()\n                  ^^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'nome_modulo' is not defined", stack_trace=['File "/tmp/tmpn5qgy2p7/7db7a6c...a4b78a8db2d094882", line 6, in executar_tela\n    import_module(nome_modulo).main()\n                  ^^^^^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:392: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:00:13.968 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 22:00:14.482 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 8, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 6, in executar_tela
+    import_module(nome_modulo).main()
+                  ^^^^^^^^^^^
+NameError: name 'nome_modulo' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 8, in <module>
+    executar_tela(*__args, **__kwargs)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpn5qgy2p7/7db7a6cf74bf02ca4b78a8db2d094882", line 6, in executar_tela
+    import_module(nome_modulo).main()
+                  ^^^^^^^^^^^
+NameError: name 'nome_modulo' is not defined
+_____________ test_app_p5_renderiza_dispersao_com_dominio_dinamico _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dc828050>
+
+    def test_app_p5_renderiza_dispersao_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p5
+    
+        _instalar_silver_vazio(monkeypatch, app_p5)
+        monkeypatch.setattr(
+            app_p5,
+            "preparar_retorno_risco_p5",
+            lambda *_args, **_kwargs: _resultado_p5(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_p5, "grafico_dispersao")
+
+tests/test_dashboard_graficos.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dc828050>
+tela = <module 'dashboard.app_p5' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p5.py'>
+nome_funcao = 'grafico_dispersao'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p5' has no attribute 'grafico_dispersao'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+___________ test_app_carteiras_renderiza_linha_com_dominio_dinamico ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dcad7450>
+
+    def test_app_carteiras_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_carteiras
+    
+        _instalar_silver_vazio(monkeypatch, app_carteiras)
+        monkeypatch.setattr(app_carteiras, "_carregar_cdi_local", lambda _raiz: [])
+        monkeypatch.setattr(
+            app_carteiras,
+            "preparar_painel_carteiras",
+            lambda *_args, **_kwargs: _resultado_carteiras(),
+        )
+>       _testar_app_com_grafico(monkeypatch, app_carteiras, "grafico_linha")
+
+tests/test_dashboard_graficos.py:418: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf5dcad7450>
+tela = <module 'dashboard.app_carteiras' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_carteiras.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_carteiras' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_usa_minimo_e_maximo_observados_com_margem
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_constante_usa_margem_minima_declarada
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_ignora_none_sem_converte_lo_em_zero
+FAILED tests/test_dashboard_graficos.py::test_dominio_de_linha_usa_todas_as_series
+FAILED tests/test_dashboard_graficos.py::test_grafico_de_barras_mantem_base_zero
+FAILED tests/test_dashboard_graficos.py::test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas
+FAILED tests/test_dashboard_graficos.py::test_app_p1_renderiza_sem_grafico - ...
+FAILED tests/test_dashboard_graficos.py::test_app_p2_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p3_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p4_renderiza_sem_grafico - ...
+FAILED tests/test_dashboard_graficos.py::test_app_p5_renderiza_dispersao_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_carteiras_renderiza_linha_com_dominio_dinamico
+12 failed in 2.22s
+
+=== Testes T-40 antes do código (harness corrigido) ===
+$ python -m pytest -q tests/test_dashboard_graficos.py
+FFFFFF.FF.FF                                                             [100%]
+=================================== FAILURES ===================================
+___________ test_dominio_y_usa_minimo_e_maximo_observados_com_margem ___________
+
+    def test_dominio_y_usa_minimo_e_maximo_observados_com_margem():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [10.0, 30.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+_____________ test_dominio_y_constante_usa_margem_minima_declarada _____________
+
+    def test_dominio_y_constante_usa_margem_minima_declarada():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [100.0, 100.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+______________ test_dominio_y_ignora_none_sem_converte_lo_em_zero ______________
+
+    def test_dominio_y_ignora_none_sem_converte_lo_em_zero():
+>       dominio = _graficos().calcular_dominio_y(
+                  ^^^^^^^^^^^
+            [10.0, None, 20.0],
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+__________________ test_dominio_de_linha_usa_todas_as_series ___________________
+
+    def test_dominio_de_linha_usa_todas_as_series():
+>       grafico = _graficos().grafico_linha(
+                  ^^^^^^^^^^^
+            [
+                {"data": D1, "primeira": 10.0, "segunda": 100.0},
+                {"data": D2, "primeira": 20.0, "segunda": 110.0},
+            ],
+            eixo_x="data",
+            series_y=("primeira", "segunda"),
+            **DOMINIO_KWARGS,
+        )
+
+tests/test_dashboard_graficos.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+___________________ test_grafico_de_barras_mantem_base_zero ____________________
+
+    def test_grafico_de_barras_mantem_base_zero():
+>       grafico = _graficos().grafico_barras(
+                  ^^^^^^^^^^^
+            [{"categoria": "a", "valor": 10.0}],
+            eixo_x="categoria",
+            eixo_y="valor",
+        )
+
+tests/test_dashboard_graficos.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+_______ test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas _______
+
+    def test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas():
+>       graficos = _graficos()
+                   ^^^^^^^^^^^
+
+tests/test_dashboard_graficos.py:328: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _graficos():
+>       from dashboard import graficos
+E       ImportError: cannot import name 'graficos' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_graficos.py:20: ImportError
+_______________ test_app_p2_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b046956650>
+
+    def test_app_p2_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p2
+    
+        _instalar_silver_vazio(monkeypatch, app_p2)
+        monkeypatch.setattr(
+            app_p2,
+            "preparar_comparacao_p2",
+            lambda *_args, **_kwargs: _resultado_p2(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_p2, "grafico_linha", _executar_app_q2
+        )
+
+tests/test_dashboard_graficos.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b046956650>
+tela = <module 'dashboard.app_p2' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p2.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p2' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+_______________ test_app_p3_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b02620b530>
+
+    def test_app_p3_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p3
+    
+        _instalar_silver_vazio(monkeypatch, app_p3)
+        monkeypatch.setattr(
+            app_p3,
+            "preparar_comparacao_p3",
+            lambda *_args, **_kwargs: _resultado_p3(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_p3, "grafico_linha", _executar_app_q3
+        )
+
+tests/test_dashboard_graficos.py:407: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b02620b530>
+tela = <module 'dashboard.app_p3' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p3.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p3' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+_____________ test_app_p5_renderiza_dispersao_com_dominio_dinamico _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b0260a58c0>
+
+    def test_app_p5_renderiza_dispersao_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p5
+    
+        _instalar_silver_vazio(monkeypatch, app_p5)
+        monkeypatch.setattr(
+            app_p5,
+            "preparar_retorno_risco_p5",
+            lambda *_args, **_kwargs: _resultado_p5(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_p5, "grafico_dispersao", _executar_app_q5
+        )
+
+tests/test_dashboard_graficos.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b0260a58c0>
+tela = <module 'dashboard.app_p5' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p5.py'>
+nome_funcao = 'grafico_dispersao'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_p5' has no attribute 'grafico_dispersao'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+___________ test_app_carteiras_renderiza_linha_com_dominio_dinamico ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b0260ca750>
+
+    def test_app_carteiras_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_carteiras
+    
+        _instalar_silver_vazio(monkeypatch, app_carteiras)
+        monkeypatch.setattr(app_carteiras, "_carregar_cdi_local", lambda _raiz: [])
+        monkeypatch.setattr(
+            app_carteiras,
+            "preparar_painel_carteiras",
+            lambda *_args, **_kwargs: _resultado_carteiras(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_carteiras, "grafico_linha", _executar_app_carteiras
+        )
+
+tests/test_dashboard_graficos.py:461: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:58: in _testar_app_com_grafico
+    capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b0260ca750>
+tela = <module 'dashboard.app_carteiras' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_carteiras.py'>
+nome_funcao = 'grafico_linha'
+
+    def _capturar_grafico(monkeypatch, tela, nome_funcao):
+>       funcao = getattr(tela, nome_funcao)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.app_carteiras' has no attribute 'grafico_linha'
+
+tests/test_dashboard_graficos.py:41: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_usa_minimo_e_maximo_observados_com_margem
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_constante_usa_margem_minima_declarada
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_ignora_none_sem_converte_lo_em_zero
+FAILED tests/test_dashboard_graficos.py::test_dominio_de_linha_usa_todas_as_series
+FAILED tests/test_dashboard_graficos.py::test_grafico_de_barras_mantem_base_zero
+FAILED tests/test_dashboard_graficos.py::test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas
+FAILED tests/test_dashboard_graficos.py::test_app_p2_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p3_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p5_renderiza_dispersao_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_carteiras_renderiza_linha_com_dominio_dinamico
+10 failed, 2 passed in 2.86s
+
+=== Testes direcionados T-40 após implementação ===
+$ python -m pytest -q tests/test_dashboard_graficos.py tests/test_dashboard_q5.py tests/test_portfolio_dashboard.py
+...FFF.FF.FF..............FF..............                               [100%]
+=================================== FAILURES ===================================
+__________________ test_dominio_de_linha_usa_todas_as_series ___________________
+
+    def test_dominio_de_linha_usa_todas_as_series():
+        grafico = _graficos().grafico_linha(
+            [
+                {"data": D1, "primeira": 10.0, "segunda": 100.0},
+                {"data": D2, "primeira": 20.0, "segunda": 110.0},
+            ],
+            eixo_x="data",
+            series_y=("primeira", "segunda"),
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert _dominio(grafico) == [5.0, 115.0]
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_graficos.py:314: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_dashboard_graficos.py:54: in _dominio
+    return grafico.to_dict()["encoding"]["y"]["scale"]["domain"]
+           ^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py:4188: in to_dict
+    return super().to_dict(**kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py:2113: in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = alt.Chart(...), validate = True, ignore = []
+context = {'datasets': {}, 'data': [{'data': datetime.date(2026, 10, 31), 'primeira': 10.0, 'segunda': 100.0}, {'data': datetime.date(2026, 11, 1), 'primeira': 20.0, 'segunda': 110.0}], 'top_level': False, 'pre_transform': False}
+
+    def to_dict(
+        self,
+        validate: bool = True,
+        *,
+        ignore: list[str] | None = None,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """
+        Return a dictionary representation of the object.
+    
+        Parameters
+        ----------
+        validate : bool, optional
+            If True (default), then validate the result against the schema.
+        ignore : list[str], optional
+            A list of keys to ignore.
+        context : dict[str, Any], optional
+            A context dictionary.
+    
+        Raises
+        ------
+        SchemaValidationError :
+            If ``validate`` and the result does not conform to the schema.
+    
+        Notes
+        -----
+        - ``ignore``, ``context`` are usually not needed to be specified as a user.
+        - *Technical*: ``ignore`` will **not** be passed to child :meth:`.to_dict()`.
+        """
+        context = context or {}
+        ignore = ignore or []
+        opts = _get_optional_modules(np_opt="numpy", pd_opt="pandas")
+    
+        if self._args and not self._kwds:
+            kwds = self._args[0]
+        elif not self._args:
+            kwds = self._kwds.copy()
+            exclude = {*ignore, "shorthand", "_cached_hash"}
+            if parsed := context.pop("parsed_shorthand", None):
+                kwds = _replace_parsed_shorthand(parsed, kwds)
+            kwds = {k: v for k, v in kwds.items() if k not in exclude}
+            if (mark := kwds.get("mark")) and isinstance(mark, str):
+                kwds["mark"] = {"type": mark}
+        else:
+            msg = f"{type(self)} instance has both a value and properties : cannot serialize to dict"
+            raise ValueError(msg)
+        result = _todict(kwds, context=context, **opts)
+        if validate:
+            # NOTE: Don't raise `from err`, see `SchemaValidationError` doc
+            try:
+                self.validate(result)
+            except jsonschema.ValidationError as err:
+>               raise SchemaValidationError(self, err) from None
+E               altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'primeira': 10.0, 'segunda': 100.0}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'primeira': 20.0, 'segunda': 110.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py:1219: SchemaValidationError
+___________________ test_grafico_de_barras_mantem_base_zero ____________________
+
+    def test_grafico_de_barras_mantem_base_zero():
+        grafico = _graficos().grafico_barras(
+            [{"categoria": "a", "valor": 10.0}],
+            eixo_x="categoria",
+            eixo_y="valor",
+        )
+    
+>       assert grafico.to_dict()["encoding"]["y"]["scale"]["zero"] is True
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_graficos.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py:4188: in to_dict
+    return super().to_dict(**kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py:2113: in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = alt.Chart(...), validate = True, ignore = []
+context = {'datasets': {}, 'data': [{'categoria': 'a', 'valor': 10.0}], 'top_level': False, 'pre_transform': False}
+
+    def to_dict(
+        self,
+        validate: bool = True,
+        *,
+        ignore: list[str] | None = None,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """
+        Return a dictionary representation of the object.
+    
+        Parameters
+        ----------
+        validate : bool, optional
+            If True (default), then validate the result against the schema.
+        ignore : list[str], optional
+            A list of keys to ignore.
+        context : dict[str, Any], optional
+            A context dictionary.
+    
+        Raises
+        ------
+        SchemaValidationError :
+            If ``validate`` and the result does not conform to the schema.
+    
+        Notes
+        -----
+        - ``ignore``, ``context`` are usually not needed to be specified as a user.
+        - *Technical*: ``ignore`` will **not** be passed to child :meth:`.to_dict()`.
+        """
+        context = context or {}
+        ignore = ignore or []
+        opts = _get_optional_modules(np_opt="numpy", pd_opt="pandas")
+    
+        if self._args and not self._kwds:
+            kwds = self._args[0]
+        elif not self._args:
+            kwds = self._kwds.copy()
+            exclude = {*ignore, "shorthand", "_cached_hash"}
+            if parsed := context.pop("parsed_shorthand", None):
+                kwds = _replace_parsed_shorthand(parsed, kwds)
+            kwds = {k: v for k, v in kwds.items() if k not in exclude}
+            if (mark := kwds.get("mark")) and isinstance(mark, str):
+                kwds["mark"] = {"type": mark}
+        else:
+            msg = f"{type(self)} instance has both a value and properties : cannot serialize to dict"
+            raise ValueError(msg)
+        result = _todict(kwds, context=context, **opts)
+        if validate:
+            # NOTE: Don't raise `from err`, see `SchemaValidationError` doc
+            try:
+                self.validate(result)
+            except jsonschema.ValidationError as err:
+>               raise SchemaValidationError(self, err) from None
+E               altair.utils.schemapi.SchemaValidationError: '[{'categoria': 'a', 'valor': 10.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py:1219: SchemaValidationError
+_______ test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas _______
+
+    def test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas():
+        graficos = _graficos()
+        dados = [
+            {"data": D1, "serie_a": 10.0, "serie_b": None},
+            {"data": D2, "serie_a": 20.0, "serie_b": 30.0},
+        ]
+        original = deepcopy(dados)
+        primeiro = graficos.calcular_dominio_y(
+            [row["serie_a"] for row in dados]
+            + [row["serie_b"] for row in dados],
+            **DOMINIO_KWARGS,
+        )
+        segundo = graficos.calcular_dominio_y(
+            [row["serie_a"] for row in dados]
+            + [row["serie_b"] for row in dados],
+            **DOMINIO_KWARGS,
+        )
+        grafico_a = graficos.grafico_linha(
+            dados,
+            eixo_x="data",
+            series_y=("serie_a", "serie_b"),
+            **DOMINIO_KWARGS,
+>       ).to_dict()
+          ^^^^^^^^^
+
+tests/test_dashboard_graficos.py:349: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py:4188: in to_dict
+    return super().to_dict(**kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py:2113: in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = alt.Chart(...), validate = True, ignore = []
+context = {'datasets': {}, 'data': [{'data': datetime.date(2026, 10, 31), 'serie_a': 10.0, 'serie_b': None}, {'data': datetime.date(2026, 11, 1), 'serie_a': 20.0, 'serie_b': 30.0}], 'top_level': False, 'pre_transform': False}
+
+    def to_dict(
+        self,
+        validate: bool = True,
+        *,
+        ignore: list[str] | None = None,
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """
+        Return a dictionary representation of the object.
+    
+        Parameters
+        ----------
+        validate : bool, optional
+            If True (default), then validate the result against the schema.
+        ignore : list[str], optional
+            A list of keys to ignore.
+        context : dict[str, Any], optional
+            A context dictionary.
+    
+        Raises
+        ------
+        SchemaValidationError :
+            If ``validate`` and the result does not conform to the schema.
+    
+        Notes
+        -----
+        - ``ignore``, ``context`` are usually not needed to be specified as a user.
+        - *Technical*: ``ignore`` will **not** be passed to child :meth:`.to_dict()`.
+        """
+        context = context or {}
+        ignore = ignore or []
+        opts = _get_optional_modules(np_opt="numpy", pd_opt="pandas")
+    
+        if self._args and not self._kwds:
+            kwds = self._args[0]
+        elif not self._args:
+            kwds = self._kwds.copy()
+            exclude = {*ignore, "shorthand", "_cached_hash"}
+            if parsed := context.pop("parsed_shorthand", None):
+                kwds = _replace_parsed_shorthand(parsed, kwds)
+            kwds = {k: v for k, v in kwds.items() if k not in exclude}
+            if (mark := kwds.get("mark")) and isinstance(mark, str):
+                kwds["mark"] = {"type": mark}
+        else:
+            msg = f"{type(self)} instance has both a value and properties : cannot serialize to dict"
+            raise ValueError(msg)
+        result = _todict(kwds, context=context, **opts)
+        if validate:
+            # NOTE: Don't raise `from err`, see `SchemaValidationError` doc
+            try:
+                self.validate(result)
+            except jsonschema.ValidationError as err:
+>               raise SchemaValidationError(self, err) from None
+E               altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'serie_a': 10.0, 'serie_b': None}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'serie_a': 20.0, 'serie_b': 30.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py:1219: SchemaValidationError
+_______________ test_app_p2_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f793d6b820>
+
+    def test_app_p2_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p2
+    
+        _instalar_silver_vazio(monkeypatch, app_p2)
+        monkeypatch.setattr(
+            app_p2,
+            "preparar_comparacao_p2",
+            lambda *_args, **_kwargs: _resultado_p2(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_p2, "grafico_linha", _executar_app_q2
+        )
+
+tests/test_dashboard_graficos.py:393: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f793d6b820>
+tela = <module 'dashboard.app_p2' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p2.py'>
+nome_funcao = 'grafico_linha'
+executar_tela = <function _executar_app_q2 at 0x74f795af5b10>
+
+    def _testar_app_com_grafico(monkeypatch, tela, nome_funcao, executar_tela):
+        capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+        app_test = AppTest.from_function(executar_tela).run(timeout=120)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message="'[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selados': 100.0, 'cartas': ...te-packages/altair/utils/schemapi.py", line 1219, in to_dict\n    raise SchemaValidationError(self, err) from None'])])
+E        +  where ElementList(_list=[Exception(message="'[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selados': 100.0, 'cartas': ...te-packages/altair/utils/schemapi.py", line 1219, in to_dict\n    raise SchemaValidationError(self, err) from None'])]) = AppTest(\n    _script_path='/tmp/tmp9hosid7i/38ee962258e4a593884d47b5408295a6',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:61: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:01:20.661 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 22:01:21.118 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/38ee962258e4a593884d47b5408295a6", line 8, in <module>
+    _executar_app_q2(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/38ee962258e4a593884d47b5408295a6", line 6, in _executar_app_q2
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p2.py", line 93, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_linha(
+        ^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1219, in to_dict
+    raise SchemaValidationError(self, err) from None
+altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selados': 100.0, 'cartas': 110.0}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'selados': 102.0, 'cartas': 112.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/38ee962258e4a593884d47b5408295a6", line 8, in <module>
+    _executar_app_q2(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/38ee962258e4a593884d47b5408295a6", line 6, in _executar_app_q2
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p2.py", line 93, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_linha(
+        ^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1219, in to_dict
+    raise SchemaValidationError(self, err) from None
+altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selados': 100.0, 'cartas': 110.0}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'selados': 102.0, 'cartas': 112.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+_______________ test_app_p3_renderiza_linha_com_dominio_dinamico _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f776d9d7f0>
+
+    def test_app_p3_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p3
+    
+        _instalar_silver_vazio(monkeypatch, app_p3)
+        monkeypatch.setattr(
+            app_p3,
+            "preparar_comparacao_p3",
+            lambda *_args, **_kwargs: _resultado_p3(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_p3, "grafico_linha", _executar_app_q3
+        )
+
+tests/test_dashboard_graficos.py:407: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f776d9d7f0>
+tela = <module 'dashboard.app_p3' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p3.py'>
+nome_funcao = 'grafico_linha'
+executar_tela = <function _executar_app_q3 at 0x74f795af5bc0>
+
+    def _testar_app_com_grafico(monkeypatch, tela, nome_funcao, executar_tela):
+        capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+        app_test = AppTest.from_function(executar_tela).run(timeout=120)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message="'[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'group_id=23651 (base 100)':...te-packages/altair/utils/schemapi.py", line 1219, in to_dict\n    raise SchemaValidationError(self, err) from None'])])
+E        +  where ElementList(_list=[Exception(message="'[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'group_id=23651 (base 100)':...te-packages/altair/utils/schemapi.py", line 1219, in to_dict\n    raise SchemaValidationError(self, err) from None'])]) = AppTest(\n    _script_path='/tmp/tmp9hosid7i/5f0525eebbb93437a735548ce0ee97b5',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:61: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:01:21.341 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 22:01:21.965 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/5f0525eebbb93437a735548ce0ee97b5", line 8, in <module>
+    _executar_app_q3(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/5f0525eebbb93437a735548ce0ee97b5", line 6, in _executar_app_q3
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p3.py", line 63, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_linha(
+        ^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1219, in to_dict
+    raise SchemaValidationError(self, err) from None
+altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'group_id=23651 (base 100)': 100.0, 'PTAX (R$ por US$), base 100': 100.0}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'group_id=23651 (base 100)': 102.0, 'PTAX (R$ por US$), base 100': 101.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/5f0525eebbb93437a735548ce0ee97b5", line 8, in <module>
+    _executar_app_q3(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/5f0525eebbb93437a735548ce0ee97b5", line 6, in _executar_app_q3
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p3.py", line 63, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_linha(
+        ^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1219, in to_dict
+    raise SchemaValidationError(self, err) from None
+altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'group_id=23651 (base 100)': 100.0, 'PTAX (R$ por US$), base 100': 100.0}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'group_id=23651 (base 100)': 102.0, 'PTAX (R$ por US$), base 100': 101.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+_____________ test_app_p5_renderiza_dispersao_com_dominio_dinamico _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f776f37130>
+
+    def test_app_p5_renderiza_dispersao_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_p5
+    
+        _instalar_silver_vazio(monkeypatch, app_p5)
+        monkeypatch.setattr(
+            app_p5,
+            "preparar_retorno_risco_p5",
+            lambda *_args, **_kwargs: _resultado_p5(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_p5, "grafico_dispersao", _executar_app_q5
+        )
+
+tests/test_dashboard_graficos.py:446: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f776f37130>
+tela = <module 'dashboard.app_p5' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p5.py'>
+nome_funcao = 'grafico_dispersao'
+executar_tela = <function _executar_app_q5 at 0x74f795af5d20>
+
+    def _testar_app_com_grafico(monkeypatch, tela, nome_funcao, executar_tela):
+        capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+        app_test = AppTest.from_function(executar_tela).run(timeout=120)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message='product_id encoding field is specified without a type; the type cannot be automa...b/python3.14/site-packages/altair/vegalite/v6/schema/channels.py", line 208, in to_dict\n    raise ValueError(msg)'])])
+E        +  where ElementList(_list=[Exception(message='product_id encoding field is specified without a type; the type cannot be automa...b/python3.14/site-packages/altair/vegalite/v6/schema/channels.py", line 208, in to_dict\n    raise ValueError(msg)'])]) = AppTest(\n    _script_path='/tmp/tmp9hosid7i/e0d2521feb1f0d16f26799082ed2b925',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:61: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:01:22.671 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 22:01:23.182 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/e0d2521feb1f0d16f26799082ed2b925", line 8, in <module>
+    _executar_app_q5(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/e0d2521feb1f0d16f26799082ed2b925", line 6, in _executar_app_q5
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p5.py", line 90, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_dispersao(
+        ^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1213, in to_dict
+    result = _todict(kwds, context=context, **opts)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 543, in _todict
+    k: _todict(v, context, np_opt, pd_opt)
+       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 538, in _todict
+    return obj.to_dict(validate=False, context=context)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1213, in to_dict
+    result = _todict(kwds, context=context, **opts)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 543, in _todict
+    k: _todict(v, context, np_opt, pd_opt)
+       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 540, in _todict
+    return [_todict(v, context, np_opt, pd_opt) for v in obj]
+            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 538, in _todict
+    return obj.to_dict(validate=False, context=context)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/schema/channels.py", line 208, in to_dict
+    raise ValueError(msg)
+ValueError: product_id encoding field is specified without a type; the type cannot be automatically inferred because the data is not specified as a pandas.DataFrame.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/e0d2521feb1f0d16f26799082ed2b925", line 8, in <module>
+    _executar_app_q5(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/e0d2521feb1f0d16f26799082ed2b925", line 6, in _executar_app_q5
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_p5.py", line 90, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_dispersao(
+        ^^^^^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1213, in to_dict
+    result = _todict(kwds, context=context, **opts)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 543, in _todict
+    k: _todict(v, context, np_opt, pd_opt)
+       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 538, in _todict
+    return obj.to_dict(validate=False, context=context)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1213, in to_dict
+    result = _todict(kwds, context=context, **opts)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 543, in _todict
+    k: _todict(v, context, np_opt, pd_opt)
+       ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 540, in _todict
+    return [_todict(v, context, np_opt, pd_opt) for v in obj]
+            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 538, in _todict
+    return obj.to_dict(validate=False, context=context)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/schema/channels.py", line 208, in to_dict
+    raise ValueError(msg)
+ValueError: product_id encoding field is specified without a type; the type cannot be automatically inferred because the data is not specified as a pandas.DataFrame.
+___________ test_app_carteiras_renderiza_linha_com_dominio_dinamico ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f793dfbc50>
+
+    def test_app_carteiras_renderiza_linha_com_dominio_dinamico(monkeypatch):
+        from dashboard import app_carteiras
+    
+        _instalar_silver_vazio(monkeypatch, app_carteiras)
+        monkeypatch.setattr(app_carteiras, "_carregar_cdi_local", lambda _raiz: [])
+        monkeypatch.setattr(
+            app_carteiras,
+            "preparar_painel_carteiras",
+            lambda *_args, **_kwargs: _resultado_carteiras(),
+        )
+>       _testar_app_com_grafico(
+            monkeypatch, app_carteiras, "grafico_linha", _executar_app_carteiras
+        )
+
+tests/test_dashboard_graficos.py:461: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f793dfbc50>
+tela = <module 'dashboard.app_carteiras' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_carteiras.py'>
+nome_funcao = 'grafico_linha'
+executar_tela = <function _executar_app_carteiras at 0x74f795af5dd0>
+
+    def _testar_app_com_grafico(monkeypatch, tela, nome_funcao, executar_tela):
+        capturado = _capturar_grafico(monkeypatch, tela, nome_funcao)
+        app_test = AppTest.from_function(executar_tela).run(timeout=120)
+    
+>       assert not app_test.exception
+E       assert not ElementList(_list=[Exception(message="'[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selado': 1000.0, 'cesta_rar...te-packages/altair/utils/schemapi.py", line 1219, in to_dict\n    raise SchemaValidationError(self, err) from None'])])
+E        +  where ElementList(_list=[Exception(message="'[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selado': 1000.0, 'cesta_rar...te-packages/altair/utils/schemapi.py", line 1219, in to_dict\n    raise SchemaValidationError(self, err) from None'])]) = AppTest(\n    _script_path='/tmp/tmp9hosid7i/7454e977cdcc64ab717110f5f58e7be7',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_graficos.py:61: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:01:23.252 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-03 22:01:23.771 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/7454e977cdcc64ab717110f5f58e7be7", line 8, in <module>
+    _executar_app_carteiras(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/7454e977cdcc64ab717110f5f58e7be7", line 6, in _executar_app_carteiras
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_carteiras.py", line 108, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_linha(
+        ^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1219, in to_dict
+    raise SchemaValidationError(self, err) from None
+altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selado': 1000.0, 'cesta_raras': 1001.0, 'propria': 1002.0, 'dolar': 1003.0, 'cdi': 1004.0}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'selado': 1000.0, 'cesta_raras': 1001.0, 'propria': 1002.0, 'dolar': 1003.0, 'cdi': 1004.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/7454e977cdcc64ab717110f5f58e7be7", line 8, in <module>
+    _executar_app_carteiras(*__args, **__kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp9hosid7i/7454e977cdcc64ab717110f5f58e7be7", line 6, in _executar_app_carteiras
+    tela.main()
+    ~~~~~~~~~^^
+  File "/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_carteiras.py", line 108, in main
+    st.altair_chart(
+    ~~~~~~~~~~~~~~~^
+        grafico_linha(
+        ^^^^^^^^^^^^^^
+    ...<7 lines>...
+        use_container_width=True,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/metrics_util.py", line 732, in wrapped_func
+    result = non_optional_func(*args, **kwargs)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2467, in altair_chart
+    return self._altair_chart(
+           ~~~~~~~~~~~~~~~~~~^
+        altair_chart=altair_chart,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+        alt=alt,
+        ^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 2799, in _altair_chart
+    vega_lite_spec = _convert_altair_to_vega_lite_spec(altair_chart)
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/elements/vega_charts.py", line 545, in _convert_altair_to_vega_lite_spec
+    chart_dict = altair_chart.to_dict()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 4188, in to_dict
+    return super().to_dict(**kwds)
+           ~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py", line 2113, in to_dict
+    vegalite_spec: Any = _top_schema_base(super(TopLevelMixin, copy)).to_dict(
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        validate=validate, ignore=ignore, context=dict(context, pre_transform=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/altair/utils/schemapi.py", line 1219, in to_dict
+    raise SchemaValidationError(self, err) from None
+altair.utils.schemapi.SchemaValidationError: '[{'data': {'year': 2026, 'month': 10, 'date': 31}, 'selado': 1000.0, 'cesta_raras': 1001.0, 'propria': 1002.0, 'dolar': 1003.0, 'cdi': 1004.0}, {'data': {'year': 2026, 'month': 11, 'date': 1}, 'selado': 1000.0, 'cesta_raras': 1001.0, 'propria': 1002.0, 'dolar': 1003.0, 'cdi': 1004.0}]' is an invalid value for `data`. Valid values are of type `Mapping[str, Any] | None`.
+____________ test_tela_com_uma_serie_elegivel_mantem_limite_valido _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f793cca4e0>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_com_uma_serie_elegivel_mantem_limite_valido(
+        monkeypatch,
+        entradas,
+    ):
+        fatos, produtos = entradas
+        fatos = [row for row in fatos if row["product_id"] == 1]
+        produtos = [row for row in produtos if row["product_id"] == 1]
+        at = _app_test(monkeypatch, (fatos, produtos))
+    
+        assert not at.exception
+        assert any(
+            "Séries elegíveis: 1" in element.value for element in at.markdown
+        )
+>       assert any(
+            "Exibindo 1 de 1 séries" in element.value
+            for element in at.caption
+        )
+E       assert False
+E        +  where False = any(<generator object test_tela_com_uma_serie_elegivel_mantem_limite_valido.<locals>.<genexpr> at 0x74f776c7bd30>)
+
+tests/test_dashboard_q5.py:318: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:01:24.309 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________________ test_tela_normal_sem_regressao ________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74f7966a6c60>
+entradas = ([{'group_id': 23651, 'product_id': 1, 'data': datetime.date(2026, 10, 31), 'acabamento': 'Normal', ...}, {'group_id':...ta', 'raridade': 'Rare', ...}, {'group_id': 23651, 'product_id': 6, 'tipo_produto': 'carta', 'raridade': 'Rare', ...}])
+
+    def test_tela_normal_sem_regressao(monkeypatch, entradas):
+        at = _app_test(monkeypatch, entradas)
+    
+        assert not at.exception
+        assert any(
+            "Séries elegíveis: 4" in element.value for element in at.markdown
+        )
+>       assert any(
+            "Exibindo 4 de 4 séries" in element.value
+            for element in at.caption
+        )
+E       assert False
+E        +  where False = any(<generator object test_tela_normal_sem_regressao.<locals>.<genexpr> at 0x74f776c78380>)
+
+tests/test_dashboard_q5.py:334: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-03 22:01:25.106 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=============================== warnings summary ===============================
+tests/test_dashboard_graficos.py: 7 warnings
+tests/test_dashboard_q5.py: 3 warnings
+  /usr/local/python/3.14.2/lib/python3.14/site-packages/altair/vegalite/v6/api.py:295: UserWarning: data of type <class 'list'> not recognized
+    warnings.warn(f"data of type {type(data)} not recognized", stacklevel=1)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_de_linha_usa_todas_as_series
+FAILED tests/test_dashboard_graficos.py::test_grafico_de_barras_mantem_base_zero
+FAILED tests/test_dashboard_graficos.py::test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas
+FAILED tests/test_dashboard_graficos.py::test_app_p2_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p3_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_p5_renderiza_dispersao_com_dominio_dinamico
+FAILED tests/test_dashboard_graficos.py::test_app_carteiras_renderiza_linha_com_dominio_dinamico
+FAILED tests/test_dashboard_q5.py::test_tela_com_uma_serie_elegivel_mantem_limite_valido
+FAILED tests/test_dashboard_q5.py::test_tela_normal_sem_regressao - assert False
+9 failed, 33 passed, 10 warnings in 13.00s
+
+=== Testes novos T-40 após corrigir schema Altair ===
+$ python -m pytest -q tests/test_dashboard_graficos.py
+............                                                             [100%]
+12 passed in 9.30s
+
+=== Testes direcionados T-25/T-40 após alterações autorizadas ===
+$ python -m pytest -q tests/test_dashboard_q5.py tests/test_portfolio_dashboard.py
+..............................                                           [100%]
+30 passed in 7.44s
+
+=== Mutações T-40 em cópias temporárias: baseline e mutação por teste ===
+--- dominio-fixo-zero: baseline (test_dominio_y_usa_minimo_e_maximo_observados_com_margem) ---
+.                                                                        [100%]
+1 passed in 3.68s
+--- dominio-fixo-zero: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_dominio_y_usa_minimo_e_maximo_observados_com_margem ___________
+
+    def test_dominio_y_usa_minimo_e_maximo_observados_com_margem():
+        dominio = _graficos().calcular_dominio_y(
+            [10.0, 30.0],
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert dominio == (9.0, 31.0)
+E       assert (0.0, 31.0) == (9.0, 31.0)
+E         
+E         At index 0 diff: 0.0 != 9.0
+E         Use -v to get more diff
+
+tests/test_dashboard_graficos.py:282: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_usa_minimo_e_maximo_observados_com_margem
+1 failed in 3.85s
+MUTATION_KILLED=dominio-fixo-zero
+--- none-como-zero: baseline (test_dominio_y_ignora_none_sem_converte_lo_em_zero) ---
+.                                                                        [100%]
+1 passed in 4.46s
+--- none-como-zero: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_dominio_y_ignora_none_sem_converte_lo_em_zero ______________
+
+    def test_dominio_y_ignora_none_sem_converte_lo_em_zero():
+        dominio = _graficos().calcular_dominio_y(
+            [10.0, None, 20.0],
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert dominio == (9.5, 20.5)
+E       assert (-1.0, 21.0) == (9.5, 20.5)
+E         
+E         At index 0 diff: -1.0 != 9.5
+E         Use -v to get more diff
+
+tests/test_dashboard_graficos.py:300: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_ignora_none_sem_converte_lo_em_zero
+1 failed in 4.31s
+MUTATION_KILLED=none-como-zero
+--- barras-com-dominio-ajustado: baseline (test_grafico_de_barras_mantem_base_zero) ---
+.                                                                        [100%]
+1 passed in 4.40s
+--- barras-com-dominio-ajustado: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_grafico_de_barras_mantem_base_zero ____________________
+
+    def test_grafico_de_barras_mantem_base_zero():
+        grafico = _graficos().grafico_barras(
+            [{"categoria": "a", "valor": 10.0}],
+            eixo_x="categoria",
+            eixo_y="valor",
+        )
+    
+>       assert grafico.to_dict()["encoding"]["y"]["scale"]["zero"] is True
+E       assert False is True
+
+tests/test_dashboard_graficos.py:324: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_grafico_de_barras_mantem_base_zero
+1 failed in 4.15s
+MUTATION_KILLED=barras-com-dominio-ajustado
+--- dominio-apenas-primeira-serie: baseline (test_dominio_de_linha_usa_todas_as_series) ---
+.                                                                        [100%]
+1 passed in 4.20s
+--- dominio-apenas-primeira-serie: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_dominio_de_linha_usa_todas_as_series ___________________
+
+    def test_dominio_de_linha_usa_todas_as_series():
+        grafico = _graficos().grafico_linha(
+            [
+                {"data": D1, "primeira": 10.0, "segunda": 100.0},
+                {"data": D2, "primeira": 20.0, "segunda": 110.0},
+            ],
+            eixo_x="data",
+            series_y=("primeira", "segunda"),
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert _dominio(grafico) == [5.0, 115.0]
+E       assert [9.5, 20.5] == [5.0, 115.0]
+E         
+E         At index 0 diff: 9.5 != 5.0
+E         Use -v to get more diff
+
+tests/test_dashboard_graficos.py:314: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_de_linha_usa_todas_as_series
+1 failed in 4.36s
+MUTATION_KILLED=dominio-apenas-primeira-serie
+
+=== Testes direcionados T-40/T-25 ===
+$ python -m pytest -q tests/test_dashboard_graficos.py tests/test_dashboard_q5.py tests/test_portfolio_dashboard.py
+..........................................                               [100%]
+42 passed in 11.17s
+
+=== py_compile dos helpers e telas alteradas ===
+$ python -m py_compile dashboard/graficos.py dashboard/app_p2.py dashboard/app_p3.py dashboard/app_p5.py dashboard/app_carteiras.py
+
+=== Comparação pós-cambio: saídas locais completas p1-p5 e T-25 ===
+p1: SHA256=ce4d8b3da02a33ac4b61929216ab8518d0fe6cdf42ae6ad4610f6dc98d020088 idêntica_à_prévia=True
+p2: SHA256=fcf02fa969ac5517949f7c298d93b9b53d1810c497be1e765054c18ca9f74aea idêntica_à_prévia=True
+p3: SHA256=81a753d20aade24e3c480fa4286a4ea1869dcab4f3de19f002577df242d2f15b idêntica_à_prévia=True
+p4: SHA256=17f5e1e5b3a671dcc4875f41f945a854ee5a2c0759ea0dd872d171d8423a4b6f idêntica_à_prévia=True
+p5: SHA256=cbfe631910cc186ed20455646cd4d2c24ec39edf38a491defd10e3a0d446c489 idêntica_à_prévia=True
+p_carteiras: SHA256=9bc638d61875e34ab5c5ff0876a9152ccdd0f207ecea14d9c258d24930d52dd7 idêntica_à_prévia=True
+local_paths_read=30 silver_root=/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/data_local/silver
+p1: comparações=60 altas=10 quedas=10
+p2: datas=28 linhas_gráfico=28 última_linha={'data': datetime.date(2026, 12, 2), 'Selados (média, base 100)': 103.71717173362741, 'Cartas Double Rare em diante (soma, base 100)': 94.602739394964}
+p3: período_comum=28 linhas_gráfico=28 cobertura=1
+p4: produtos_válidos=252 raridades=9 produtos_tabela=21
+p5: elegíveis=32 scatter=32 exibidas=32
+T25: datas=28 linhas_RF13=280 resultados_finais=5
+T25_resultados_finais=[{"mapping": [["carteira", "selado"], ["com_taxa", {"decimal": "923.35"}], ["sem_taxa", {"decimal": "1023.88"}]]}, {"mapping": [["carteira", "cesta_raras"], ["com_taxa", {"decimal": "954.03"}], ["sem_taxa", {"decimal": "1040.55"}]]}, {"mapping": [["carteira", "propria"], ["com_taxa", {"decimal": "910.11"}], ["sem_taxa", {"decimal": "1021.47"}]]}, {"mapping": [["carteira", "dolar"], ["com_taxa", {"decimal": "1031.25"}], ["sem_taxa", {"decimal": "1031.25"}]]}, {"mapping": [["carteira", "cdi"], ["com_taxa", {"decimal": "1010.21"}], ["sem_taxa", {"decimal": "1010.21"}]]}]
+T25_OUTPUTS_IDENTICAL=True
+
+=== T-40 — implementação, testes e interpretação ===
+
+Parâmetros de apresentação: margem 0,05 da amplitude observada para cada lado; série constante usa max(|valor| × 0,001; 0,01) por lado. Ambos são hipótese de apresentação, validação pendente. A função não importa Streamlit; os aplicativos chamam Altair por st.altair_chart. Linha usa o domínio conjunto de todas as séries; dispersão usa os Y não nulos. None permanece no dado do gráfico e é ignorado somente no domínio. O helper de barras fixa zero; nenhuma das seis telas tinha barras. Q1 e Q4 permanecem sem gráficos (acréscimo seria requisito da T-41).
+
+=== Testes e alteração que os faria falhar ===
+
+- test_dominio_y_usa_minimo_e_maximo_observados_com_margem: falha se domínio voltar a zero/fixo, não usar o mínimo e máximo observados ou omitir a margem de 5%; usa [10, 30], esperado [9, 31].
+- test_dominio_y_constante_usa_margem_minima_declarada: falha se série constante gerar domínio degenerado ou a regra max(|valor| × 0,001; 0,01) mudar; 100 resulta em [99,9; 100,1].
+- test_dominio_y_ignora_none_sem_converte_lo_em_zero: falha se None for convertido em zero; [10, None, 20] resulta em [9,5; 20,5].
+- test_dominio_de_linha_usa_todas_as_series: falha se o domínio usar só a primeira série; as séries [10, 20] e [100, 110] resultam em [5, 115].
+- test_grafico_de_barras_mantem_base_zero: falha se o eixo de barras receber escala cortada/domínio ajustado ou zero=False.
+- test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas: falha se a função mutar linhas ou se chamadas idênticas produzirem domínios/especificações diferentes.
+- test_app_p1_renderiza_sem_grafico e test_app_p4_renderiza_sem_grafico: falham se as telas chartless deixarem de renderizar sem exceção ou se receberem gráfico novo fora de escopo.
+- test_app_p2_renderiza_linha_com_dominio_dinamico, test_app_p3_renderiza_linha_com_dominio_dinamico e test_app_carteiras_renderiza_linha_com_dominio_dinamico: falham se a tela não emitir o gráfico e não chamar o helper de linha com domínio observado.
+- test_app_p5_renderiza_dispersao_com_dominio_dinamico: falha se a tela não emitir a dispersão pelo helper com domínio observado.
+
+Todos os AppTests usam timeout=120 e fixtures em memória; não iniciam servidor nem acessam silver, rede ou bucket. O teste T-25 foi somente renomeado para test_excess_over_cdi_metric_matches_hand_calculated_value; o corpo não mudou. Os dois timeouts de AppTest em tests/test_dashboard_q5.py passaram de 30 para 120; nenhuma asserção mudou.
+
+O primeiro ensaio de AppTest apresentou erro de escopo no wrapper; o wrapper foi corrigido antes da implementação. O ensaio pré-código válido, registrado acima, terminou com 10 failed e 2 passed: seis testes não encontraram dashboard.graficos e quatro não encontraram os helpers nas telas; Q1/Q4 renderizaram sem gráfico. A primeira execução após código identificou o formato de dados requerido pelo Altair; corrigido para alt.Data(values=...), o teste focado passou (12 passed), seguido dos testes focados T-25/Q5 (30 passed) e do conjunto direcionado (42 passed).
+
+As quatro mutações foram demonstradas em cópias temporárias externas, cada uma com baseline do mesmo teste passando antes da mutação: domínio fixado em zero; None convertido em zero; zero=False em barras; domínio restrito à primeira série. Em todas, o mesmo teste falhou após a mutação; saídas e valores divergentes estão acima. As cópias temporárias foram removidas.
+
+Comparação integral antes/depois das funções p1, p2, p3, p4, p5 e p_carteiras: todos os snapshots normalizados coincidiram byte a byte; seis SHA-256 iguais, conforme saída acima. A silver local leu 30 caminhos em data_local/silver, sem silver_t08_*, bucket, .env ou escrita. Resumos idênticos: Q1 60 comparações/10 altas/10 quedas; Q2 28 datas e 28 linhas; Q3 28 datas e 28 linhas; Q4 252 produtos válidos/9 raridades/21 linhas; Q5 32 elegíveis/32 scatter/32 exibidas; T-25 28 datas/280 linhas RF-13/5 resultados finais. Resultados finais T-25 idênticos antes/depois: selado 1023,88 sem taxa / 923,35 com taxa; cesta_raras 1040,55 / 954,03; propria 1021,47 / 910,11; dolar 1031,25 / 1031,25; cdi 1010,21 / 1010,21.
+
+=== Suíte completa projeto_final após T-40 ===
+$ python -m pytest -q
+........................................................................ [ 20%]
+......................F................................................. [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+......................................................................   [100%]
+=================================== FAILURES ===================================
+_____ test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d9768024910>
+
+    def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypatch):
+        from dashboard import app_p3
+    
+        cambios = [
+            {"data": D1, "cotacao_compra": 5.0, "cotacao_venda": 5.1},
+            {"data": D3, "cotacao_compra": 7.0, "cotacao_venda": 7.1},
+        ]
+        productos = [_produto(303, 31), _produto(303, 32)]
+        precos = [
+            _preco(303, 31, D1, 10),
+            _preco(303, 31, D2, None),
+            _preco(303, 31, D3, 12),
+            _preco(303, 32, D1, 1),
+            _preco(303, 32, D2, 1.1),
+            _preco(303, 32, D3, 1.2),
+        ]
+        colecoes = {
+            303: {"produto": productos, "preco_diario": precos},
+        }
+        direto = calcular_comparacao_colecoes(
+            colecoes, cambios, moeda="brl", preco_minimo_usd=None
+        )
+    
+        class FakeStreamlit:
+            def __init__(self):
+                self.dataframes = []
+                self.chart = None
+    
+            def __getattr__(self, nome):
+                if nome == "radio":
+                    return lambda *args, **kwargs: "R$"
+                if nome == "dataframe":
+                    return lambda data, **kwargs: self.dataframes.append(data)
+                if nome == "line_chart":
+                    return lambda data, **kwargs: setattr(self, "chart", data)
+                return lambda *args, **kwargs: None
+    
+        fake_st = FakeStreamlit()
+        monkeypatch.setattr(app_p3, "st", fake_st)
+        monkeypatch.setattr(
+            app_p3,
+            "carregar_silver",
+            lambda raiz: {
+                "produtos": productos,
+                "precos": precos,
+                "cambios": cambios,
+                "caminhos": [],
+            },
+        )
+    
+        app_p3.main()
+    
+        tabela_carregados = next(
+            table
+            for table in fake_st.dataframes
+            if table and "quantidade_carregados" in table[0]
+        )
+        dia_carregado = next(row for row in tabela_carregados if row["data"] == D2)
+>       linha_grafico = next(row for row in fake_st.chart if row["data"] == D2)
+                                            ^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+tests/test_dashboard_q3.py:255: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico
+1 failed, 357 passed in 25.96s
+
+=== Inspeção da especificação Altair do helper de linha ===
+{'config': {'view': {'continuousWidth': 300, 'continuousHeight': 300}}, 'data': {'values': [{'data': {'year': 2026, 'month': 11, 'date': 1}, 'a': 100.0, 'b': 101.0}, {'data': {'year': 2026, 'month': 11, 'date': 2}, 'a': 102.0, 'b': 103.0}]}, 'mark': {'type': 'line'}, 'encoding': {'color': {'field': 'serie', 'type': 'nominal'}, 'tooltip': [{'field': 'serie', 'type': 'nominal'}, {'field': 'data', 'type': 'temporal'}], 'x': {'field': 'data', 'type': 'temporal'}, 'y': {'field': 'valor', 'scale': {'domain': [99.85, 103.15], 'zero': False}, 'type': 'quantitative'}}, 'transform': [{'fold': ['a', 'b'], 'as': ['serie', 'valor']}], '$schema': 'https://vega.github.io/schema/vega-lite/v6.4.1.json'}
+
+=== Falha anterior ao ajuste no teste legado Q3 ===
+Registrada na execução completa anterior: 1 failed, 357 passed; FakeStreamlit só capturava line_chart, agora a tela chama altair_chart.
+
+=== Diff autorizado de tests/test_dashboard_q3.py ===
+diff --git a/projeto_final/tests/test_dashboard_q3.py b/projeto_final/tests/test_dashboard_q3.py
+index 1b175eb..e1b92bb 100644
+--- a/projeto_final/tests/test_dashboard_q3.py
++++ b/projeto_final/tests/test_dashboard_q3.py
+@@ -227,8 +227,8 @@ def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypa
+                 return lambda *args, **kwargs: "R$"
+             if nome == "dataframe":
+                 return lambda data, **kwargs: self.dataframes.append(data)
+-            if nome == "line_chart":
+-                return lambda data, **kwargs: setattr(self, "chart", data)
++            if nome == "altair_chart":
++                return lambda chart, **kwargs: setattr(self, "chart", chart)
+             return lambda *args, **kwargs: None
+ 
+     fake_st = FakeStreamlit()
+@@ -252,7 +252,13 @@ def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypa
+         if table and "quantidade_carregados" in table[0]
+     )
+     dia_carregado = next(row for row in tabela_carregados if row["data"] == D2)
+-    linha_grafico = next(row for row in fake_st.chart if row["data"] == D2)
++    dados_grafico = fake_st.chart.to_dict()["data"]["values"]
++    linha_grafico = next(
++        row
++        for row in dados_grafico
++        if row["data"]
++        == {"year": D2.year, "month": D2.month, "date": D2.day}
++    )
+     indice_direto = direto["series"][303][1]["indice_colecao"]
+ 
+     assert dia_carregado["quantidade_carregados"] == 1
+
+=== Teste Q3 corrigido ===
+$ python -m pytest -q tests/test_dashboard_q3.py::test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico
+.                                                                        [100%]
+1 passed in 5.54s
+
+=== py_compile T-40 ===
+$ python -m py_compile dashboard/graficos.py dashboard/app.py dashboard/app_p2.py dashboard/app_p3.py dashboard/app_p4.py dashboard/app_p5.py dashboard/app_carteiras.py
+
+=== Suíte completa projeto_final após ajuste autorizado do teste Q3 ===
+$ python -m pytest -q
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+......................................................................   [100%]
+358 passed in 26.62s
+
+=== Mutações T-40 repetidas contra o teste final ===
+--- dominio-fixo-zero: baseline (test_dominio_y_usa_minimo_e_maximo_observados_com_margem) ---
+.                                                                        [100%]
+1 passed in 4.51s
+--- dominio-fixo-zero: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_dominio_y_usa_minimo_e_maximo_observados_com_margem ___________
+
+    def test_dominio_y_usa_minimo_e_maximo_observados_com_margem():
+        dominio = _graficos().calcular_dominio_y(
+            [10.0, 30.0],
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert dominio == (9.0, 31.0)
+E       assert (0.0, 31.0) == (9.0, 31.0)
+E         
+E         At index 0 diff: 0.0 != 9.0
+E         Use -v to get more diff
+
+tests/test_dashboard_graficos.py:282: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_usa_minimo_e_maximo_observados_com_margem
+1 failed in 4.27s
+MUTATION_KILLED=dominio-fixo-zero
+--- none-como-zero: baseline (test_dominio_y_ignora_none_sem_converte_lo_em_zero) ---
+.                                                                        [100%]
+1 passed in 4.60s
+--- none-como-zero: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_dominio_y_ignora_none_sem_converte_lo_em_zero ______________
+
+    def test_dominio_y_ignora_none_sem_converte_lo_em_zero():
+        dominio = _graficos().calcular_dominio_y(
+            [10.0, None, 20.0],
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert dominio == (9.5, 20.5)
+E       assert (-1.0, 21.0) == (9.5, 20.5)
+E         
+E         At index 0 diff: -1.0 != 9.5
+E         Use -v to get more diff
+
+tests/test_dashboard_graficos.py:300: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_y_ignora_none_sem_converte_lo_em_zero
+1 failed in 4.37s
+MUTATION_KILLED=none-como-zero
+--- barras-com-dominio-ajustado: baseline (test_grafico_de_barras_mantem_base_zero) ---
+.                                                                        [100%]
+1 passed in 4.15s
+--- barras-com-dominio-ajustado: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_grafico_de_barras_mantem_base_zero ____________________
+
+    def test_grafico_de_barras_mantem_base_zero():
+        grafico = _graficos().grafico_barras(
+            [{"categoria": "a", "valor": 10.0}],
+            eixo_x="categoria",
+            eixo_y="valor",
+        )
+    
+>       assert grafico.to_dict()["encoding"]["y"]["scale"]["zero"] is True
+E       assert False is True
+
+tests/test_dashboard_graficos.py:324: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_grafico_de_barras_mantem_base_zero
+1 failed in 4.63s
+MUTATION_KILLED=barras-com-dominio-ajustado
+--- dominio-apenas-primeira-serie: baseline (test_dominio_de_linha_usa_todas_as_series) ---
+.                                                                        [100%]
+1 passed in 4.39s
+--- dominio-apenas-primeira-serie: mutação aplicada ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_dominio_de_linha_usa_todas_as_series ___________________
+
+    def test_dominio_de_linha_usa_todas_as_series():
+        grafico = _graficos().grafico_linha(
+            [
+                {"data": D1, "primeira": 10.0, "segunda": 100.0},
+                {"data": D2, "primeira": 20.0, "segunda": 110.0},
+            ],
+            eixo_x="data",
+            series_y=("primeira", "segunda"),
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert _dominio(grafico) == [5.0, 115.0]
+E       assert [9.5, 20.5] == [5.0, 115.0]
+E         
+E         At index 0 diff: 9.5 != 5.0
+E         Use -v to get more diff
+
+tests/test_dashboard_graficos.py:314: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_dominio_de_linha_usa_todas_as_series
+1 failed in 4.66s
+MUTATION_KILLED=dominio-apenas-primeira-serie
+
+=== Esclarecimentos e conferência final ===
+
+A comparação prévia dos cálculos teve uma primeira tentativa interrompida por typo no import (`cargar_silver`); ela não produziu valores. A coleta repetida com `carregar_silver` foi concluída e seus resultados constam acima. Os dois primeiros ensaios do AppTest também foram interrompidos por wrappers inválidos (escopo de `st` e closure não serializada); o teste pré-código válido, com wrappers corrigidos e antes de `dashboard/graficos.py`, é o registrado como 10 failed, 2 passed.
+
+O teste test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas também verifica agora que `serie_b=None` continua None em data.values da especificação Altair; falha se a construção do gráfico preencher esse ponto com zero. A conferência de fontes não encontrou st.line_chart, st.scatter_chart nem st.bar_chart nas seis telas; os dois AppTests preexistentes de Q5 agora usam timeout=120.
+
+=== Validação final: py_compile ===
+$ python -m py_compile dashboard/graficos.py dashboard/app.py dashboard/app_p2.py dashboard/app_p3.py dashboard/app_p4.py dashboard/app_p5.py dashboard/app_carteiras.py
+
+=== Validação final: suíte completa projeto_final ===
+$ python -m pytest -q
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+......................................................................   [100%]
+358 passed in 27.52s
+
+== Correção das datas do gráfico (03/12/2026) ==
+
+=== Baseline antes dos novos testes ===
+$ python -m pytest -q
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+......................................................................   [100%]
+358 passed in 28.79s
+
+=== Novos testes de data antes da correção ===
+$ python -m pytest -q tests/test_dashboard_graficos.py -k "serializa_date or serializa_datetime or nao_contem_dict or preserva_none"
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_grafico_linha_serializa_date_como_iso_no_data_values ___________
+
+    def test_grafico_linha_serializa_date_como_iso_no_data_values():
+        dia = date(2026, 11, 3)
+        grafico = _graficos().grafico_linha(
+            [{"data": dia, "valor": 10.0}],
+            eixo_x="data",
+            series_y=("valor",),
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert grafico.to_dict()["data"]["values"][0]["data"] == dia.isoformat()
+E       AssertionError: assert {'year': 2026, 'month': 11, 'date': 3} == '2026-11-03'
+E        +  where '2026-11-03' = <built-in method isoformat of datetime.date object at 0x75fb768bc9d0>()
+E        +    where <built-in method isoformat of datetime.date object at 0x75fb768bc9d0> = datetime.date(2026, 11, 3).isoformat
+
+tests/test_dashboard_graficos.py:327: AssertionError
+________ test_grafico_linha_serializa_datetime_como_iso_no_data_values _________
+
+    def test_grafico_linha_serializa_datetime_como_iso_no_data_values():
+        instante = datetime(2026, 11, 3, 14, 30, 45, 123456)
+        grafico = _graficos().grafico_linha(
+            [{"data": instante, "valor": 10.0}],
+            eixo_x="data",
+            series_y=("valor",),
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert grafico.to_dict()["data"]["values"][0]["data"] == instante.isoformat()
+E       AssertionError: assert {'year': 2026, 'month': 11, 'date': 3, 'hours': 14, ...} == '2026-11-03T14:30:45.123456'
+E        +  where '2026-11-03T14:30:45.123456' = <built-in method isoformat of datetime.datetime object at 0x75fb79493450>()
+E        +    where <built-in method isoformat of datetime.datetime object at 0x75fb79493450> = datetime.datetime(2026, 11, 3, 14, 30, 45, 123456).isoformat
+
+tests/test_dashboard_graficos.py:339: AssertionError
+_____________ test_data_values_nao_contem_dict_para_campos_de_data _____________
+
+    def test_data_values_nao_contem_dict_para_campos_de_data():
+        instante = datetime(2026, 11, 4, 9, 15)
+        grafico = _graficos().grafico_linha(
+            [
+                {"data": D1, "valor": 10.0},
+                {"data": instante, "valor": 11.0},
+            ],
+            eixo_x="data",
+            series_y=("valor",),
+            **DOMINIO_KWARGS,
+        )
+        datas = [
+            row["data"] for row in grafico.to_dict()["data"]["values"]
+        ]
+    
+>       assert all(isinstance(valor, str) for valor in datas)
+E       assert False
+E        +  where False = all(<generator object test_data_values_nao_contem_dict_para_campos_de_data.<locals>.<genexpr> at 0x75fb74765b60>)
+
+tests/test_dashboard_graficos.py:357: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_grafico_linha_serializa_date_como_iso_no_data_values
+FAILED tests/test_dashboard_graficos.py::test_grafico_linha_serializa_datetime_como_iso_no_data_values
+FAILED tests/test_dashboard_graficos.py::test_data_values_nao_contem_dict_para_campos_de_data
+3 failed, 1 passed, 12 deselected in 5.10s
+
+=== Teste Q3 antes da correção ISO ===
+$ python -m pytest -q tests/test_dashboard_q3.py::test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75be7206c050>
+
+    def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypatch):
+        from dashboard import app_p3
+    
+        cambios = [
+            {"data": D1, "cotacao_compra": 5.0, "cotacao_venda": 5.1},
+            {"data": D3, "cotacao_compra": 7.0, "cotacao_venda": 7.1},
+        ]
+        productos = [_produto(303, 31), _produto(303, 32)]
+        precos = [
+            _preco(303, 31, D1, 10),
+            _preco(303, 31, D2, None),
+            _preco(303, 31, D3, 12),
+            _preco(303, 32, D1, 1),
+            _preco(303, 32, D2, 1.1),
+            _preco(303, 32, D3, 1.2),
+        ]
+        colecoes = {
+            303: {"produto": productos, "preco_diario": precos},
+        }
+        direto = calcular_comparacao_colecoes(
+            colecoes, cambios, moeda="brl", preco_minimo_usd=None
+        )
+    
+        class FakeStreamlit:
+            def __init__(self):
+                self.dataframes = []
+                self.chart = None
+    
+            def __getattr__(self, nome):
+                if nome == "radio":
+                    return lambda *args, **kwargs: "R$"
+                if nome == "dataframe":
+                    return lambda data, **kwargs: self.dataframes.append(data)
+                if nome == "altair_chart":
+                    return lambda chart, **kwargs: setattr(self, "chart", chart)
+                return lambda *args, **kwargs: None
+    
+        fake_st = FakeStreamlit()
+        monkeypatch.setattr(app_p3, "st", fake_st)
+        monkeypatch.setattr(
+            app_p3,
+            "carregar_silver",
+            lambda raiz: {
+                "produtos": productos,
+                "precos": precos,
+                "cambios": cambios,
+                "caminhos": [],
+            },
+        )
+    
+        app_p3.main()
+    
+        tabela_carregados = next(
+            table
+            for table in fake_st.dataframes
+            if table and "quantidade_carregados" in table[0]
+        )
+        dia_carregado = next(row for row in tabela_carregados if row["data"] == D2)
+        dados_grafico = fake_st.chart.to_dict()["data"]["values"]
+>       linha_grafico = next(
+            row
+            for row in dados_grafico
+            if row["data"] == D2.isoformat()
+        )
+E       StopIteration
+
+tests/test_dashboard_q3.py:256: StopIteration
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_q3.py::test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico
+1 failed in 5.92s
+
+=== Testes direcionados após serialização ISO ===
+$ python -m pytest -q tests/test_dashboard_graficos.py tests/test_dashboard_q3.py
+..........................                                               [100%]
+26 passed in 12.14s
+
+=== Mutação ISO em cópia temporária externa: baseline e código sem conversão ===
+--- Baseline do mesmo teste ---
+.                                                                        [100%]
+1 passed in 4.56s
+--- Mutação: removida a conversão ISO ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_grafico_linha_serializa_date_como_iso_no_data_values ___________
+
+    def test_grafico_linha_serializa_date_como_iso_no_data_values():
+        dia = date(2026, 11, 3)
+        grafico = _graficos().grafico_linha(
+            [{"data": dia, "valor": 10.0}],
+            eixo_x="data",
+            series_y=("valor",),
+            **DOMINIO_KWARGS,
+        )
+    
+>       assert grafico.to_dict()["data"]["values"][0]["data"] == dia.isoformat()
+E       AssertionError: assert {'year': 2026, 'month': 11, 'date': 3} == '2026-11-03'
+E        +  where '2026-11-03' = <built-in method isoformat of datetime.date object at 0x7147369539b0>()
+E        +    where <built-in method isoformat of datetime.date object at 0x7147369539b0> = datetime.date(2026, 11, 3).isoformat
+
+tests/test_dashboard_graficos.py:327: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_graficos.py::test_grafico_linha_serializa_date_como_iso_no_data_values
+1 failed in 4.09s
+MUTATION_KILLED=remover_conversao_ISO
+
+=== py_compile da correção ISO e telas consumidoras ===
+$ python -m py_compile dashboard/graficos.py dashboard/app_p2.py dashboard/app_p3.py dashboard/app_carteiras.py
+
+=== Suíte completa projeto_final após correção ISO ===
+$ python -m pytest -q
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+362 passed in 26.84s
+
+=== Saída real da especificação após conversão ISO (não é renderização visual) ===
+data.values=[{'data': '2026-11-03', 'serie_a': 10.0, 'serie_b': None}, {'data': '2026-11-04T09:15:00', 'serie_a': 20.0, 'serie_b': 30.0}]
+x.encoding={'field': 'data', 'type': 'temporal'}
+y.scale={'domain': [9.0, 31.0], 'zero': False}
+inputs_unchanged=True
+Traceback (most recent call last):
+  File "<stdin>", line 25, in <module>
+AssertionError
+
+=== Verificação de renderizadores já instalados (sem instalar) ===
+vl_convert: False
+altair_saver: False
+selenium: False
+playwright: False
+pyppeteer: False
+
+=== Saída real da especificação após conversão ISO (repetição com domínio correto) ===
+data.values=[{'data': '2026-11-03', 'serie_a': 10.0, 'serie_b': None}, {'data': '2026-11-04T09:15:00', 'serie_a': 20.0, 'serie_b': 30.0}]
+x.encoding={'field': 'data', 'type': 'temporal'}
+y.scale={'domain': [9.0, 31.0], 'zero': False}
+inputs_unchanged=True
+
+=== Resultado da correção ISO ===
+
+Causa no contrato serializado confirmada: `date`/`datetime` eram classificados como temporais, mas os valores enviados em `alt.Data(values=...)` apareciam como objetos com componentes separados. `_linhas_copiadas` agora converte somente esses valores nas cópias para `isoformat()`; os tipos de encoding são capturados antes da conversão, preservando `temporal`. Números e None permanecem inalterados. A mudança alcança os helpers de linha, dispersão e barras sem alterar dados de origem, cálculo, domínio ou margem.
+
+Testes acrescentados em tests/test_dashboard_graficos.py:
+- `test_grafico_linha_serializa_date_como_iso_no_data_values`: falha se date não for texto ISO.
+- `test_grafico_linha_serializa_datetime_como_iso_no_data_values`: falha se datetime não for texto ISO completo.
+- `test_data_values_nao_contem_dict_para_campos_de_data`: falha se datas continuarem objetos aninhados em `data.values`.
+- `test_grafico_linha_preserva_none_em_data_values`: falha se None for substituído ou preenchido.
+- `test_dominio_e_graficos_sao_deterministas_e_nao_alteram_entradas`: confirma cópia, imutabilidade, repetibilidade e preservação de None no spec.
+- `test_dominio_de_linha_usa_todas_as_series`: mantém o domínio à mão [5, 115] e agora confirma o encoding temporal.
+
+Antes do código: os três testes de serialização (date, datetime, ausência de dict) falharam e o teste de None passou (`3 failed, 1 passed`); o teste Q3 atualizado falhou ao procurar ISO no spec antigo (`1 failed`). Depois, testes de gráficos e Q3: `26 passed in 12.14s`. Baseline confirmado antes dos testes: `358 passed in 28.79s`; suíte final: `362 passed in 26.84s`. `py_compile dashboard/graficos.py dashboard/app_p2.py dashboard/app_p3.py dashboard/app_carteiras.py` terminou sem erro.
+
+Mutação em cópia temporária externa: o mesmo `test_grafico_linha_serializa_date_como_iso_no_data_values` passou no baseline (`1 passed`) e falhou após remover `_linhas_copiadas` ISO (`1 failed`), recebendo `{'year': 2026, 'month': 11, 'date': 3}` em vez de `2026-11-03`. A cópia temporária foi removida. O teste Q3 passou depois de comparar `D2.isoformat()`; as asserções de índice direto e quantidade carregada permanecem.
+
+A especificação real após a correção contém `data.values=[{'data': '2026-11-03', ... 'serie_b': None}, {'data': '2026-11-04T09:15:00', ...}]`, `x.type='temporal'` e domínio Y `[9.0, 31.0]`; as entradas permaneceram intactas. Uma primeira inspeção manual usou por engano o esperado `[9.0, 31.05]`; a aritmética correta para amplitude 20 e margem 5% é `[9.0, 31.0]`, confirmada na repetição registrada acima.
+
+Não há renderizador local instalado (`vl_convert`, `altair_saver`, Selenium, Playwright e Pyppeteer ausentes); nada foi instalado. AppTest e JSON não provam o desenho no navegador. A conferência visual e a captura são do aluno; não afirmo que o gráfico aparece. Comandos, a partir de `projeto_final`: `python -m streamlit run dashboard/app_carteiras.py`; `python -m streamlit run dashboard/app_p2.py`; `python -m streamlit run dashboard/app_p3.py`. Nenhum servidor foi iniciado; sem bucket, `.env`, commit ou push.
