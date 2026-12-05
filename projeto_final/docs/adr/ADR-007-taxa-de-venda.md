@@ -41,3 +41,10 @@ Decisão do aluno CaioBarthasar23, na confirmação do plano da T-18 (`src/valor
 - A taxa de venda incide só nas posições de carta e selado. A sobra em caixa não é vendida e continua rendendo CDI sem taxa; as carteiras `dolar` e `cdi` não pagam taxa.
 - Consequência: para `dolar` e `cdi`, os valores com taxa e sem taxa são iguais.
 - Hipótese, validação pendente. Registro completo das regras da T-18 em ADR-011.
+
+## Adendo — origem da taxa de venda de 15% (05/12/2026)
+
+- **Fonte:** mentoria de 05/12/2026, relato do aluno (sem ata): o professor informou que a taxa de venda de 15% tem origem aceita.
+- **Efeito:** a taxa de 15% sobre a venda de cartas e selados deixa de ser tratada como hipótese sem origem. O rótulo passa a ser "origem: professor, mentoria de 05/12/2026".
+- **Limite:** não há documento ou ata que comprove; o aluno deve anexar a evidência (mensagem, ata ou registro) quando houver. Nenhum cálculo muda por este adendo.
+- **Pendência:** uma tarefa própria trocará nos códigos, telas e evidências o rótulo "hipótese, validação pendente" ligado à taxa de 15% pelo novo rótulo. Até lá, os rótulos atuais permanecem.
