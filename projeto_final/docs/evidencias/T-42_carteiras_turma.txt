@@ -5353,3 +5353,13 @@ Cobertura final: 7 coleções válidas: group_ids 23473, 24073, 24269, 24325, 24
 Mudanças/asserções dos testes: os novos test_coluna_extra_e_aceita_e_ignorada_na_saida_normalizada e test_coluna_extra_e_listada_sem_copiar_seu_valor cobrem aceitação, relatório por arquivo e ausência dos valores extras; test_arquivo_vazio_mais_um_nao_vazio_valido_ignora_o_vazio verifica a hipótese no relatório e a coleção válida; test_somente_arquivos_vazios_invalida_a_colecao exige motivo de coleção sem linhas; test_23473_inspeciona_os_dois_parquets_separadamente_e_nao_os_publica mantém dois arquivos não vazios e verifica ambiguidade sem agregação. Os testes preexistentes de coluna ausente e tipo errado seguem exigindo invalidação.
 
 Resultados finais: testes T-42, 36 passed; py_compile passou; suíte completa, 398 passed (394 da baseline confirmada mais 4 novos casos). As quatro mutações foram mortas com baseline do teste correspondente passando: rejeitar extras; contar vazio como ambiguidade; aceitar/unir silenciosamente dois arquivos não vazios; copiar extras para validas/.
+
+== Correção: nome de variável acusado pelo varredor de credenciais (05/12/2026) ==
+Causa: 'token = resposta["NextContinuationToken"]' (linha 201) casava com a regra TOKEN de tests/test_secrets_not_versioned.py. Correção: variável renomeada para 'continuacao'; varredor inalterado.
+..............................................                           [100%]
+46 passed in 0.90s
+........................................................................ [ 52%]
+........................................................................ [ 70%]
+........................................................................ [ 88%]
+.................................................                        [100%]
+409 passed in 11.55s

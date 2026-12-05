@@ -185,11 +185,11 @@ def _relativo_da_chave(chave: str) -> PurePosixPath:
 def listar_chaves(storage: Any) -> tuple[str, ...]:
     """Lista chaves no prefixo exato sem baixar nenhum corpo."""
     chaves: list[str] = []
-    token: str | None = None
+    continuacao: str | None = None
     while True:
         parametros = {"Bucket": storage.bucket, "Prefix": PREFIXO_TURMA}
-        if token is not None:
-            parametros["ContinuationToken"] = token
+        if continuacao is not None:
+            parametros["ContinuationToken"] = continuacao
         resposta = storage.client.list_objects_v2(**parametros)
         for objeto in resposta.get("Contents", []):
             chave = objeto["Key"]
@@ -198,7 +198,7 @@ def listar_chaves(storage: Any) -> tuple[str, ...]:
             chaves.append(chave)
         if not resposta.get("IsTruncated"):
             break
-        token = resposta["NextContinuationToken"]
+        continuacao = resposta["NextContinuationToken"]
     return tuple(sorted(chaves))
 
 
