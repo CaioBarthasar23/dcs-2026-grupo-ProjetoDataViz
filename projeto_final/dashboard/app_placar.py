@@ -10,13 +10,14 @@ import streamlit as st
 
 from dashboard.common import GROUP_ID, carregar_silver
 from dashboard.p_placar import (
-    formatar_indicadores_locais,
+    carregar_colecoes_locais,
+    montar_placar_real,
     preparar_dados_locais,
-    preparar_placar,
 )
 
 
 _TAXAS = (Decimal("0"), Decimal("0.15"))
+_RAIZ_VALIDAS = Path("data_local/turma/carteira/validas")
 
 
 def _ler_parquet(caminho: Path) -> list[dict[str, Any]]:
@@ -54,7 +55,10 @@ def _nome_colecao_local(raiz_silver: Path) -> str:
     return colecoes[0]["nome"]
 
 
-def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
+def main(
+    raiz_silver: str | Path = Path("data_local/silver"),
+    raiz_validas: str | Path | None = None,
+) -> None:
     raiz = Path(raiz_silver)
     if any(part.startswith("silver_t08_") for part in raiz.parts):
         raise ValueError("o placar não pode ler data_local/silver_t08_*")
@@ -64,166 +68,129 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
 
     dados = carregar_silver(raiz_resolvida)
     cdi_diario = _carregar_cdi(raiz_resolvida)
-    caminho_cdi = (
-        raiz_resolvida
-        / "cdi_diario"
-        / f"group_id={GROUP_ID}"
-        / "cdi.parquet"
-    )
-    caminho_colecao = (
-        raiz_resolvida
-        / "colecao"
-        / f"group_id={GROUP_ID}"
-        / "colecao.parquet"
-    )
-    nome_colecao = _nome_colecao_local(raiz_resolvida)
     painel_local = preparar_dados_locais(
         dados["precos"],
         dados["produtos"],
         dados["cambios"],
         cdi_diario,
     )
-    nomes_colecoes = (
-        {GROUP_ID: nome_colecao}
-        if nome_colecao != "—"
-        else None
+    raiz_colecoes = Path(raiz_validas) if raiz_validas is not None else _RAIZ_VALIDAS
+    carregadas = carregar_colecoes_locais(raiz_colecoes)
+    colecoes = tuple(
+        item for item in carregadas["colecoes"]
+        if item["group_id"] != GROUP_ID
     )
-    placar_local = preparar_placar(
-        painel_local["linhas_contrato"],
-        nomes_colecoes=nomes_colecoes,
-    )
-    indicadores = formatar_indicadores_locais(placar_local)
+    placar = montar_placar_real(painel_local["linhas_contrato"], colecoes)
 
     st.set_page_config(page_title="Placar da turma — carteiras", layout="wide")
     st.title("Placar da turma — carteiras")
-    st.warning("placar da turma indisponível localmente")
-    st.caption(
-        "1 coleção local: não é o placar da turma; as demais coleções exigem "
-        "leitura do bucket, desabilitada"
+    st.warning(
+        placar["aviso_periodos"]
+        + " Hipótese de apresentação, validação pendente."
     )
     st.caption(
-        f"Cobertura local: 1 coleção · group_id={GROUP_ID} · "
-        f"{nome_colecao}"
+        "Cada coleção usa o próprio período observado, sem completar lacunas; "
+        "período e dias observados são exibidos por group_id."
     )
-    periodo = indicadores["periodo"]
-    ultima_data_comum = periodo["ultima_data_comum"]
     st.caption(
-        f"Período comum local: {periodo['inicio']} a {periodo['fim']} · "
-        f"última data comum: {ultima_data_comum if ultima_data_comum is not None else 'sem data'}"
+        "Coleções inválidas ou ausentes não participam do placar."
     )
+    if not colecoes:
+        st.warning(
+            "Nenhuma coleção válida local disponível; exibindo apenas a carteira própria."
+        )
+    if carregadas["colecoes_invalidas"]:
+        st.caption(
+            f"Arquivos locais inválidos ignorados: "
+            f"{carregadas['colecoes_invalidas']}."
+        )
 
     st.subheader("Cobertura do placar local")
-    cobertura = [
-        {
-            "group_id": row["group_id"],
-            "coleção": row["nome"],
-            "data_inicio": row["data_inicio"],
-            "data_fim": row["data_fim"],
-            "dias_observados": row["dias_observados"],
-            "carteiras_ausentes": ", ".join(row["carteiras_ausentes"]) or "nenhuma",
-            "valores_nulos": row["valores_nulos"],
-        }
-        for row in indicadores["cobertura"]
-    ]
-    st.dataframe(cobertura, hide_index=True)
+    coverage = []
+    for collection in placar["colecoes"]:
+        period = collection["periodo"]
+        coverage.append(
+            {
+                "group_id": collection["group_id"],
+                "origem": "própria" if collection["propria"] else "turma",
+                "data_inicial": period["inicio"],
+                "data_final": period["fim"],
+                "dias_observados": period["dias"],
+                "carteiras_ausentes": (
+                    ", ".join(collection["cobertura"]["carteiras_ausentes"])
+                    or "nenhuma"
+                ),
+                "valores_nulos": collection["cobertura"]["valores_nulos"],
+            }
+        )
+    st.dataframe(coverage, hide_index=True)
+    for collection in placar["colecoes"]:
+        period = collection["periodo"]
+        st.caption(
+            f"group_id={collection['group_id']}: período próprio "
+            f"{period['inicio']} a {period['fim']} · "
+            f"{period['dias']} dias observados."
+        )
     if painel_local["datas_sem_coleta"]:
         st.caption(
-            "Lacunas sem coleta (não preenchidas): "
+            "Lacunas sem coleta na carteira própria (não preenchidas): "
             + ", ".join(map(str, painel_local["datas_sem_coleta"]))
         )
     else:
-        st.caption("Lacunas sem coleta no intervalo local: nenhuma.")
+        st.caption("Lacunas sem coleta na carteira própria: nenhuma.")
 
-    st.subheader("Indicadores da coleção local")
-    for taxa in _TAXAS:
-        taxa_label = (
-            "sem taxa"
-            if taxa == Decimal("0")
-            else "com taxa de 15% (hipótese, validação pendente)"
-        )
-        variante = indicadores["variantes"][taxa]
-        st.markdown(f"**{taxa_label}**")
-        primeiro = variante["selado_sobre_cdi"]
-        segundo = variante["cesta_raras_sobre_dolar"]
-        st.metric(
-            f"Selado venceu CDI — {taxa_label}",
-            f"{primeiro['vitorias']} / {primeiro['total_comparavel']}",
-        )
-        st.metric(
-            f"Cesta raras venceu dólar — {taxa_label}",
-            f"{segundo['vitorias']} / {segundo['total_comparavel']}",
-        )
-        st.subheader(f"Menor perda máxima por carteira — {taxa_label}")
-        menores = variante["menores_perdas_maximas"]
-        st.dataframe(
-            [
-                {
-                    "carteira": carteira,
-                    "perda máxima": (
-                        None
-                        if menores[carteira]["perda_maxima"] is None
-                        else f"{float(menores[carteira]['perda_maxima']):.2%}"
-                    ),
-                    "coleção(ões) mínima(s)": (
-                        ", ".join(map(str, menores[carteira]["group_ids_minimos"]))
-                        or "sem dados"
-                    ),
-                    "papel": (
-                        "referência"
-                        if menores[carteira]["referencia"]
-                        else "indicador"
-                    ),
-                }
-                for carteira in ("selado", "cesta_raras", "propria", "dolar", "cdi")
-            ],
-            hide_index=True,
-        )
-
-    finais = []
-    for row in painel_local["resultados_finais"]:
-        linha_final = {"carteira": row["carteira"]}
-        for taxa in _TAXAS:
-            linha_final[
-                "sem taxa" if taxa == Decimal("0") else
-                "com taxa de 15% (hipótese, validação pendente)"
-            ] = float(
-                row[
-                    "sem_taxa" if taxa == Decimal("0") else "com_taxa"
-                ]
+    st.subheader("Indicadores por coleção e variante")
+    for collection in placar["colecoes"]:
+        group_id = collection["group_id"]
+        own_label = " · carteira própria" if collection["propria"] else ""
+        st.markdown(f"**group_id={group_id}{own_label}**")
+        for fee in _TAXAS:
+            fee_label = (
+                "sem taxa"
+                if fee == Decimal("0")
+                else "com taxa de 15% (hipótese, validação pendente)"
             )
-        finais.append(linha_final)
+            st.markdown(f"_{fee_label}_")
+            indicators = collection["indicadores"][fee]
+            suffix = "" if collection["propria"] else f" — group_id={group_id}"
+            for name, label in (
+                ("selado_sobre_cdi", "Selado venceu CDI"),
+                ("cesta_raras_sobre_dolar", "Cesta raras venceu dólar"),
+            ):
+                indicator = indicators[name]
+                metric_value = (
+                    "—"
+                    if indicator["vitorias"] is None
+                    else (
+                        f"{indicator['vitorias']} / "
+                        f"{indicator['total_comparavel']}"
+                    )
+                )
+                st.metric(f"{label} — {fee_label}{suffix}", metric_value)
+                if indicator["motivo"]:
+                    st.caption(f"{label}: ausente — {indicator['motivo']}.")
 
-    st.subheader("Coleção local — valores finais das carteiras")
-    st.dataframe(finais, hide_index=True)
-
-    metricas = []
-    for carteira, por_taxa in painel_local["metricas"].items():
-        for taxa in _TAXAS:
-            metricas.append(
-                {
-                    "carteira": carteira,
-                    "taxa_venda": float(taxa),
-                    "perda_maxima": float(por_taxa[taxa]["perda_maxima"]),
-                    "retorno_acumulado": float(
-                        por_taxa[taxa]["retorno_acumulado"]
-                    ),
-                    "excesso_sobre_cdi": float(
-                        por_taxa[taxa]["excesso_sobre_cdi"]
-                    ),
-                    "dias_preco_carregado": por_taxa[taxa][
-                        "dias_preco_carregado"
-                    ],
-                }
+            drawdown_rows = []
+            for wallet, indicator in indicators["perdas_maximas"].items():
+                drawdown_rows.append(
+                    {
+                        "carteira": wallet,
+                        "perda máxima": (
+                            None
+                            if indicator["perda_maxima"] is None
+                            else f"{float(indicator['perda_maxima']):.2%}"
+                        ),
+                        "motivo": indicator["motivo"],
+                    }
+                )
+            st.subheader(
+                f"Menor perda máxima por carteira — {fee_label}{suffix}"
             )
-    st.subheader("Métricas T-18 — coleção local")
-    st.dataframe(metricas, hide_index=True)
+            st.dataframe(drawdown_rows, hide_index=True)
+
     st.caption(
         "A variante com 15% é hipótese, validação pendente (ADR-007)."
     )
-    caminhos_lidos = [*dados["caminhos"], str(caminho_cdi)]
-    if caminho_colecao.is_file():
-        caminhos_lidos.append(str(caminho_colecao))
-    st.caption("Arquivos locais lidos: " + " · ".join(caminhos_lidos))
 
 
 if __name__ == "__main__":

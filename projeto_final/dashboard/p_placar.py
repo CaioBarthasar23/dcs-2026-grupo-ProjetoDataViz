@@ -1,8 +1,11 @@
 """Preparação pura do placar a partir do contrato diário RF-13."""
 from __future__ import annotations
 
+import json
+import math
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from dashboard.p_carteiras import preparar_painel_carteiras
@@ -22,6 +25,10 @@ _COLUNAS_CONTRATO = {
     "retorno_acumulado",
     "taxa_venda",
 }
+_AVISO_PERIODOS = (
+    "Os períodos são diferentes; os indicadores não são comparáveis em "
+    "condições iguais."
+)
 
 
 class PlacarError(RuntimeError):
@@ -355,6 +362,209 @@ def formatar_indicadores_locais(resultado: Mapping[str, Any]) -> dict[str, Any]:
         "periodo": dict(resultado["periodo"]),
         "cobertura": tuple(dict(row) for row in resultado["cobertura"]),
         "variantes": variantes,
+    }
+
+
+def _normalizar_linhas_locais(
+    linhas: Any,
+    group_id_esperado: int,
+) -> tuple[dict[str, Any], ...] | None:
+    if not isinstance(linhas, list) or not linhas:
+        return None
+
+    normalizadas = []
+    observadas: set[tuple[int, str, Decimal, date]] = set()
+    for row in linhas:
+        if not isinstance(row, dict) or not _COLUNAS_CONTRATO.issubset(row):
+            return None
+        group_id = row["group_id"]
+        if isinstance(group_id, bool) or not isinstance(group_id, int):
+            return None
+        if group_id != group_id_esperado:
+            return None
+        carteira = row["carteira"]
+        if carteira not in _CARTEIRAS:
+            return None
+        try:
+            dia = _data(row["data"])
+            taxa = _taxa(row["taxa_venda"])
+        except (TypeError, ValueError, ArithmeticError):
+            return None
+        if taxa not in _TAXAS:
+            return None
+
+        valor = row["valor_brl"]
+        retorno = row["retorno_acumulado"]
+        for numero in (valor, retorno):
+            if numero is not None:
+                try:
+                    if not math.isfinite(float(numero)):
+                        return None
+                except (TypeError, ValueError, OverflowError):
+                    return None
+        chave = (group_id, carteira, taxa, dia)
+        if chave in observadas:
+            return None
+        observadas.add(chave)
+        normalizadas.append(
+            {
+                "data": dia,
+                "group_id": group_id,
+                "carteira": carteira,
+                "valor_brl": valor,
+                "retorno_acumulado": retorno,
+                "taxa_venda": taxa,
+            }
+        )
+    return tuple(normalizadas)
+
+
+def carregar_colecoes_locais(raiz_validas: str | Path) -> dict[str, Any]:
+    """Lê somente arquivos normalizados da pasta local validas/."""
+    root = Path(raiz_validas)
+    if not root.is_dir():
+        return {"colecoes": (), "colecoes_invalidas": 0}
+
+    colecoes = []
+    invalidas = 0
+    for directory in sorted(root.glob("group_id=*")):
+        if not directory.is_dir():
+            continue
+        raw_group_id = directory.name.removeprefix("group_id=")
+        if not raw_group_id.isdecimal():
+            invalidas += 1
+            continue
+        group_id = int(raw_group_id)
+        path = directory / "carteiras.json"
+        if not path.is_file():
+            invalidas += 1
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            invalidas += 1
+            continue
+        linhas = _normalizar_linhas_locais(payload, group_id)
+        if linhas is None:
+            invalidas += 1
+            continue
+        colecoes.append({"group_id": group_id, "linhas": linhas})
+    return {"colecoes": tuple(colecoes), "colecoes_invalidas": invalidas}
+
+
+def periodo_da_colecao(
+    linhas: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Retorna extremos e quantidade de datas observadas, sem completar lacunas."""
+    datas = tuple(sorted({_data(row["data"]) for row in linhas}))
+    if not datas:
+        return {"inicio": None, "fim": None, "dias": 0}
+    return {"inicio": datas[0], "fim": datas[-1], "dias": len(datas)}
+
+
+def _motivo_indicador(
+    coverage: Mapping[str, Any],
+    required: Sequence[str],
+) -> str:
+    missing = tuple(wallet for wallet in required if wallet in coverage["carteiras_ausentes"])
+    if missing:
+        return "carteiras ausentes: " + ", ".join(missing)
+    return "sem datas com valores não nulos comparáveis"
+
+
+def montar_placar_real(
+    propria: Sequence[Mapping[str, Any]],
+    colecoes: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Calcula os indicadores de cada coleção separadamente, no seu próprio período."""
+    groups: dict[int, tuple[Mapping[str, Any], ...]] = {}
+    if propria:
+        own_ids = {row["group_id"] for row in propria}
+        if len(own_ids) != 1:
+            raise ValueError("a carteira própria deve conter um único group_id")
+        own_id = next(iter(own_ids))
+        groups[own_id] = tuple(propria)
+
+    for collection in colecoes:
+        group_id = collection["group_id"]
+        rows = tuple(collection["linhas"])
+        if not rows or any(row["group_id"] != group_id for row in rows):
+            raise ValueError("coleção local incompatível com o group_id declarado")
+        if group_id in groups:
+            raise ValueError(f"group_id duplicado no placar: {group_id}")
+        groups[group_id] = rows
+
+    output = []
+    for group_id, rows in sorted(groups.items()):
+        prepared = preparar_placar(rows)
+        formatted = formatar_indicadores_locais(prepared)
+        coverage = next(
+            item for item in formatted["cobertura"]
+            if item["group_id"] == group_id
+        )
+        indicators: dict[Decimal, dict[str, Any]] = {}
+        for fee in _TAXAS:
+            variant = formatted["variantes"][fee]
+            comparisons = {}
+            for name, wallets in (
+                ("selado_sobre_cdi", ("selado", "cdi")),
+                ("cesta_raras_sobre_dolar", ("cesta_raras", "dolar")),
+            ):
+                existing = variant[name]
+                if existing["total_comparavel"] == 0:
+                    comparisons[name] = {
+                        "vitorias": None,
+                        "total_comparavel": None,
+                        "motivo": _motivo_indicador(coverage, wallets),
+                    }
+                else:
+                    comparisons[name] = {
+                        "vitorias": existing["vitorias"],
+                        "total_comparavel": existing["total_comparavel"],
+                        "motivo": None,
+                    }
+
+            drawdowns = {}
+            for wallet in _CARTEIRAS:
+                row = next(
+                    item
+                    for item in prepared["perdas_maximas"][fee][wallet]["por_colecao"]
+                    if item["group_id"] == group_id
+                )
+                missing = wallet in coverage["carteiras_ausentes"]
+                drawdowns[wallet] = {
+                    "perda_maxima": None if missing else row["perda_maxima"],
+                    "motivo": (
+                        f"carteira ausente: {wallet}"
+                        if missing
+                        else (
+                            "sem valores não nulos"
+                            if row["perda_maxima"] is None
+                            else None
+                        )
+                    ),
+                }
+            indicators[fee] = {
+                **comparisons,
+                "perdas_maximas": drawdowns,
+            }
+
+        output.append(
+            {
+                "group_id": group_id,
+                "propria": group_id == 23651,
+                "periodo": periodo_da_colecao(rows),
+                "cobertura": coverage,
+                "indicadores": indicators,
+            }
+        )
+
+    return {
+        "colecoes": tuple(output),
+        "aviso_periodos": _AVISO_PERIODOS,
+        "disponibilidade": (
+            None if output else "nenhuma coleção válida local disponível"
+        ),
     }
 
 

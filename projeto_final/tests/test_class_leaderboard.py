@@ -419,10 +419,17 @@ def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
     app = _run_app_with_t25_fixture(monkeypatch)
 
     assert not app.exception
-    assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
+    assert any("períodos são diferentes" in item.value for item in app.warning)
+    assert not any(
+        "placar da turma indisponível localmente" in item.value
+        for item in app.warning
+    )
     assert any(
-        "1 coleção local: não é o placar da turma; as demais coleções exigem "
-        "leitura do bucket, desabilitada" in item.value
+        "coleções inválidas ou ausentes não participam" in item.value.lower()
+        for item in app.caption
+    )
+    assert any(
+        "período próprio" in item.value
         for item in app.caption
     )
 
@@ -443,5 +450,10 @@ def test_app_renders_all_local_indicators(monkeypatch):
     ] == "0 / 1"
     assert any("Menor perda máxima por carteira — com taxa de 15%" in item.value for item in app.subheader)
     assert len(app.dataframe) >= 3
-    assert any("Período comum local: 2026-01-01 a 2026-01-02" in item.value for item in app.caption)
+    assert any(
+        "group_id=23651: período próprio 2026-01-01 a 2026-01-02"
+        in item.value
+        for item in app.caption
+    )
+    assert any("períodos são diferentes" in item.value for item in app.warning)
     assert any("Cobertura do placar local" == item.value for item in app.subheader)
