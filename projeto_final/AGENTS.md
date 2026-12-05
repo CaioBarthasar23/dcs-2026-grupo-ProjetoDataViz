@@ -14,6 +14,8 @@ Permitidos (dentro de `projeto\_final/`):
 Somente com autorização expressa do aluno na mesma mensagem:
 - `python -m src.carga_retroativa --de AAAA-MM-DD --ate AAAA-MM-DD --destino s3` (grava só preços do TCGplayer no prefixo `group_id=23651`; não sobrescreve chave existente)
 - `python -m src.silver rebuild --fonte s3 --destino local` (lê o bucket, só no prefixo `group_id=23651`, e grava apenas em diretório local; não grava no bucket)
+- `python -m src.carteiras_turma listar` (somente leitura: lista nomes de chaves sob `tcg/gold_turma/carteira/`; não baixa conteúdo; não grava no bucket)
+- `python -m src.carteiras_turma ler --destino local` (somente leitura: lê arquivos sob `tcg/gold_turma/carteira/` e grava apenas em diretório local; nunca grava no bucket nem em prefixo de outra coleção; autorizado pelo professor na mentoria de 05/12/2026, relato do aluno)
 - `python -m src.pipeline` com destino s3 (grava no bucket compartilhado, só no prefixo `group_id=23651`)
 `python -m src.collector collect | upload | backfill-ptax`, `python -m src.silver rebuild --destino s3` (gravam no bucket compartilhado, só no prefixo `group\_id=23651`)
 Proibidos: `git commit`, `git push`, apagar ou sobrescrever objetos do bucket, ler ou imprimir `.env`.
