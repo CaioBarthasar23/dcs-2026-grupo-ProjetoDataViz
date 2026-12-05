@@ -891,3 +891,643 @@ tests/test_workflow_schedule.py ...                                      [100%]
 229-
 230-    _ensure_dotenv_disabled()
 231-    root = Path(raiz)
+
+== Correção: layout real das chaves de silver e gold (05/12/2026) ==
+ERRO: chave de destino S3 fora do prefixo próprio: silver/colecao/group_id=23651/colecao.parquet
+Saída fornecida pelo aluno após a Fase 1 em seu terminal; código de saída 1. O aluno informou que nenhum objeto foi escrito. Esta execução não foi realizada pelo agente.
+
+== Testes de contrato de layout (falha antes do código) ==
+FFF..FF..FFF....F.F.F........FF                                          [100%]
+=================================== FAILURES ===================================
+_________________ test_s3_simulation_does_not_call_put_object __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1668d29940>
+
+    def test_s3_simulation_does_not_call_put_object(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       report = _run()
+                 ^^^^^^
+
+tests/test_pipeline_s3.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pipeline_s3.py:114: in _run
+    return pipeline.run_pipeline(
+src/pipeline.py:356: in run_pipeline
+    validar_chave_destino_s3(key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+_____ test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1668d29f30>
+
+    def test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes(
+        monkeypatch,
+    ):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       report = _run()
+                 ^^^^^^
+
+tests/test_pipeline_s3.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pipeline_s3.py:114: in _run
+    return pipeline.run_pipeline(
+src/pipeline.py:356: in run_pipeline
+    validar_chave_destino_s3(key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+__________________ test_s3_does_not_plan_or_write_quarantine ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1668ce7770>
+
+    def test_s3_does_not_plan_or_write_quarantine(monkeypatch):
+        quarantine_key = "quarentena/preco_diario/rejeitados.json"
+        s3 = _install_fake_pipeline(
+            monkeypatch, output_keys=(SILVER_KEY, GOLD_KEY, quarantine_key)
+        )
+    
+>       report = _run()
+                 ^^^^^^
+
+tests/test_pipeline_s3.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pipeline_s3.py:114: in _run
+    return pipeline.run_pipeline(
+src/pipeline.py:356: in run_pipeline
+    validar_chave_destino_s3(key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+_________ test_existing_s3_destination_stops_before_writing_any_object _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1668c41850>
+
+    def test_existing_s3_destination_stops_before_writing_any_object(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch, objects={SILVER_KEY: b"existing"})
+    
+>       with pytest.raises(pipeline.PipelineError, match="exist"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exist'
+E         Actual message: 'chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+tests/test_pipeline_s3.py:207: AssertionError
+_________ test_s3_write_requires_both_gravar_and_explicit_confirmation _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1668c42350>
+
+    def test_s3_write_requires_both_gravar_and_explicit_confirmation(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       simulated = _run(gravar=False, confirmar=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline_s3.py:216: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pipeline_s3.py:114: in _run
+    return pipeline.run_pipeline(
+src/pipeline.py:356: in run_pipeline
+    validar_chave_destino_s3(key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+________ test_second_s3_write_stops_on_existing_keys_without_new_writes ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1668c03af0>
+
+    def test_second_s3_write_stops_on_existing_keys_without_new_writes(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       first = _run(gravar=True, confirmar=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline_s3.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pipeline_s3.py:114: in _run
+    return pipeline.run_pipeline(
+src/pipeline.py:356: in run_pipeline
+    validar_chave_destino_s3(key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+_____________ test_s3_raw_reads_are_limited_to_the_own_raw_prefix ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1668c30830>
+
+    def test_s3_raw_reads_are_limited_to_the_own_raw_prefix(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       _run()
+
+tests/test_pipeline_s3.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pipeline_s3.py:114: in _run
+    return pipeline.run_pipeline(
+src/pipeline.py:356: in run_pipeline
+    validar_chave_destino_s3(key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+______ test_s3_simulation_is_repeatable_and_does_not_mutate_input_objects ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1663d31300>
+
+    def test_s3_simulation_is_repeatable_and_does_not_mutate_input_objects(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+        before = dict(s3.client.objects)
+    
+>       first = _run()
+                ^^^^^^
+
+tests/test_pipeline_s3.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_pipeline_s3.py:114: in _run
+    return pipeline.run_pipeline(
+src/pipeline.py:356: in run_pipeline
+    validar_chave_destino_s3(key)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+______________________ test_real_silver_path_is_accepted _______________________
+
+    def test_real_silver_path_is_accepted():
+>       assert pipeline.validar_chave_destino_s3(SILVER_KEY) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline_s3.py:367: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+key = 'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+    def validar_chave_destino_s3(key: str) -> None:
+        """Recusa destinos fora das camadas derivadas da coleção própria."""
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or len(parts) < 3
+            or parts[0] not in ("silver", "gold")
+            or parts[1] != f"group_id={GROUP_ID}"
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+>           raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+E           src.pipeline.PipelineError: chave de destino S3 fora do prefixo próprio: silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet
+
+src/pipeline.py:130: PipelineError
+______________________ test_old_silver_layout_is_rejected ______________________
+
+    def test_old_silver_layout_is_rejected():
+>       with pytest.raises(pipeline.PipelineError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PipelineError
+
+tests/test_pipeline_s3.py:375: Failed
+_____________________ test_unknown_gold_table_is_rejected ______________________
+
+    def test_unknown_gold_table_is_rejected():
+>       with pytest.raises(pipeline.PipelineError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PipelineError
+
+tests/test_pipeline_s3.py:389: Failed
+_________ test_s3_destination_listing_uses_only_table_scoped_prefixes __________
+
+    def test_s3_destination_listing_uses_only_table_scoped_prefixes():
+        s3 = _FakeS3Storage({SILVER_KEY: b"silver", GOLD_KEY: b"gold"})
+    
+        found = pipeline._s3_derived_keys(s3)
+        prefixes = [call[2] for call in s3.client.calls if call[0] == "list"]
+    
+>       assert found == {SILVER_KEY, GOLD_KEY}
+E       AssertionError: assert {'gold/group_...ario.parquet'} == {'gold/group_...reco.parquet'}
+E         
+E         Extra items in the right set:
+E         'silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+E         Use -v to get more diff
+
+tests/test_pipeline_s3.py:419: AssertionError
+________ test_real_silver_and_gold_build_outputs_match_s3_key_contract _________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-41/test_real_silver_and_gold_buil0')
+
+    def test_real_silver_and_gold_build_outputs_match_s3_key_contract(tmp_path):
+        day = "2026-11-02"
+    
+        def write_json(key, payload):
+            path = tmp_path / key
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(payload))
+    
+        write_json(
+            f"raw/tcgplayer/group_id={GROUP_ID}/data={day}/products.json",
+            {
+                "success": True,
+                "errors": [],
+                "results": [
+                    {
+                        "productId": 1,
+                        "name": "Synthetic Test Card",
+                        "groupId": GROUP_ID,
+                        "imageUrl": "https://example.invalid/card.jpg",
+                        "url": "https://example.invalid/card",
+                        "extendedData": [
+                            {"name": "Rarity", "displayName": "Rarity", "value": "Rare"},
+                            {"name": "Number", "displayName": "Number", "value": "001/100"},
+                        ],
+                    }
+                ],
+            },
+        )
+        write_json(
+            f"raw/tcgplayer/group_id={GROUP_ID}/data={day}/prices.json",
+            {
+                "success": True,
+                "errors": [],
+                "results": [
+                    {
+                        "productId": 1,
+                        "lowPrice": 1.0,
+                        "midPrice": 1.2,
+                        "highPrice": 2.0,
+                        "marketPrice": 1.5,
+                        "directLowPrice": None,
+                        "subTypeName": "Normal",
+                    }
+                ],
+            },
+        )
+        write_json(
+            f"raw/bcb_ptax/group_id={GROUP_ID}/data={day}/cotacao.json",
+            {
+                "value": [
+                    {
+                        "tipoBoletim": "Fechamento PTAX",
+                        "dataHoraCotacao": f"{day} 13:00:00",
+                        "cotacaoCompra": 5.0,
+                        "cotacaoVenda": 5.1,
+                    }
+                ]
+            },
+        )
+        write_json(
+            f"raw/bcb_cdi/group_id={GROUP_ID}/data={day}/cdi.json",
+            [{"data": "02/11/2026", "valor": "0,05"}],
+        )
+    
+        lake = silver.LocalLake(tmp_path)
+        silver.rebuild(lake, lake, group_id=GROUP_ID)
+        gold.build(lake, lake, group_id=GROUP_ID)
+    
+        produced = {
+            path.relative_to(tmp_path).as_posix()
+            for path in tmp_path.rglob("*")
+            if path.is_file()
+            and path.relative_to(tmp_path).parts[0] in {"silver", "gold", "quarentena"}
+        }
+        derived = {key for key in produced if not key.startswith("quarentena/")}
+        silver_keys = {key for key in derived if key.startswith("silver/")}
+        gold_keys = {key for key in derived if key.startswith("gold/")}
+    
+>       assert {key.split("/")[1] for key in silver_keys} == set(pipeline.SILVER_TABLES)
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'src.pipeline' has no attribute 'SILVER_TABLES'
+
+tests/test_pipeline_s3.py:504: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_s3_simulation_does_not_call_put_object
+FAILED tests/test_pipeline_s3.py::test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes
+FAILED tests/test_pipeline_s3.py::test_s3_does_not_plan_or_write_quarantine
+FAILED tests/test_pipeline_s3.py::test_existing_s3_destination_stops_before_writing_any_object
+FAILED tests/test_pipeline_s3.py::test_s3_write_requires_both_gravar_and_explicit_confirmation
+FAILED tests/test_pipeline_s3.py::test_second_s3_write_stops_on_existing_keys_without_new_writes
+FAILED tests/test_pipeline_s3.py::test_s3_raw_reads_are_limited_to_the_own_raw_prefix
+FAILED tests/test_pipeline_s3.py::test_s3_simulation_is_repeatable_and_does_not_mutate_input_objects
+FAILED tests/test_pipeline_s3.py::test_real_silver_path_is_accepted - src.pip...
+FAILED tests/test_pipeline_s3.py::test_old_silver_layout_is_rejected - Failed...
+FAILED tests/test_pipeline_s3.py::test_unknown_gold_table_is_rejected - Faile...
+FAILED tests/test_pipeline_s3.py::test_s3_destination_listing_uses_only_table_scoped_prefixes
+FAILED tests/test_pipeline_s3.py::test_real_silver_and_gold_build_outputs_match_s3_key_contract
+13 failed, 18 passed in 2.25s
+
+== Testes T-44 após alinhar validator e prefixos ==
+...............................                                          [100%]
+31 passed in 1.80s
+
+== Mutações de layout: baseline e cópia temporária ==
+
+-- Baseline: i: aceitar novamente o layout antigo --
+.                                                                        [100%]
+1 passed in 1.01s
+-- Mutação (falha esperada): i: aceitar novamente o layout antigo --
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_old_silver_layout_is_rejected ______________________
+tests/test_pipeline_s3.py:375: in test_old_silver_layout_is_rejected
+    with pytest.raises(pipeline.PipelineError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_old_silver_layout_is_rejected - Failed...
+1 failed in 1.11s
+Mutação detectada: i: aceitar novamente o layout antigo
+
+
+-- Baseline: ii: listar silver/ e gold/ inteiros --
+.                                                                        [100%]
+1 passed in 1.00s
+-- Mutação (falha esperada): ii: listar silver/ e gold/ inteiros --
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_s3_destination_listing_uses_only_table_scoped_prefixes __________
+tests/test_pipeline_s3.py:420: in test_s3_destination_listing_uses_only_table_scoped_prefixes
+    assert prefixes == list(pipeline.DERIVED_PREFIXES)
+E   AssertionError: assert ['silver/', 'gold/'] == ['silver/cole...up_id=23651/']
+E     
+E     At index 0 diff: 'silver/' != 'silver/colecao/group_id=23651/'
+E     Right contains 4 more items, first extra item: 'silver/preco_diario/group_id=23651/'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_s3_destination_listing_uses_only_table_scoped_prefixes
+1 failed in 0.81s
+Mutação detectada: ii: listar silver/ e gold/ inteiros
+
+
+-- Baseline: iii: aceitar tabela fora das listas Silver e Gold --
+..                                                                       [100%]
+2 passed in 1.19s
+-- Mutação (falha esperada): iii: aceitar tabela fora das listas Silver e Gold --
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________________ test_unknown_silver_table_is_rejected _____________________
+tests/test_pipeline_s3.py:382: in test_unknown_silver_table_is_rejected
+    with pytest.raises(pipeline.PipelineError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PipelineError
+_____________________ test_unknown_gold_table_is_rejected ______________________
+tests/test_pipeline_s3.py:389: in test_unknown_gold_table_is_rejected
+    with pytest.raises(pipeline.PipelineError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_unknown_silver_table_is_rejected - Fai...
+FAILED tests/test_pipeline_s3.py::test_unknown_gold_table_is_rejected - Faile...
+2 failed in 0.95s
+Mutação detectada: iii: aceitar tabela fora das listas Silver e Gold
+
+As três mutações falharam após suas baselines passarem.
+
+Layout verificado no código: Silver mantém os prefixos silver/colecao/group_id=23651/, silver/produto/group_id=23651/, silver/preco_diario/group_id=23651/, silver/cambio_diario/group_id=23651/ e silver/cdi_diario/group_id=23651/. A chave de preço inclui data=AAAA-MM-DD/preco.parquet. Gold usa gold/group_id=23651/<tabela>.parquet; os nomes válidos são obtidos diretamente de gold.SCHEMAS, sem duplicar a lista no pipeline. A listagem consulta individualmente cada prefixo Silver e somente gold/group_id=23651/.
+
+O teste test_real_silver_and_gold_build_outputs_match_s3_key_contract executa silver.rebuild e gold.build reais com raw sintético local, confirma as cinco tabelas Silver, os nomes Gold do schema e valida todas as chaves geradas fora de quarentena. Os testes de colisão usam SILVER_KEY no layout real, verificando a recusa antes de qualquer put. Nenhum acesso ao bucket foi feito.
+
+== py_compile ==
+
+== git diff --check ==
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:908: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:912: trailing whitespace.
++tests/test_pipeline_s3.py:151: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:913: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:918: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:946: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:950: trailing whitespace.
++tests/test_pipeline_s3.py:163: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:951: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:956: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:985: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:989: trailing whitespace.
++tests/test_pipeline_s3.py:179: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:990: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:995: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1021: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1035: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1039: trailing whitespace.
++tests/test_pipeline_s3.py:216: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1040: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1045: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1071: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1075: trailing whitespace.
++tests/test_pipeline_s3.py:249: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1076: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1081: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1107: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1110: trailing whitespace.
++tests/test_pipeline_s3.py:263: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1111: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1116: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1143: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1147: trailing whitespace.
++tests/test_pipeline_s3.py:279: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1148: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1153: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1179: trailing whitespace.
++tests/test_pipeline_s3.py:367: 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1180: trailing whitespace.
++_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1220: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1223: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1226: trailing whitespace.
++E         
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1238: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1243: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1299: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1303: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1313: trailing whitespace.
++    
+projeto_final/docs/evidencias/T-44_silver_gold_bucket.txt:1368: trailing whitespace.
++E     
+
+== git diff --check código e testes ==
+
+== Suíte completa após correção do layout ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 440 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 12%]
+tests/test_collection_comparison.py .............                        [ 15%]
+tests/test_collector.py ....................                             [ 19%]
+tests/test_dashboard_graficos.py ................                        [ 23%]
+tests/test_dashboard_q1.py ..............                                [ 26%]
+tests/test_dashboard_q2.py .........                                     [ 28%]
+tests/test_dashboard_q3.py ..........                                    [ 30%]
+tests/test_dashboard_q4.py ...........                                   [ 33%]
+tests/test_dashboard_q5.py .................                             [ 37%]
+tests/test_decomposition.py .........                                    [ 39%]
+tests/test_fx_asof.py .....                                              [ 40%]
+tests/test_gold_schema.py ........                                       [ 42%]
+tests/test_pipeline.py ...........                                       [ 44%]
+tests/test_pipeline_s3.py ...............................                [ 51%]
+tests/test_placar_real.py ...........                                    [ 54%]
+tests/test_portfolio_dashboard.py .............                          [ 57%]
+tests/test_portfolio_returns.py .................                        [ 61%]
+tests/test_portfolio_selection.py .............................          [ 67%]
+tests/test_prefix_isolation.py .......                                   [ 69%]
+tests/test_ptax_backfill.py .......                                      [ 70%]
+tests/test_rare_basket_stability.py ....                                 [ 71%]
+tests/test_retroactive_load.py .......                                   [ 73%]
+tests/test_return_risk_metrics.py ........................               [ 78%]
+tests/test_s3_timeouts.py ..                                             [ 79%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 81%]
+tests/test_secrets_not_versioned.py ..........                           [ 84%]
+tests/test_silver.py ...............................                     [ 91%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 95%]
+tests/test_tcgcsv_limits.py .                                            [ 95%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 440 passed in 30.63s =============================
