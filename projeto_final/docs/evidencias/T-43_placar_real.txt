@@ -1,0 +1,1419 @@
+
+== T-43: falha dos testes antes da implementação ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 11 items
+
+tests/test_placar_real.py FFFFFFFFFFF                                    [100%]
+
+=================================== FAILURES ===================================
+_________________ test_periodo_usa_janela_propria_por_colecao __________________
+
+    def test_periodo_usa_janela_propria_por_colecao():
+        first = _rows(101, date(2026, 1, 1), 2)
+        second = _rows(202, date(2026, 1, 10), 3)
+    
+>       result = p_placar.montar_placar_real(first, [second])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:86: AttributeError
+_____________ test_periodos_sem_intersecao_ainda_geram_indicadores _____________
+
+    def test_periodos_sem_intersecao_ainda_geram_indicadores():
+        rows_a = _rows(101, date(2026, 1, 1))
+        rows_b = _rows(202, date(2026, 1, 10))
+    
+>       result = p_placar.montar_placar_real(rows_a, [rows_b])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:105: AttributeError
+________________ test_indicador_sem_carteira_e_none_com_motivo _________________
+
+    def test_indicador_sem_carteira_e_none_com_motivo():
+        rows = [
+            row for row in _rows(101, date(2026, 1, 1))
+            if row["carteira"] != "cdi"
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:123: AttributeError
+_______________________ test_lacunas_nao_sao_preenchidas _______________________
+
+    def test_lacunas_nao_sao_preenchidas():
+        rows = _rows(101, date(2026, 1, 1), 3)
+        rows = [
+            row for row in rows
+            if row["data"] != date(2026, 1, 2).isoformat()
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:140: AttributeError
+_______________ test_saida_ordenada_por_group_id_e_marca_propria _______________
+
+    def test_saida_ordenada_por_group_id_e_marca_propria():
+>       result = p_placar.montar_placar_real(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _rows(23651, date(2026, 1, 1)),
+            [_rows(300, date(2026, 1, 1)), _rows(200, date(2026, 1, 1))],
+        )
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:154: AttributeError
+__________ test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_loader_so_le_validas_e_pa0')
+
+    def test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia(tmp_path):
+>       assert p_placar.carregar_colecoes_locais(tmp_path / "nao-existe") == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:166: AttributeError
+__________ test_loader_rejeita_grupo_invalido_nao_incluido_em_validas __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_loader_rejeita_grupo_inva0')
+
+    def test_loader_rejeita_grupo_invalido_nao_incluido_em_validas(tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        (validas / "group_id=101").mkdir()
+        (validas / "group_id=101" / "carteiras.json").write_text(
+            json.dumps(_rows(999, date(2026, 1, 1)), default=str)
+        )
+        (tmp_path / "bruto").mkdir()
+        (tmp_path / "bruto" / "group_id=23237.json").write_text("{}")
+    
+>       assert p_placar.carregar_colecoes_locais(validas) == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:185: AttributeError
+____________ test_entradas_nao_sao_mutadas_e_resultado_e_repetivel _____________
+
+    def test_entradas_nao_sao_mutadas_e_resultado_e_repetivel():
+        own = _rows(23651, date(2026, 1, 1))
+        peers = [_rows(101, date(2026, 1, 10))]
+        own_before, peers_before = json.dumps(own, default=str), json.dumps(peers, default=str)
+    
+>       first = p_placar.montar_placar_real(own, peers)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:193: AttributeError
+______________ test_app_mostra_periodos_aviso_e_ausencia_generica ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x742cbdecb6f0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_app_mostra_periodos_aviso0')
+
+    def test_app_mostra_periodos_aviso_e_ausencia_generica(monkeypatch, tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        group = validas / "group_id=101"
+        group.mkdir()
+        (group / "carteiras.json").write_text(
+            json.dumps(_rows(101, date(2026, 1, 10)), default=str)
+        )
+    
+        app = _app(monkeypatch, validas)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmp5vs0sjh9/dd4874a0b64540...45408f21eab59b06ac3652", line 4, in run\n    screen.main(Path("data_local/silver"), validas)\n                ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmp5vs0sjh9/dd4874a0b64540...45408f21eab59b06ac3652", line 4, in run\n    screen.main(Path("data_local/silver"), validas)\n                ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_placar_real.py:212: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:26:07.071 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 22:26:09.424 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 4, in run
+    screen.main(Path("data_local/silver"), validas)
+                ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 4, in run
+    screen.main(Path("data_local/silver"), validas)
+                ^^^^
+NameError: name 'Path' is not defined
+_______________ test_app_sem_validas_mostra_ausencia_sem_excecao _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x742cbdc60d60>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_app_sem_validas_mostra_au0')
+
+    def test_app_sem_validas_mostra_ausencia_sem_excecao(monkeypatch, tmp_path):
+        app = _app(monkeypatch, tmp_path / "missing")
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmp5vs0sjh9/dd4874a0b64540...45408f21eab59b06ac3652", line 4, in run\n    screen.main(Path("data_local/silver"), validas)\n                ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmp5vs0sjh9/dd4874a0b64540...45408f21eab59b06ac3652", line 4, in run\n    screen.main(Path("data_local/silver"), validas)\n                ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_placar_real.py:222: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:26:09.729 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 22:26:10.245 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 4, in run
+    screen.main(Path("data_local/silver"), validas)
+                ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 4, in run
+    screen.main(Path("data_local/silver"), validas)
+                ^^^^
+NameError: name 'Path' is not defined
+_________________________ test_app_nao_cria_cliente_s3 _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x742cb8fc83b0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-0/test_app_nao_cria_cliente_s30')
+
+    def test_app_nao_cria_cliente_s3(monkeypatch, tmp_path):
+        import boto3
+    
+        calls = []
+    
+        def client_spy(*args, **kwargs):
+            calls.append((args, kwargs))
+            raise AssertionError("cliente S3 não deve ser criado")
+    
+        monkeypatch.setattr(boto3, "client", client_spy)
+        app = _app(monkeypatch, tmp_path / "missing")
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmp5vs0sjh9/dd4874a0b64540...45408f21eab59b06ac3652", line 4, in run\n    screen.main(Path("data_local/silver"), validas)\n                ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmp5vs0sjh9/dd4874a0b64540...45408f21eab59b06ac3652", line 4, in run\n    screen.main(Path("data_local/silver"), validas)\n                ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_placar_real.py:238: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:26:11.424 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 22:26:11.845 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 4, in run
+    screen.main(Path("data_local/silver"), validas)
+                ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp5vs0sjh9/dd4874a0b645408f21eab59b06ac3652", line 4, in run
+    screen.main(Path("data_local/silver"), validas)
+                ^^^^
+NameError: name 'Path' is not defined
+=========================== short test summary info ============================
+FAILED tests/test_placar_real.py::test_periodo_usa_janela_propria_por_colecao
+FAILED tests/test_placar_real.py::test_periodos_sem_intersecao_ainda_geram_indicadores
+FAILED tests/test_placar_real.py::test_indicador_sem_carteira_e_none_com_motivo
+FAILED tests/test_placar_real.py::test_lacunas_nao_sao_preenchidas - Attribut...
+FAILED tests/test_placar_real.py::test_saida_ordenada_por_group_id_e_marca_propria
+FAILED tests/test_placar_real.py::test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia
+FAILED tests/test_placar_real.py::test_loader_rejeita_grupo_invalido_nao_incluido_em_validas
+FAILED tests/test_placar_real.py::test_entradas_nao_sao_mutadas_e_resultado_e_repetivel
+FAILED tests/test_placar_real.py::test_app_mostra_periodos_aviso_e_ausencia_generica
+FAILED tests/test_placar_real.py::test_app_sem_validas_mostra_ausencia_sem_excecao
+FAILED tests/test_placar_real.py::test_app_nao_cria_cliente_s3 - assert not E...
+============================= 11 failed in 13.14s ==============================
+
+== T-43: falha dos testes antes da implementação (corrigido o harness de teste) ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 11 items
+
+tests/test_placar_real.py FFFFFFFFFFF                                    [100%]
+
+=================================== FAILURES ===================================
+_________________ test_periodo_usa_janela_propria_por_colecao __________________
+
+    def test_periodo_usa_janela_propria_por_colecao():
+        first = _rows(101, date(2026, 1, 1), 2)
+        second = _rows(202, date(2026, 1, 10), 3)
+    
+>       result = p_placar.montar_placar_real(first, [second])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:87: AttributeError
+_____________ test_periodos_sem_intersecao_ainda_geram_indicadores _____________
+
+    def test_periodos_sem_intersecao_ainda_geram_indicadores():
+        rows_a = _rows(101, date(2026, 1, 1))
+        rows_b = _rows(202, date(2026, 1, 10))
+    
+>       result = p_placar.montar_placar_real(rows_a, [rows_b])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:106: AttributeError
+________________ test_indicador_sem_carteira_e_none_com_motivo _________________
+
+    def test_indicador_sem_carteira_e_none_com_motivo():
+        rows = [
+            row for row in _rows(101, date(2026, 1, 1))
+            if row["carteira"] != "cdi"
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:124: AttributeError
+_______________________ test_lacunas_nao_sao_preenchidas _______________________
+
+    def test_lacunas_nao_sao_preenchidas():
+        rows = _rows(101, date(2026, 1, 1), 3)
+        rows = [
+            row for row in rows
+            if row["data"] != date(2026, 1, 2).isoformat()
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:141: AttributeError
+_______________ test_saida_ordenada_por_group_id_e_marca_propria _______________
+
+    def test_saida_ordenada_por_group_id_e_marca_propria():
+>       result = p_placar.montar_placar_real(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _rows(23651, date(2026, 1, 1)),
+            [_rows(300, date(2026, 1, 1)), _rows(200, date(2026, 1, 1))],
+        )
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:155: AttributeError
+__________ test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-1/test_loader_so_le_validas_e_pa0')
+
+    def test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia(tmp_path):
+>       assert p_placar.carregar_colecoes_locais(tmp_path / "nao-existe") == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:167: AttributeError
+__________ test_loader_rejeita_grupo_invalido_nao_incluido_em_validas __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-1/test_loader_rejeita_grupo_inva0')
+
+    def test_loader_rejeita_grupo_invalido_nao_incluido_em_validas(tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        (validas / "group_id=101").mkdir()
+        (validas / "group_id=101" / "carteiras.json").write_text(
+            json.dumps(_rows(999, date(2026, 1, 1)), default=str)
+        )
+        (tmp_path / "bruto").mkdir()
+        (tmp_path / "bruto" / "group_id=23237.json").write_text("{}")
+    
+>       assert p_placar.carregar_colecoes_locais(validas) == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:186: AttributeError
+____________ test_entradas_nao_sao_mutadas_e_resultado_e_repetivel _____________
+
+    def test_entradas_nao_sao_mutadas_e_resultado_e_repetivel():
+        own = _rows(23651, date(2026, 1, 1))
+        peers = [_rows(101, date(2026, 1, 10))]
+        own_before, peers_before = json.dumps(own, default=str), json.dumps(peers, default=str)
+    
+>       first = p_placar.montar_placar_real(own, peers)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:194: AttributeError
+______________ test_app_mostra_periodos_aviso_e_ausencia_generica ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77a699ac76f0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-1/test_app_mostra_periodos_aviso0')
+
+    def test_app_mostra_periodos_aviso_e_ausencia_generica(monkeypatch, tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        group = validas / "group_id=101"
+        group.mkdir()
+        (group / "carteiras.json").write_text(
+            json.dumps(_rows(101, date(2026, 1, 10)), default=str)
+        )
+    
+        app = _app(monkeypatch, validas)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'validas' is not defined", stack_trace=['File "/tmp/tmp0re18apz/5ca14b912c4...5, in run\n    screen.main(Path("data_local/silver"), validas)\n                                           ^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'validas' is not defined", stack_trace=['File "/tmp/tmp0re18apz/5ca14b912c4...5, in run\n    screen.main(Path("data_local/silver"), validas)\n                                           ^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_placar_real.py:213: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:26:33.892 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 22:26:34.472 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 7, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 5, in run
+    screen.main(Path("data_local/silver"), validas)
+                                           ^^^^^^^
+NameError: name 'validas' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 7, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 5, in run
+    screen.main(Path("data_local/silver"), validas)
+                                           ^^^^^^^
+NameError: name 'validas' is not defined
+_______________ test_app_sem_validas_mostra_ausencia_sem_excecao _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77a69985ce90>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-1/test_app_sem_validas_mostra_au0')
+
+    def test_app_sem_validas_mostra_ausencia_sem_excecao(monkeypatch, tmp_path):
+        app = _app(monkeypatch, tmp_path / "missing")
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'validas' is not defined", stack_trace=['File "/tmp/tmp0re18apz/5ca14b912c4...5, in run\n    screen.main(Path("data_local/silver"), validas)\n                                           ^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'validas' is not defined", stack_trace=['File "/tmp/tmp0re18apz/5ca14b912c4...5, in run\n    screen.main(Path("data_local/silver"), validas)\n                                           ^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_placar_real.py:223: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:26:34.491 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 22:26:34.945 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 7, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 5, in run
+    screen.main(Path("data_local/silver"), validas)
+                                           ^^^^^^^
+NameError: name 'validas' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 7, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 5, in run
+    screen.main(Path("data_local/silver"), validas)
+                                           ^^^^^^^
+NameError: name 'validas' is not defined
+_________________________ test_app_nao_cria_cliente_s3 _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77a694b4c050>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-1/test_app_nao_cria_cliente_s30')
+
+    def test_app_nao_cria_cliente_s3(monkeypatch, tmp_path):
+        import boto3
+    
+        calls = []
+    
+        def client_spy(*args, **kwargs):
+            calls.append((args, kwargs))
+            raise AssertionError("cliente S3 não deve ser criado")
+    
+        monkeypatch.setattr(boto3, "client", client_spy)
+        app = _app(monkeypatch, tmp_path / "missing")
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'validas' is not defined", stack_trace=['File "/tmp/tmp0re18apz/5ca14b912c4...5, in run\n    screen.main(Path("data_local/silver"), validas)\n                                           ^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'validas' is not defined", stack_trace=['File "/tmp/tmp0re18apz/5ca14b912c4...5, in run\n    screen.main(Path("data_local/silver"), validas)\n                                           ^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_placar_real.py:239: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:26:35.301 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-05 22:26:35.651 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 7, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 5, in run
+    screen.main(Path("data_local/silver"), validas)
+                                           ^^^^^^^
+NameError: name 'validas' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 7, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp0re18apz/5ca14b912c414bdc06db268fb39ae2c4", line 5, in run
+    screen.main(Path("data_local/silver"), validas)
+                                           ^^^^^^^
+NameError: name 'validas' is not defined
+=========================== short test summary info ============================
+FAILED tests/test_placar_real.py::test_periodo_usa_janela_propria_por_colecao
+FAILED tests/test_placar_real.py::test_periodos_sem_intersecao_ainda_geram_indicadores
+FAILED tests/test_placar_real.py::test_indicador_sem_carteira_e_none_com_motivo
+FAILED tests/test_placar_real.py::test_lacunas_nao_sao_preenchidas - Attribut...
+FAILED tests/test_placar_real.py::test_saida_ordenada_por_group_id_e_marca_propria
+FAILED tests/test_placar_real.py::test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia
+FAILED tests/test_placar_real.py::test_loader_rejeita_grupo_invalido_nao_incluido_em_validas
+FAILED tests/test_placar_real.py::test_entradas_nao_sao_mutadas_e_resultado_e_repetivel
+FAILED tests/test_placar_real.py::test_app_mostra_periodos_aviso_e_ausencia_generica
+FAILED tests/test_placar_real.py::test_app_sem_validas_mostra_ausencia_sem_excecao
+FAILED tests/test_placar_real.py::test_app_nao_cria_cliente_s3 - assert not E...
+============================== 11 failed in 3.16s ==============================
+
+== T-43: falha dos testes antes da implementação (harness corrigido) ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 11 items
+
+tests/test_placar_real.py FFFFFFFFFFF                                    [100%]
+
+=================================== FAILURES ===================================
+_________________ test_periodo_usa_janela_propria_por_colecao __________________
+
+    def test_periodo_usa_janela_propria_por_colecao():
+        first = _rows(101, date(2026, 1, 1), 2)
+        second = _rows(202, date(2026, 1, 10), 3)
+    
+>       result = p_placar.montar_placar_real(first, [second])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:88: AttributeError
+_____________ test_periodos_sem_intersecao_ainda_geram_indicadores _____________
+
+    def test_periodos_sem_intersecao_ainda_geram_indicadores():
+        rows_a = _rows(101, date(2026, 1, 1))
+        rows_b = _rows(202, date(2026, 1, 10))
+    
+>       result = p_placar.montar_placar_real(rows_a, [rows_b])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:107: AttributeError
+________________ test_indicador_sem_carteira_e_none_com_motivo _________________
+
+    def test_indicador_sem_carteira_e_none_com_motivo():
+        rows = [
+            row for row in _rows(101, date(2026, 1, 1))
+            if row["carteira"] != "cdi"
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:125: AttributeError
+_______________________ test_lacunas_nao_sao_preenchidas _______________________
+
+    def test_lacunas_nao_sao_preenchidas():
+        rows = _rows(101, date(2026, 1, 1), 3)
+        rows = [
+            row for row in rows
+            if row["data"] != date(2026, 1, 2).isoformat()
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:142: AttributeError
+_______________ test_saida_ordenada_por_group_id_e_marca_propria _______________
+
+    def test_saida_ordenada_por_group_id_e_marca_propria():
+>       result = p_placar.montar_placar_real(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _rows(23651, date(2026, 1, 1)),
+            [_rows(300, date(2026, 1, 1)), _rows(200, date(2026, 1, 1))],
+        )
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:156: AttributeError
+__________ test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_loader_so_le_validas_e_pa0')
+
+    def test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia(tmp_path):
+>       assert p_placar.carregar_colecoes_locais(tmp_path / "nao-existe") == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:168: AttributeError
+__________ test_loader_rejeita_grupo_invalido_nao_incluido_em_validas __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_loader_rejeita_grupo_inva0')
+
+    def test_loader_rejeita_grupo_invalido_nao_incluido_em_validas(tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        (validas / "group_id=101").mkdir()
+        (validas / "group_id=101" / "carteiras.json").write_text(
+            json.dumps(_rows(999, date(2026, 1, 1)), default=str)
+        )
+        (tmp_path / "bruto").mkdir()
+        (tmp_path / "bruto" / "group_id=23237.json").write_text("{}")
+    
+>       assert p_placar.carregar_colecoes_locais(validas) == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:187: AttributeError
+____________ test_entradas_nao_sao_mutadas_e_resultado_e_repetivel _____________
+
+    def test_entradas_nao_sao_mutadas_e_resultado_e_repetivel():
+        own = _rows(23651, date(2026, 1, 1))
+        peers = [_rows(101, date(2026, 1, 10))]
+        own_before, peers_before = json.dumps(own, default=str), json.dumps(peers, default=str)
+    
+>       first = p_placar.montar_placar_real(own, peers)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:195: AttributeError
+______________ test_app_mostra_periodos_aviso_e_ausencia_generica ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x777aebbe35c0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_app_mostra_periodos_aviso0')
+
+    def test_app_mostra_periodos_aviso_e_ausencia_generica(monkeypatch, tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        group = validas / "group_id=101"
+        group.mkdir()
+        (group / "carteiras.json").write_text(
+            json.dumps(_rows(101, date(2026, 1, 10)), default=str)
+        )
+    
+>       app = _app(monkeypatch, validas)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_placar_real.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x777aebbe35c0>
+validas = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_app_mostra_periodos_aviso0/validas')
+
+    def _app(monkeypatch, validas: Path):
+        from dashboard import app_placar
+    
+>       monkeypatch.setattr(app_placar, "_RAIZ_VALIDAS", validas)
+E       AttributeError: <module 'dashboard.app_placar' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_placar.py'> has no attribute '_RAIZ_VALIDAS'
+
+tests/test_placar_real.py:51: AttributeError
+_______________ test_app_sem_validas_mostra_ausencia_sem_excecao _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x777aebbe3e10>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_app_sem_validas_mostra_au0')
+
+    def test_app_sem_validas_mostra_ausencia_sem_excecao(monkeypatch, tmp_path):
+>       app = _app(monkeypatch, tmp_path / "missing")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_placar_real.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x777aebbe3e10>
+validas = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_app_sem_validas_mostra_au0/missing')
+
+    def _app(monkeypatch, validas: Path):
+        from dashboard import app_placar
+    
+>       monkeypatch.setattr(app_placar, "_RAIZ_VALIDAS", validas)
+E       AttributeError: <module 'dashboard.app_placar' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_placar.py'> has no attribute '_RAIZ_VALIDAS'
+
+tests/test_placar_real.py:51: AttributeError
+_________________________ test_app_nao_cria_cliente_s3 _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x777aeb945910>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_app_nao_cria_cliente_s30')
+
+    def test_app_nao_cria_cliente_s3(monkeypatch, tmp_path):
+        import boto3
+    
+        calls = []
+    
+        def client_spy(*args, **kwargs):
+            calls.append((args, kwargs))
+            raise AssertionError("cliente S3 não deve ser criado")
+    
+        monkeypatch.setattr(boto3, "client", client_spy)
+>       app = _app(monkeypatch, tmp_path / "missing")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_placar_real.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x777aeb945910>
+validas = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_app_nao_cria_cliente_s30/missing')
+
+    def _app(monkeypatch, validas: Path):
+        from dashboard import app_placar
+    
+>       monkeypatch.setattr(app_placar, "_RAIZ_VALIDAS", validas)
+E       AttributeError: <module 'dashboard.app_placar' from '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_placar.py'> has no attribute '_RAIZ_VALIDAS'
+
+tests/test_placar_real.py:51: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_placar_real.py::test_periodo_usa_janela_propria_por_colecao
+FAILED tests/test_placar_real.py::test_periodos_sem_intersecao_ainda_geram_indicadores
+FAILED tests/test_placar_real.py::test_indicador_sem_carteira_e_none_com_motivo
+FAILED tests/test_placar_real.py::test_lacunas_nao_sao_preenchidas - Attribut...
+FAILED tests/test_placar_real.py::test_saida_ordenada_por_group_id_e_marca_propria
+FAILED tests/test_placar_real.py::test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia
+FAILED tests/test_placar_real.py::test_loader_rejeita_grupo_invalido_nao_incluido_em_validas
+FAILED tests/test_placar_real.py::test_entradas_nao_sao_mutadas_e_resultado_e_repetivel
+FAILED tests/test_placar_real.py::test_app_mostra_periodos_aviso_e_ausencia_generica
+FAILED tests/test_placar_real.py::test_app_sem_validas_mostra_ausencia_sem_excecao
+FAILED tests/test_placar_real.py::test_app_nao_cria_cliente_s3 - AttributeErr...
+============================== 11 failed in 1.38s ==============================
+
+== T-43: falha dos testes antes da implementação (baseline final) ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 11 items
+
+tests/test_placar_real.py FFFFFFFFFF.                                    [100%]
+
+=================================== FAILURES ===================================
+_________________ test_periodo_usa_janela_propria_por_colecao __________________
+
+    def test_periodo_usa_janela_propria_por_colecao():
+        first = _rows(101, date(2026, 1, 1), 2)
+        second = _rows(202, date(2026, 1, 10), 3)
+    
+>       result = p_placar.montar_placar_real(first, [second])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:88: AttributeError
+_____________ test_periodos_sem_intersecao_ainda_geram_indicadores _____________
+
+    def test_periodos_sem_intersecao_ainda_geram_indicadores():
+        rows_a = _rows(101, date(2026, 1, 1))
+        rows_b = _rows(202, date(2026, 1, 10))
+    
+>       result = p_placar.montar_placar_real(rows_a, [rows_b])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:107: AttributeError
+________________ test_indicador_sem_carteira_e_none_com_motivo _________________
+
+    def test_indicador_sem_carteira_e_none_com_motivo():
+        rows = [
+            row for row in _rows(101, date(2026, 1, 1))
+            if row["carteira"] != "cdi"
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:125: AttributeError
+_______________________ test_lacunas_nao_sao_preenchidas _______________________
+
+    def test_lacunas_nao_sao_preenchidas():
+        rows = _rows(101, date(2026, 1, 1), 3)
+        rows = [
+            row for row in rows
+            if row["data"] != date(2026, 1, 2).isoformat()
+        ]
+    
+>       result = p_placar.montar_placar_real(rows, [])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:142: AttributeError
+_______________ test_saida_ordenada_por_group_id_e_marca_propria _______________
+
+    def test_saida_ordenada_por_group_id_e_marca_propria():
+>       result = p_placar.montar_placar_real(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            _rows(23651, date(2026, 1, 1)),
+            [_rows(300, date(2026, 1, 1)), _rows(200, date(2026, 1, 1))],
+        )
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:156: AttributeError
+__________ test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-3/test_loader_so_le_validas_e_pa0')
+
+    def test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia(tmp_path):
+>       assert p_placar.carregar_colecoes_locais(tmp_path / "nao-existe") == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:168: AttributeError
+__________ test_loader_rejeita_grupo_invalido_nao_incluido_em_validas __________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-3/test_loader_rejeita_grupo_inva0')
+
+    def test_loader_rejeita_grupo_invalido_nao_incluido_em_validas(tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        (validas / "group_id=101").mkdir()
+        (validas / "group_id=101" / "carteiras.json").write_text(
+            json.dumps(_rows(999, date(2026, 1, 1)), default=str)
+        )
+        (tmp_path / "bruto").mkdir()
+        (tmp_path / "bruto" / "group_id=23237.json").write_text("{}")
+    
+>       assert p_placar.carregar_colecoes_locais(validas) == ()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'carregar_colecoes_locais'
+
+tests/test_placar_real.py:187: AttributeError
+____________ test_entradas_nao_sao_mutadas_e_resultado_e_repetivel _____________
+
+    def test_entradas_nao_sao_mutadas_e_resultado_e_repetivel():
+        own = _rows(23651, date(2026, 1, 1))
+        peers = [_rows(101, date(2026, 1, 10))]
+        own_before, peers_before = json.dumps(own, default=str), json.dumps(peers, default=str)
+    
+>       first = p_placar.montar_placar_real(own, peers)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dashboard.p_placar' has no attribute 'montar_placar_real'
+
+tests/test_placar_real.py:195: AttributeError
+______________ test_app_mostra_periodos_aviso_e_ausencia_generica ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dd450aef5c0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-3/test_app_mostra_periodos_aviso0')
+
+    def test_app_mostra_periodos_aviso_e_ausencia_generica(monkeypatch, tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        group = validas / "group_id=101"
+        group.mkdir()
+        (group / "carteiras.json").write_text(
+            json.dumps(_rows(101, date(2026, 1, 10)), default=str)
+        )
+    
+        app = _app(monkeypatch, validas)
+    
+        assert not app.exception
+>       assert any("períodos são diferentes" in item.value for item in app.warning)
+E       assert False
+E        +  where False = any(<generator object test_app_mostra_periodos_aviso_e_ausencia_generica.<locals>.<genexpr> at 0x7dd42b9669b0>)
+
+tests/test_placar_real.py:215: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:26:55.965 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_______________ test_app_sem_validas_mostra_ausencia_sem_excecao _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dd42b946520>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-3/test_app_sem_validas_mostra_au0')
+
+    def test_app_sem_validas_mostra_ausencia_sem_excecao(monkeypatch, tmp_path):
+        app = _app(monkeypatch, tmp_path / "missing")
+    
+        assert not app.exception
+>       assert any("nenhuma coleção válida local disponível" in item.value for item in app.warning)
+E       assert False
+E        +  where False = any(<generator object test_app_sem_validas_mostra_ausencia_sem_excecao.<locals>.<genexpr> at 0x7dd42b966cf0>)
+
+tests/test_placar_real.py:225: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:27:13.493 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_placar_real.py::test_periodo_usa_janela_propria_por_colecao
+FAILED tests/test_placar_real.py::test_periodos_sem_intersecao_ainda_geram_indicadores
+FAILED tests/test_placar_real.py::test_indicador_sem_carteira_e_none_com_motivo
+FAILED tests/test_placar_real.py::test_lacunas_nao_sao_preenchidas - Attribut...
+FAILED tests/test_placar_real.py::test_saida_ordenada_por_group_id_e_marca_propria
+FAILED tests/test_placar_real.py::test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia
+FAILED tests/test_placar_real.py::test_loader_rejeita_grupo_invalido_nao_incluido_em_validas
+FAILED tests/test_placar_real.py::test_entradas_nao_sao_mutadas_e_resultado_e_repetivel
+FAILED tests/test_placar_real.py::test_app_mostra_periodos_aviso_e_ausencia_generica
+FAILED tests/test_placar_real.py::test_app_sem_validas_mostra_ausencia_sem_excecao
+======================== 10 failed, 1 passed in 19.81s =========================
+T26-class-fixture preparar_placar_sha256=af6be8d0f842954aa45e6cefb6c58a98485cc270eb874a7d407538ecbf626bd2
+T26-class-fixture formatar_indicadores_locais_sha256=ec266e1f0aec96e826493cefc8e715a501c49e07224b3bf5c5d0141552f86670
+T26-class-fixture wins= {'0': {'selado_sobre_cdi': (2, 3, datetime.date(2026, 1, 3)), 'cesta_raras_sobre_dolar': (2, 3, datetime.date(2026, 1, 3))}, '0.15': {'selado_sobre_cdi': (1, 3, datetime.date(2026, 1, 3)), 'cesta_raras_sobre_dolar': (2, 3, datetime.date(2026, 1, 3))}}
+T26-local-fixture preparar_placar_sha256=5a4b0e1a2ff1c0f73b734e3a0e857c9318b6dcf91a00fcf4279bc0b15225f39d
+T26-local-fixture formatar_indicadores_locais_sha256=e30340937c280a3ff0d2575974572111f13e1f341a90222e7fc6c215e9e575f9
+T26-local-fixture wins= {'0': {'selado_sobre_cdi': (1, 1, datetime.date(2026, 1, 3)), 'cesta_raras_sobre_dolar': (1, 1, datetime.date(2026, 1, 3))}, '0.15': {'selado_sobre_cdi': (0, 1, datetime.date(2026, 1, 3)), 'cesta_raras_sobre_dolar': (0, 1, datetime.date(2026, 1, 3))}}
+
+== T-43: testes de implementação ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 11 items
+
+tests/test_placar_real.py ....F...FF.                                    [100%]
+
+=================================== FAILURES ===================================
+_______________ test_saida_ordenada_por_group_id_e_marca_propria _______________
+
+    def test_saida_ordenada_por_group_id_e_marca_propria():
+        result = p_placar.montar_placar_real(
+            _rows(23651, date(2026, 1, 1)),
+            [
+                _collection(_rows(300, date(2026, 1, 1))),
+                _collection(_rows(200, date(2026, 1, 1))),
+            ],
+        )
+    
+>       assert [row["group_id"] for row in result["colecoes"]] == [200, 23651, 300]
+E       assert [200, 300, 23651] == [200, 23651, 300]
+E         
+E         At index 1 diff: 300 != 23651
+E         Use -v to get more diff
+
+tests/test_placar_real.py:175: AssertionError
+______________ test_app_mostra_periodos_aviso_e_ausencia_generica ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df90cd196e0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-4/test_app_mostra_periodos_aviso0')
+
+    def test_app_mostra_periodos_aviso_e_ausencia_generica(monkeypatch, tmp_path):
+        validas = tmp_path / "validas"
+        validas.mkdir()
+        group = validas / "group_id=101"
+        group.mkdir()
+        (group / "carteiras.json").write_text(
+            json.dumps(_rows(101, date(2026, 1, 10)), default=str)
+        )
+    
+        app = _app(monkeypatch, validas)
+    
+        assert not app.exception
+        assert any("períodos são diferentes" in item.value for item in app.warning)
+>       assert any("hipótese de apresentação, validação pendente" in item.value for item in app.caption)
+E       assert False
+E        +  where False = any(<generator object test_app_mostra_periodos_aviso_e_ausencia_generica.<locals>.<genexpr> at 0x7df90d729970>)
+
+tests/test_placar_real.py:240: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:30:01.043 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_______________ test_app_sem_validas_mostra_ausencia_sem_excecao _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7df8ec30de00>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-4/test_app_sem_validas_mostra_au0')
+
+    def test_app_sem_validas_mostra_ausencia_sem_excecao(monkeypatch, tmp_path):
+        app = _app(monkeypatch, tmp_path / "missing")
+    
+        assert not app.exception
+>       assert any("nenhuma coleção válida local disponível" in item.value for item in app.warning)
+E       assert False
+E        +  where False = any(<generator object test_app_sem_validas_mostra_ausencia_sem_excecao.<locals>.<genexpr> at 0x7df8edaff920>)
+
+tests/test_placar_real.py:249: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:30:02.576 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_placar_real.py::test_saida_ordenada_por_group_id_e_marca_propria
+FAILED tests/test_placar_real.py::test_app_mostra_periodos_aviso_e_ausencia_generica
+FAILED tests/test_placar_real.py::test_app_sem_validas_mostra_ausencia_sem_excecao
+========================= 3 failed, 8 passed in 4.05s ==========================
+
+== T-43: falha das duas expectativas antigas após a nova tela, antes de atualizá-las ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 2 items
+
+tests/test_class_leaderboard.py FF                                       [100%]
+
+=================================== FAILURES ===================================
+________ test_app_shows_local_collection_label_and_unavailable_warning _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bdd711a5220>
+
+    def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+>       assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
+E       assert False
+E        +  where False = any(<generator object test_app_shows_local_collection_label_and_unavailable_warning.<locals>.<genexpr> at 0x7bdd6d4f3510>)
+
+tests/test_class_leaderboard.py:422: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:30:47.236 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________________ test_app_renders_all_local_indicators _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bdd711a6190>
+
+    def test_app_renders_all_local_indicators(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+        metrics = {item.label: item.value for item in app.metric}
+        assert metrics["Selado venceu CDI — sem taxa"] == "1 / 1"
+        assert metrics["Cesta raras venceu dólar — sem taxa"] == "1 / 1"
+>       assert any("Menor perda máxima por carteira — sem taxa" == item.value for item in app.subheader)
+E       assert False
+E        +  where False = any(<generator object test_app_renders_all_local_indicators.<locals>.<genexpr> at 0x7bdd6d5ac040>)
+
+tests/test_class_leaderboard.py:437: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:30:49.012 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_shows_local_collection_label_and_unavailable_warning
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+============================== 2 failed in 3.00s ===============================
+
+== T-43: regressão direcionada e expectativas atualizadas ==
+............................F                                            [100%]
+=================================== FAILURES ===================================
+____________________ test_app_renders_all_local_indicators _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7eaaa6946e50>
+
+    def test_app_renders_all_local_indicators(monkeypatch):
+        app = _run_app_with_t25_fixture(monkeypatch)
+    
+        assert not app.exception
+        metrics = {item.label: item.value for item in app.metric}
+        assert metrics["Selado venceu CDI — sem taxa"] == "1 / 1"
+        assert metrics["Cesta raras venceu dólar — sem taxa"] == "1 / 1"
+        assert any("Menor perda máxima por carteira — sem taxa" == item.value for item in app.subheader)
+        assert metrics[
+            "Selado venceu CDI — com taxa de 15% (hipótese, validação pendente)"
+        ] == "0 / 1"
+        assert metrics[
+            "Cesta raras venceu dólar — com taxa de 15% (hipótese, validação pendente)"
+        ] == "0 / 1"
+        assert any("Menor perda máxima por carteira — com taxa de 15%" in item.value for item in app.subheader)
+        assert len(app.dataframe) >= 3
+        assert any(
+            "group_id=23651: período próprio 2026-01-01 a 2026-01-02"
+            in item.value
+            for item in app.caption
+        )
+        assert any("períodos são diferentes" in item.value for item in app.warning)
+>       assert any("Cobertura do placar local" == item.value for item in app.subheader)
+E       assert False
+E        +  where False = any(<generator object test_app_renders_all_local_indicators.<locals>.<genexpr> at 0x7eaaa697ce10>)
+
+tests/test_class_leaderboard.py:459: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-05 22:31:09.423 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_class_leaderboard.py::test_app_renders_all_local_indicators
+1 failed, 28 passed in 4.98s
+
+== T-43: regressão direcionada corrigida ==
+.............................                                            [100%]
+29 passed in 4.91s
+2026-12-05 22:31:41.218 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+Silver lida somente de: data_local/silver
+Arquivos normalizados lidos:
+  data_local/turma/carteira/validas/group_id=23473/carteiras.json
+  data_local/turma/carteira/validas/group_id=24073/carteiras.json
+  data_local/turma/carteira/validas/group_id=24269/carteiras.json
+  data_local/turma/carteira/validas/group_id=24325/carteiras.json
+  data_local/turma/carteira/validas/group_id=24380/carteiras.json
+  data_local/turma/carteira/validas/group_id=24541/carteiras.json
+  data_local/turma/carteira/validas/group_id=24688/carteiras.json
+Coleções válidas carregadas: 7
+Coleções inválidas ignoradas (contagem, sem ids): 0
+group_id=23473 (turma): 2026-12-02 a 2026-12-02, 1 dias observados
+group_id=23651 (própria): 2026-10-31 a 2026-12-02, 28 dias observados
+group_id=24073 (turma): 2026-12-02 a 2026-12-05, 4 dias observados
+  indicador ausente (0, selado_sobre_cdi): sem datas com valores não nulos comparáveis
+  indicador ausente (0, cesta_raras_sobre_dolar): sem datas com valores não nulos comparáveis
+  indicador ausente (0, perda máxima selado): sem valores não nulos
+  indicador ausente (0, perda máxima cesta_raras): sem valores não nulos
+  indicador ausente (0, perda máxima propria): sem valores não nulos
+  indicador ausente (0.15, selado_sobre_cdi): sem datas com valores não nulos comparáveis
+  indicador ausente (0.15, cesta_raras_sobre_dolar): sem datas com valores não nulos comparáveis
+  indicador ausente (0.15, perda máxima dolar): sem valores não nulos
+  indicador ausente (0.15, perda máxima cdi): sem valores não nulos
+group_id=24269 (turma): 2026-11-03 a 2026-12-01, 29 dias observados
+  indicador ausente (0, selado_sobre_cdi): sem datas com valores não nulos comparáveis
+  indicador ausente (0, cesta_raras_sobre_dolar): sem datas com valores não nulos comparáveis
+  indicador ausente (0, perda máxima selado): sem valores não nulos
+  indicador ausente (0, perda máxima cesta_raras): sem valores não nulos
+  indicador ausente (0, perda máxima propria): sem valores não nulos
+  indicador ausente (0.15, selado_sobre_cdi): sem datas com valores não nulos comparáveis
+  indicador ausente (0.15, cesta_raras_sobre_dolar): sem datas com valores não nulos comparáveis
+  indicador ausente (0.15, perda máxima dolar): sem valores não nulos
+  indicador ausente (0.15, perda máxima cdi): sem valores não nulos
+group_id=24325 (turma): 2026-11-17 a 2026-12-04, 18 dias observados
+group_id=24380 (turma): 2026-11-17 a 2026-11-27, 11 dias observados
+  indicador ausente (0, selado_sobre_cdi): sem datas com valores não nulos comparáveis
+  indicador ausente (0, cesta_raras_sobre_dolar): sem datas com valores não nulos comparáveis
+  indicador ausente (0, perda máxima selado): sem valores não nulos
+  indicador ausente (0, perda máxima cesta_raras): sem valores não nulos
+  indicador ausente (0, perda máxima propria): sem valores não nulos
+  indicador ausente (0.15, selado_sobre_cdi): sem datas com valores não nulos comparáveis
+  indicador ausente (0.15, cesta_raras_sobre_dolar): sem datas com valores não nulos comparáveis
+  indicador ausente (0.15, perda máxima dolar): sem valores não nulos
+  indicador ausente (0.15, perda máxima cdi): sem valores não nulos
+group_id=24541 (turma): 2026-11-14 a 2026-12-04, 21 dias observados
+  indicador ausente (0, selado_sobre_cdi): sem datas com valores não nulos comparáveis
+  indicador ausente (0, cesta_raras_sobre_dolar): sem datas com valores não nulos comparáveis
+  indicador ausente (0, perda máxima selado): sem valores não nulos
+  indicador ausente (0, perda máxima cesta_raras): sem valores não nulos
+  indicador ausente (0, perda máxima propria): sem valores não nulos
+  indicador ausente (0, perda máxima dolar): sem valores não nulos
+  indicador ausente (0, perda máxima cdi): sem valores não nulos
+group_id=24688 (turma): 2026-11-26 a 2026-12-05, 10 dias observados
+AppTest sobre dados locais: sem exceções; dataframes: 17 avisos: 1
+MUTATION 1: baseline PASS — período comum global substitui períodos próprios
+MUTATION 1: KILLED — período comum global substitui períodos próprios; 1 failed in 0.67s
+   FAILED tests/test_placar_real.py::test_periodo_usa_janela_propria_por_colecao
+MUTATION 2: baseline PASS — indicador ausente vira zero
+MUTATION 2: KILLED — indicador ausente vira zero; 1 failed in 0.97s
+   FAILED tests/test_placar_real.py::test_indicador_sem_carteira_e_none_com_motivo
+MUTATION 3: baseline PASS — retira período próprio e aviso de períodos
+MUTATION 3: KILLED — retira período próprio e aviso de períodos; 2 failed in 1.44s
+   FAILED tests/test_placar_real.py::test_periodo_usa_janela_propria_por_colecao
+   FAILED tests/test_placar_real.py::test_app_mostra_periodos_aviso_e_ausencia_generica
+MUTATION 4: baseline PASS — inclui coleção T-42 inválida encontrada fora de validas/
+MUTATION 4: KILLED — inclui coleção T-42 inválida encontrada fora de validas/; 1 failed in 0.78s
+   FAILED tests/test_placar_real.py::test_loader_rejeita_grupo_invalido_nao_incluido_em_validas
+Mutation campaign: all four killed; each had a passing baseline for the same selector(s).
+T26-class-fixture preparar_placar_sha256=af6be8d0f842954aa45e6cefb6c58a98485cc270eb874a7d407538ecbf626bd2
+T26-class-fixture formatar_indicadores_locais_sha256=ec266e1f0aec96e826493cefc8e715a501c49e07224b3bf5c5d0141552f86670
+T26-class-fixture identical_to_pre-change= True
+T26-local-fixture preparar_placar_sha256=5a4b0e1a2ff1c0f73b734e3a0e857c9318b6dcf91a00fcf4279bc0b15225f39d
+T26-local-fixture formatar_indicadores_locais_sha256=e30340937c280a3ff0d2575974572111f13e1f341a90222e7fc6c215e9e575f9
+T26-local-fixture identical_to_pre-change= True
+T-26 existing outputs unchanged for both synthetic fixtures.
+
+== T-43: py_compile ==
+py_compile: PASS
+
+== T-43: suíte completa projeto_final ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 409 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 13%]
+tests/test_collection_comparison.py .............                        [ 16%]
+tests/test_collector.py ....................                             [ 21%]
+tests/test_dashboard_graficos.py ................                        [ 25%]
+tests/test_dashboard_q1.py ..............                                [ 28%]
+tests/test_dashboard_q2.py .........                                     [ 30%]
+tests/test_dashboard_q3.py ..........                                    [ 33%]
+tests/test_dashboard_q4.py ...........                                   [ 35%]
+tests/test_dashboard_q5.py .................                             [ 40%]
+tests/test_decomposition.py .........                                    [ 42%]
+tests/test_fx_asof.py .....                                              [ 43%]
+tests/test_gold_schema.py ........                                       [ 45%]
+tests/test_pipeline.py ...........                                       [ 48%]
+tests/test_placar_real.py ...........                                    [ 50%]
+tests/test_portfolio_dashboard.py .............                          [ 54%]
+tests/test_portfolio_returns.py .................                        [ 58%]
+tests/test_portfolio_selection.py .............................          [ 65%]
+tests/test_prefix_isolation.py .......                                   [ 66%]
+tests/test_ptax_backfill.py .......                                      [ 68%]
+tests/test_rare_basket_stability.py ....                                 [ 69%]
+tests/test_retroactive_load.py .......                                   [ 71%]
+tests/test_return_risk_metrics.py ........................               [ 77%]
+tests/test_s3_timeouts.py ..                                             [ 77%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 80%]
+tests/test_secrets_not_versioned.py .....F....                           [ 82%]
+tests/test_silver.py ...............................                     [ 90%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 94%]
+tests/test_tcgcsv_limits.py .                                            [ 94%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+=================================== FAILURES ===================================
+________________ test_tracked_text_files_contain_no_credentials ________________
+
+    def test_tracked_text_files_contain_no_credentials() -> None:
+        for path, text in _tracked_text_files():
+>           assert not _contains_secret(text, suffix=path.suffix), f"possível credencial em arquivo rastreado: {path.relative_to(ROOT.parent)}"
+E           AssertionError: possível credencial em arquivo rastreado: projeto_final/src/carteiras_turma.py
+E           assert not True
+E            +  where True = _contains_secret('"""Leitura somente leitura das carteiras compartilhadas da turma."""\nfrom __future__ import annotations\n\nimport ar...OCAL)\n    print(_serializar(resultado))\n    return 0\n\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n', suffix='.py')
+E            +    where '.py' = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/src/carteiras_turma.py').suffix
+
+tests/test_secrets_not_versioned.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_secrets_not_versioned.py::test_tracked_text_files_contain_no_credentials
+======================== 1 failed, 408 passed in 36.09s ========================
+
+== Diff autorizado: duas expectativas de tela legadas ==
+diff --git a/projeto_final/tests/test_class_leaderboard.py b/projeto_final/tests/test_class_leaderboard.py
+index 6e5293a..3fd1a43 100644
+--- a/projeto_final/tests/test_class_leaderboard.py
++++ b/projeto_final/tests/test_class_leaderboard.py
+@@ -419,10 +419,17 @@ def test_app_shows_local_collection_label_and_unavailable_warning(monkeypatch):
+     app = _run_app_with_t25_fixture(monkeypatch)
+ 
+     assert not app.exception
+-    assert any("placar da turma indisponível localmente" in item.value for item in app.warning)
++    assert any("períodos são diferentes" in item.value for item in app.warning)
++    assert not any(
++        "placar da turma indisponível localmente" in item.value
++        for item in app.warning
++    )
++    assert any(
++        "coleções inválidas ou ausentes não participam" in item.value.lower()
++        for item in app.caption
++    )
+     assert any(
+-        "1 coleção local: não é o placar da turma; as demais coleções exigem "
+-        "leitura do bucket, desabilitada" in item.value
++        "período próprio" in item.value
+         for item in app.caption
+     )
+ 
+@@ -443,5 +450,10 @@ def test_app_renders_all_local_indicators(monkeypatch):
+     ] == "0 / 1"
+     assert any("Menor perda máxima por carteira — com taxa de 15%" in item.value for item in app.subheader)
+     assert len(app.dataframe) >= 3
+-    assert any("Período comum local: 2026-01-01 a 2026-01-02" in item.value for item in app.caption)
++    assert any(
++        "group_id=23651: período próprio 2026-01-01 a 2026-01-02"
++        in item.value
++        for item in app.caption
++    )
++    assert any("períodos são diferentes" in item.value for item in app.warning)
+     assert any("Cobertura do placar local" == item.value for item in app.subheader)
+
+== Verificação do teste de credenciais preexistente ==
+src/carteiras_turma.py e tests/test_secrets_not_versioned.py sem alterações nesta tarefa.
+
+== T-43: regressão final direcionada ==
+.............................                                            [100%]
+29 passed in 4.82s
+
+== Implementação e rastreabilidade dos testes ==
+
+Arquivos autorizados alterados/criados: `dashboard/p_placar.py` (somente funções novas após as funções T-26), `dashboard/app_placar.py`, `tests/test_class_leaderboard.py` (somente asserções de duas telas legadas) e `tests/test_placar_real.py` (novo). Nenhum arquivo de `src/`, requirements, ADR ou specs foi alterado. O carregador lê exclusivamente `validas/group_id=*/carteiras.json`, normaliza às seis colunas RF-13, rejeita coleção com contrato inválido e não percorre `bruto/`. A agregação chama `preparar_placar` separadamente para cada group_id e conserva datas observadas sem preenchimento.
+
+A primeira execução pré-implementação teve erros do harness AppTest (escopo de variáveis no script gerado); o harness foi corrigido antes da baseline final. A execução final pré-código, registrada acima, mostrou 10 falhas de funcionalidade/UI por APIs ausentes ou texto antigo e 1 teste passando. Após a tela nova, os dois testes de tela legados falharam pelas expectativas explicitamente obsoletas; a saída real aparece acima e o diff permitido está reproduzido na seção `Diff autorizado`.
+
+O que faria cada teste novo falhar:
+- `test_periodo_usa_janela_propria_por_colecao`: substituir os extremos da coleção pela interseção global ou perder o número de datas observadas.
+- `test_periodos_sem_intersecao_ainda_geram_indicadores`: voltar a exigir interseção entre coleções para calcular indicadores.
+- `test_indicador_sem_carteira_e_none_com_motivo`: transformar indicador indisponível em zero ou retirar o motivo da carteira faltante.
+- `test_lacunas_nao_sao_preenchidas`: interpolar/inserir a data ausente ou contar dias de calendário como dias observados.
+- `test_saida_ordenada_por_group_id_e_marca_propria`: remover ordenação numérica ou deixar de marcar group_id 23651 como próprio.
+- `test_loader_so_le_validas_e_pasta_ausente_ou_vazia_e_vazia`: lançar exceção para pasta ausente/vazia ou começar a ler arquivo sob `bruto/`.
+- `test_loader_rejeita_grupo_invalido_nao_incluido_em_validas`: aceitar divergência entre group_id do diretório e das linhas, ou adicionar ao placar conteúdo que está fora de `validas/` (fixture sintética do grupo inválido T-42).
+- `test_entradas_nao_sao_mutadas_e_resultado_e_repetivel`: ordenar/editar as entradas in-place ou introduzir resultado não determinístico.
+- `test_app_mostra_periodos_aviso_e_ausencia_generica`: retirar o aviso de períodos diferentes, a marca de hipótese, o período visível ou o aviso genérico de exclusão.
+- `test_app_sem_validas_mostra_ausencia_sem_excecao`: lançar exceção ou esconder a mensagem quando `validas/` não existe.
+- `test_app_nao_cria_cliente_s3`: criar cliente boto3/S3 durante a execução local.
+
+Os testes T-26 de preparação e indicadores existentes foram comparados antes/depois por SHA-256 das estruturas completas, com duas fixtures. Os fingerprints e os indicadores de vitórias estão registrados acima; ambos os pares permaneceram idênticos. `tests/test_class_leaderboard.py` preserva todos os testes de lógica; apenas as asserções dos dois testes de tela indicados no diff foram atualizadas para período próprio e aviso de comparabilidade.
+
+== Conferência real local (sem valores de carteira) ==
+
+A tela foi executada por AppTest com os dados locais: sem exceções, 17 dataframes e um aviso. Foram lidos somente `data_local/silver/` e os sete JSON listados acima sob `data_local/turma/carteira/validas/`. Há sete coleções da turma válidas; a carteira própria 23651 também foi calculada da silver local. O intervalo/dias observados e todos os indicadores ausentes com seus motivos foram impressos na saída da conferência real acima, sem valores de carteira. As ausências são mostradas como ausentes, nunca como zero; dias não observados não são preenchidos. As coleções inválidas ou ausentes não são identificadas por group_id, conforme solicitado.
+
+== Perguntas abertas ==
+
+1. `specs/tasks.md`/ADR-014 ainda mencionam período comum, divergente desta apresentação por período próprio. A atualização documental fica fora desta tarefa e deve ser decidida em ADR.
+2. Ranking entre coleções com períodos diferentes segue sem implementação; permanece pergunta para ADR.
+3. A tela só conhece `validas/` e a carteira própria. A origem de uma listagem de ids inválidos não foi adicionada; a mensagem é genérica como decidido.
+
+Mensagens de commit sugeridas (não executadas):
+- `feat(T-43): placar real local por coleção [RF-12]` — código e testes.
+- `docs(T-43): evidência do placar real [RF-13]` — evidência.
+
+== T-43: regressão final após explicitar fixture inválida T-42 ==
+.............................                                            [100%]
+29 passed in 4.94s
+common-period: same-selector baseline PASS
+common-period: KILLED; test_periodo_usa_janela_propria_por_colecao
+missing-is-zero: same-selector baseline PASS
+missing-is-zero: KILLED; test_indicador_sem_carteira_e_none_com_motivo
+remove-period-and-warning: same-selector baseline PASS
+remove-period-and-warning: KILLED; test_periodo_usa_janela_propria_por_colecao, test_app_mostra_periodos_aviso_e_ausencia_generica
+include-T42-invalid: same-selector baseline PASS
+include-T42-invalid: KILLED; test_loader_rejeita_grupo_invalido_nao_incluido_em_validas
+Final mutation recheck: all four killed after their same-selector passing baselines.
+
+== T-43: py_compile final ==
+py_compile: PASS
+
+== T-43: suíte completa final projeto_final ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 409 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 13%]
+tests/test_collection_comparison.py .............                        [ 16%]
+tests/test_collector.py ....................                             [ 21%]
+tests/test_dashboard_graficos.py ................                        [ 25%]
+tests/test_dashboard_q1.py ..............                                [ 28%]
+tests/test_dashboard_q2.py .........                                     [ 30%]
+tests/test_dashboard_q3.py ..........                                    [ 33%]
+tests/test_dashboard_q4.py ...........                                   [ 35%]
+tests/test_dashboard_q5.py .................                             [ 40%]
+tests/test_decomposition.py .........                                    [ 42%]
+tests/test_fx_asof.py .....                                              [ 43%]
+tests/test_gold_schema.py ........                                       [ 45%]
+tests/test_pipeline.py ...........                                       [ 48%]
+tests/test_placar_real.py ...........                                    [ 50%]
+tests/test_portfolio_dashboard.py .............                          [ 54%]
+tests/test_portfolio_returns.py .................                        [ 58%]
+tests/test_portfolio_selection.py .............................          [ 65%]
+tests/test_prefix_isolation.py .......                                   [ 66%]
+tests/test_ptax_backfill.py .......                                      [ 68%]
+tests/test_rare_basket_stability.py ....                                 [ 69%]
+tests/test_retroactive_load.py .......                                   [ 71%]
+tests/test_return_risk_metrics.py ........................               [ 77%]
+tests/test_s3_timeouts.py ..                                             [ 77%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 80%]
+tests/test_secrets_not_versioned.py .....F....                           [ 82%]
+tests/test_silver.py ...............................                     [ 90%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 94%]
+tests/test_tcgcsv_limits.py .                                            [ 94%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+=================================== FAILURES ===================================
+________________ test_tracked_text_files_contain_no_credentials ________________
+
+    def test_tracked_text_files_contain_no_credentials() -> None:
+        for path, text in _tracked_text_files():
+>           assert not _contains_secret(text, suffix=path.suffix), f"possível credencial em arquivo rastreado: {path.relative_to(ROOT.parent)}"
+E           AssertionError: possível credencial em arquivo rastreado: projeto_final/src/carteiras_turma.py
+E           assert not True
+E            +  where True = _contains_secret('"""Leitura somente leitura das carteiras compartilhadas da turma."""\nfrom __future__ import annotations\n\nimport ar...OCAL)\n    print(_serializar(resultado))\n    return 0\n\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n', suffix='.py')
+E            +    where '.py' = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/src/carteiras_turma.py').suffix
+
+tests/test_secrets_not_versioned.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_secrets_not_versioned.py::test_tracked_text_files_contain_no_credentials
+======================== 1 failed, 408 passed in 26.22s ========================
+
+== T-43: verificação de whitespace/diff ==
+git diff --check: PASS
+
+== T-43: estado final do worktree ==
+ M dashboard/app_placar.py
+ M dashboard/p_placar.py
+ M tests/test_class_leaderboard.py
+?? ../aula_05_dimensional/aula_05_dimensional/
+?? docs/adr/ADR-014-perguntas-abertas-consolidadas.md
+?? docs/evidencias/T-43_placar_real.txt
+?? tests/test_placar_real.py
+
+== Fechamento de validação ==
+
+`py_compile` final: PASS. `git diff --check`: PASS. Testes direcionados finais: 29 passed. A suíte completa coletou 409 testes: 408 passed, 1 failed. O único erro é `tests/test_secrets_not_versioned.py::test_tracked_text_files_contain_no_credentials`, que identifica `projeto_final/src/carteiras_turma.py`; ambos esses arquivos estão sem alterações nesta tarefa. Não alterei nem contornei esse teste fora do escopo autorizado. Portanto a execução final da suíte não está totalmente verde; não afirmo que os 398 testes de baseline tenham passado nesta execução.
+
+Comando para abrir a tela (a partir de `projeto_final`): `python -m streamlit run dashboard/app_placar.py`. Nenhum servidor foi iniciado/deixado rodando nesta tarefa; a conferência usou AppTest. A captura de tela fica a cargo do aluno. Não houve acesso ao bucket nem leitura de `.env`.
