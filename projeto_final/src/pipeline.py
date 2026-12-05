@@ -17,8 +17,16 @@ RAW_PREFIXES = (
     f"raw/bcb_ptax/group_id={GROUP_ID}/",
     f"raw/bcb_cdi/group_id={GROUP_ID}/",
 )
-DERIVED_PREFIXES = (
-    f"silver/group_id={GROUP_ID}/",
+SILVER_TABLES = (
+    "colecao",
+    "produto",
+    "preco_diario",
+    "cambio_diario",
+    "cdi_diario",
+)
+DERIVED_PREFIXES = tuple(
+    f"silver/{table}/group_id={GROUP_ID}/" for table in SILVER_TABLES
+) + (
     f"gold/group_id={GROUP_ID}/",
 )
 JANELA_LACUNAS = (
@@ -117,16 +125,35 @@ class _S3RawLake:
 
 def validar_chave_destino_s3(key: str) -> None:
     """Recusa destinos fora das camadas derivadas da coleção própria."""
+    if not isinstance(key, str):
+        raise PipelineError(f"chave de destino S3 inválida: {key}")
     parts = key.split("/")
     if (
         not key
         or key.startswith("/")
         or "\\" in key
-        or len(parts) < 3
-        or parts[0] not in ("silver", "gold")
-        or parts[1] != f"group_id={GROUP_ID}"
         or any(part in ("", ".", "..") for part in parts)
     ):
+        raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
+    own_group = f"group_id={GROUP_ID}"
+    if parts[0] == "silver":
+        valid = (
+            len(parts) >= 4
+            and parts[1] in SILVER_TABLES
+            and parts[2] == own_group
+        )
+    elif parts[0] == "gold":
+        _, gold = _load_stages()
+        gold_tables = tuple(gold.SCHEMAS)
+        valid = (
+            len(parts) == 3
+            and parts[1] == own_group
+            and parts[2].endswith(".parquet")
+            and parts[2][: -len(".parquet")] in gold_tables
+        )
+    else:
+        valid = False
+    if not valid:
         raise PipelineError(f"chave de destino S3 fora do prefixo próprio: {key}")
 
 

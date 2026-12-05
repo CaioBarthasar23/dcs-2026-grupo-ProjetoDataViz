@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 from io import BytesIO
+import json
 import pytest
 from botocore.exceptions import ClientError
 
@@ -10,8 +11,11 @@ from src import collector, gold, pipeline, silver
 
 GROUP_ID = 23651
 RAW_PREFIX = f"raw/tcgplayer/group_id={GROUP_ID}/"
-SILVER_KEY = f"silver/group_id={GROUP_ID}/test.parquet"
-GOLD_KEY = f"gold/group_id={GROUP_ID}/test.parquet"
+SILVER_KEY = (
+    f"silver/preco_diario/group_id={GROUP_ID}/"
+    "data=2026-11-01/preco.parquet"
+)
+GOLD_KEY = f"gold/group_id={GROUP_ID}/fato_preco_diario.parquet"
 
 
 class _FakeS3Client:
@@ -160,10 +164,8 @@ def test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes(
 
     assert set(report.particoes_previstas) == {SILVER_KEY, GOLD_KEY}
     assert all(
-        key.startswith(f"{layer}/group_id={GROUP_ID}/")
+        any(key.startswith(prefix) for prefix in pipeline.DERIVED_PREFIXES)
         for key in report.particoes_previstas
-        for layer in ("silver", "gold")
-        if key.startswith(f"{layer}/")
     )
     assert not s3.client.put_keys
 
@@ -186,7 +188,7 @@ def test_s3_does_not_plan_or_write_quarantine(monkeypatch):
     "unsafe_key",
     [
         f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/forbidden.json",
-        "silver/group_id=99999/test.parquet",
+        f"silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
     ],
 )
 def test_unsafe_destination_key_is_rejected_before_any_write(monkeypatch, unsafe_key):
@@ -359,3 +361,153 @@ def test_cli_rejects_local_source_with_s3_destination(tmp_path, monkeypatch, cap
 
     assert (result, len(get_s3_calls), s3.client.put_keys) == (1, 0, [])
     assert "destino S3 exige fonte S3" in stderr
+
+
+def test_real_silver_path_is_accepted():
+    assert pipeline.validar_chave_destino_s3(SILVER_KEY) is None
+
+
+def test_real_gold_path_is_accepted():
+    assert pipeline.validar_chave_destino_s3(GOLD_KEY) is None
+
+
+def test_old_silver_layout_is_rejected():
+    with pytest.raises(pipeline.PipelineError):
+        pipeline.validar_chave_destino_s3(
+            f"silver/group_id={GROUP_ID}/x.parquet"
+        )
+
+
+def test_unknown_silver_table_is_rejected():
+    with pytest.raises(pipeline.PipelineError):
+        pipeline.validar_chave_destino_s3(
+            f"silver/tabela_desconhecida/group_id={GROUP_ID}/x.parquet"
+        )
+
+
+def test_unknown_gold_table_is_rejected():
+    with pytest.raises(pipeline.PipelineError):
+        pipeline.validar_chave_destino_s3(
+            f"gold/group_id={GROUP_ID}/tabela_desconhecida.parquet"
+        )
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        f"silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
+        f"gold/group_id=99999/fato_preco_diario.parquet",
+        f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/prices.json",
+        f"quarentena/produto/group_id={GROUP_ID}/x.jsonl",
+        f"silver/preco_diario/group_id={GROUP_ID}/../x.parquet",
+        f"silver/preco_diario/group_id={GROUP_ID}/./x.parquet",
+        f"/silver/preco_diario/group_id={GROUP_ID}/x.parquet",
+        f"silver\\preco_diario\\group_id={GROUP_ID}\\x.parquet",
+    ],
+)
+def test_foreign_or_malformed_destination_keys_are_rejected(key):
+    with pytest.raises(pipeline.PipelineError):
+        pipeline.validar_chave_destino_s3(key)
+
+
+def test_s3_destination_listing_uses_only_table_scoped_prefixes():
+    s3 = _FakeS3Storage({SILVER_KEY: b"silver", GOLD_KEY: b"gold"})
+
+    found = pipeline._s3_derived_keys(s3)
+    prefixes = [call[2] for call in s3.client.calls if call[0] == "list"]
+
+    assert found == {SILVER_KEY, GOLD_KEY}
+    assert prefixes == list(pipeline.DERIVED_PREFIXES)
+    assert "silver/" not in prefixes
+    assert "gold/" not in prefixes
+    assert len(prefixes) == len(pipeline.SILVER_TABLES) + 1
+
+
+def test_real_silver_and_gold_build_outputs_match_s3_key_contract(tmp_path):
+    day = "2026-11-02"
+
+    def write_json(key, payload):
+        path = tmp_path / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload))
+
+    write_json(
+        f"raw/tcgplayer/group_id={GROUP_ID}/data={day}/products.json",
+        {
+            "success": True,
+            "errors": [],
+            "results": [
+                {
+                    "productId": 1,
+                    "name": "Synthetic Test Card",
+                    "groupId": GROUP_ID,
+                    "imageUrl": "https://example.invalid/card.jpg",
+                    "url": "https://example.invalid/card",
+                    "extendedData": [
+                        {"name": "Rarity", "displayName": "Rarity", "value": "Rare"},
+                        {"name": "Number", "displayName": "Number", "value": "001/100"},
+                    ],
+                }
+            ],
+        },
+    )
+    write_json(
+        f"raw/tcgplayer/group_id={GROUP_ID}/data={day}/prices.json",
+        {
+            "success": True,
+            "errors": [],
+            "results": [
+                {
+                    "productId": 1,
+                    "lowPrice": 1.0,
+                    "midPrice": 1.2,
+                    "highPrice": 2.0,
+                    "marketPrice": 1.5,
+                    "directLowPrice": None,
+                    "subTypeName": "Normal",
+                }
+            ],
+        },
+    )
+    write_json(
+        f"raw/bcb_ptax/group_id={GROUP_ID}/data={day}/cotacao.json",
+        {
+            "value": [
+                {
+                    "tipoBoletim": "Fechamento PTAX",
+                    "dataHoraCotacao": f"{day} 13:00:00",
+                    "cotacaoCompra": 5.0,
+                    "cotacaoVenda": 5.1,
+                }
+            ]
+        },
+    )
+    write_json(
+        f"raw/bcb_cdi/group_id={GROUP_ID}/data={day}/cdi.json",
+        [{"data": "02/11/2026", "valor": "0,05"}],
+    )
+
+    lake = silver.LocalLake(tmp_path)
+    silver.rebuild(lake, lake, group_id=GROUP_ID)
+    gold.build(lake, lake, group_id=GROUP_ID)
+
+    produced = {
+        path.relative_to(tmp_path).as_posix()
+        for path in tmp_path.rglob("*")
+        if path.is_file()
+        and path.relative_to(tmp_path).parts[0] in {"silver", "gold", "quarentena"}
+    }
+    derived = {key for key in produced if not key.startswith("quarentena/")}
+    silver_keys = {key for key in derived if key.startswith("silver/")}
+    gold_keys = {key for key in derived if key.startswith("gold/")}
+
+    assert {key.split("/")[1] for key in silver_keys} == set(pipeline.SILVER_TABLES)
+    assert {
+        key.rsplit("/", 1)[-1].removesuffix(".parquet") for key in gold_keys
+    } == set(gold.SCHEMAS)
+    assert any("/data=" in key for key in silver_keys)
+    assert all(pipeline.validar_chave_destino_s3(key) is None for key in derived)
+    assert all(
+        any(key.startswith(prefix) for prefix in pipeline.DERIVED_PREFIXES)
+        for key in derived
+    )
