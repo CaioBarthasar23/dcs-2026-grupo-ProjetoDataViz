@@ -315,3 +315,22 @@ Dias sem preço já observados (23, 24, 26, 27 e 30/11) não são recuperados po
 ........................................................................ [ 84%]
 .........................................                                [100%]
 257 passed in 8.79s
+
+== Validação em execuções reais do coleta-diaria (05/12/2026) ==
+
+Origem: capturas do passo "Coletar" das execuções #97, #98, #99 e #94 da aba Actions
+(os horários dos logs estão em UTC; Brasília = UTC-3). Regra testada: ADR-013.
+
+| Execução | Início (Brasília) | Horário do log (UTC) | Regra | Resultado no log |
+|---|---|---|---|---|
+| #97 | 05/12, 00h43 | 2026-12-05 03:43:45 | 00h00-05h59 atribui ao dia anterior | data=2026-12-04: products, prices, cotacao e cdi "ja existia" |
+| #98 | 05/12, 01h33 | 2026-12-05 04:33:33 | 00h00-05h59 atribui ao dia anterior | data=2026-12-04: products, prices, cotacao e cdi "ja existia" |
+| #99 | 05/12, 06h40 | 2026-12-05 09:41:08 | 06h00-17h59: preço ignorado; PTAX e CDI na data atual | data=2026-12-05: products e prices "ignorado: TCGCSV atualiza ~17h BRT, rode depois das 18h"; cotacao "ignorado: fechamento ainda nao publicado"; cdi "gravado" |
+| #94 | 04/12, 08h35 | 2026-12-04 11:35:39 | 06h00-17h59: preço ignorado; PTAX e CDI na data atual | data=2026-12-04: products e prices "ignorado"; cotacao "ignorado: fechamento ainda nao publicado"; cdi "ja existia" |
+
+Conclusões:
+- As duas execuções de madrugada (#97 e #98) usaram a data do dia anterior (2026-12-04) e não criaram nenhuma chave de preço com a data do dia (2026-12-05).
+- As execuções entre 06h00 e 17h59 (#99 e #94) ignoraram os preços e não gravaram preço com a data atual; o CDI foi gravado ou já existia na data atual, como o ADR-013 define.
+- Limite desta validação: nas duas execuções de madrugada o dia anterior já estava gravado (coleta manual de 04/12 às 19h11, execução #95), então o log mostra "ja existia" e não "gravado". A atribuição da data está provada; a gravação efetiva de um dia ainda ausente na madrugada não foi observada em execução real e continua coberta apenas pelos testes e pela simulação desta evidência (acima).
+- A cadência diária de atualização da fonte (TCGCSV ~17h BRT) continua hipótese, validação pendente.
+- Capturas: T-39_captura_run97.png, T-39_captura_run98.png, T-39_captura_run99.png, T-39_captura_run94.png (nesta pasta).
