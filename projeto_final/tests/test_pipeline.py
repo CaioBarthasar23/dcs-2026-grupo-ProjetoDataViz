@@ -182,9 +182,9 @@ def test_rebuild_is_idempotent(tmp_path):
     assert first == second
 
 
-def test_s3_destination_is_rejected_before_io(tmp_path):
+def test_s3_destination_requires_explicit_confirmation_before_io(tmp_path):
     root = tmp_path / "destination"
-    with pytest.raises(pipeline.PipelineError, match="S3|s3"):
+    with pytest.raises(pipeline.PipelineError, match="confirmação"):
         pipeline.run_pipeline(root, destino="s3", gravar=True)
 
     assert not root.exists()
