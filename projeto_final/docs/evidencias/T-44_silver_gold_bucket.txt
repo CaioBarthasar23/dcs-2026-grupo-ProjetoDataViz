@@ -1,0 +1,893 @@
+== T-44: baseline e commit informado ==
+0ce3ea8 docs(T-44): incluir a tarefa de silver e gold no bucket e alinhar a T-43
+?? ../aula_05_dimensional/aula_05_dimensional/
+?? docs/evidencias/T-44_silver_gold_bucket.txt
+
+== T-44: suíte baseline antes dos testes novos ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 409 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 13%]
+tests/test_collection_comparison.py .............                        [ 16%]
+tests/test_collector.py ....................                             [ 21%]
+tests/test_dashboard_graficos.py ................                        [ 25%]
+tests/test_dashboard_q1.py ..............                                [ 28%]
+tests/test_dashboard_q2.py .........                                     [ 30%]
+tests/test_dashboard_q3.py ..........                                    [ 33%]
+tests/test_dashboard_q4.py ...........                                   [ 35%]
+tests/test_dashboard_q5.py .................                             [ 40%]
+tests/test_decomposition.py .........                                    [ 42%]
+tests/test_fx_asof.py .....                                              [ 43%]
+tests/test_gold_schema.py ........                                       [ 45%]
+tests/test_pipeline.py ...........                                       [ 48%]
+tests/test_placar_real.py ...........                                    [ 50%]
+tests/test_portfolio_dashboard.py .............                          [ 54%]
+tests/test_portfolio_returns.py .................                        [ 58%]
+tests/test_portfolio_selection.py .............................          [ 65%]
+tests/test_prefix_isolation.py .......                                   [ 66%]
+tests/test_ptax_backfill.py .......                                      [ 68%]
+tests/test_rare_basket_stability.py ....                                 [ 69%]
+tests/test_retroactive_load.py .......                                   [ 71%]
+tests/test_return_risk_metrics.py ........................               [ 77%]
+tests/test_s3_timeouts.py ..                                             [ 77%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 80%]
+tests/test_secrets_not_versioned.py ..........                           [ 82%]
+tests/test_silver.py ...............................                     [ 90%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 94%]
+tests/test_tcgcsv_limits.py .                                            [ 94%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 409 passed in 28.66s =============================
+
+== Testes T-44 antes do código (falha esperada) ==
+.....F.....FFFFFFFFFF                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_s3_destination_requires_explicit_confirmation_before_io _________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-27/test_s3_destination_requires_e0')
+
+    def test_s3_destination_requires_explicit_confirmation_before_io(tmp_path):
+        root = tmp_path / "destination"
+>       with pytest.raises(pipeline.PipelineError, match="confirmação"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'confirmação'
+E         Actual message: 'S3 está desabilitado neste pipeline; use fonte e destino local'
+
+tests/test_pipeline.py:187: AssertionError
+_________________ test_s3_simulation_does_not_call_put_object __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a3268d50>
+
+    def test_s3_simulation_does_not_call_put_object(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       report = _run()
+                 ^^^^^^
+
+tests/test_pipeline_s3.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = False, confirmar = False
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+_____ test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a3269750>
+
+    def test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes(
+        monkeypatch,
+    ):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       report = _run()
+                 ^^^^^^
+
+tests/test_pipeline_s3.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = False, confirmar = False
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+_ test_unsafe_destination_key_is_rejected_before_any_write[raw/tcgplayer/group_id=23651/data=2026-11-01/forbidden.json] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a3262d50>
+unsafe_key = 'raw/tcgplayer/group_id=23651/data=2026-11-01/forbidden.json'
+
+    @pytest.mark.parametrize(
+        "unsafe_key",
+        [
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/forbidden.json",
+            "silver/group_id=99999/test.parquet",
+        ],
+    )
+    def test_unsafe_destination_key_is_rejected_before_any_write(monkeypatch, unsafe_key):
+        s3 = _install_fake_pipeline(monkeypatch, output_keys=(SILVER_KEY, unsafe_key))
+    
+        with pytest.raises(pipeline.PipelineError):
+>           _run(gravar=True, confirmar=True)
+
+tests/test_pipeline_s3.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = True, confirmar = True
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+_ test_unsafe_destination_key_is_rejected_before_any_write[silver/group_id=99999/test.parquet] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a3263890>
+unsafe_key = 'silver/group_id=99999/test.parquet'
+
+    @pytest.mark.parametrize(
+        "unsafe_key",
+        [
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/forbidden.json",
+            "silver/group_id=99999/test.parquet",
+        ],
+    )
+    def test_unsafe_destination_key_is_rejected_before_any_write(monkeypatch, unsafe_key):
+        s3 = _install_fake_pipeline(monkeypatch, output_keys=(SILVER_KEY, unsafe_key))
+    
+        with pytest.raises(pipeline.PipelineError):
+>           _run(gravar=True, confirmar=True)
+
+tests/test_pipeline_s3.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = True, confirmar = True
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+_________ test_existing_s3_destination_stops_before_writing_any_object _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265aab2a350>
+
+    def test_existing_s3_destination_stops_before_writing_any_object(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch, objects={SILVER_KEY: b"existing"})
+    
+        with pytest.raises(pipeline.PipelineError, match="exist"):
+>           _run(gravar=True, confirmar=True)
+
+tests/test_pipeline_s3.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = True, confirmar = True
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+_________ test_s3_write_requires_both_gravar_and_explicit_confirmation _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a327a6d0>
+
+    def test_s3_write_requires_both_gravar_and_explicit_confirmation(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       simulated = _run(gravar=False, confirmar=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline_s3.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = False, confirmar = True
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+___________________ test_pipeline_never_calls_delete_object ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a3264fc0>
+
+    def test_pipeline_never_calls_delete_object(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch, objects={SILVER_KEY: b"existing"})
+    
+        with pytest.raises(pipeline.PipelineError):
+>           _run(gravar=True, confirmar=True)
+
+tests/test_pipeline_s3.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = True, confirmar = True
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+________ test_second_s3_write_stops_on_existing_keys_without_new_writes ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a32b07d0>
+
+    def test_second_s3_write_stops_on_existing_keys_without_new_writes(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       first = _run(gravar=True, confirmar=True)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pipeline_s3.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = True, confirmar = True
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+_____________ test_s3_raw_reads_are_limited_to_the_own_raw_prefix ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a32b0b90>
+
+    def test_s3_raw_reads_are_limited_to_the_own_raw_prefix(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+>       _run()
+
+tests/test_pipeline_s3.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = False, confirmar = False
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+______ test_s3_simulation_is_repeatable_and_does_not_mutate_input_objects ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7265a32e4260>
+
+    def test_s3_simulation_is_repeatable_and_does_not_mutate_input_objects(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+        before = dict(s3.client.objects)
+    
+>       first = _run()
+                ^^^^^^
+
+tests/test_pipeline_s3.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+gravar = False, confirmar = False
+
+    def _run(*, gravar=False, confirmar=False):
+>       return pipeline.run_pipeline(
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'confirmar_escrita_s3'
+
+tests/test_pipeline_s3.py:111: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_s3_destination_requires_explicit_confirmation_before_io
+FAILED tests/test_pipeline_s3.py::test_s3_simulation_does_not_call_put_object
+FAILED tests/test_pipeline_s3.py::test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes
+FAILED tests/test_pipeline_s3.py::test_unsafe_destination_key_is_rejected_before_any_write[raw/tcgplayer/group_id=23651/data=2026-11-01/forbidden.json]
+FAILED tests/test_pipeline_s3.py::test_unsafe_destination_key_is_rejected_before_any_write[silver/group_id=99999/test.parquet]
+FAILED tests/test_pipeline_s3.py::test_existing_s3_destination_stops_before_writing_any_object
+FAILED tests/test_pipeline_s3.py::test_s3_write_requires_both_gravar_and_explicit_confirmation
+FAILED tests/test_pipeline_s3.py::test_pipeline_never_calls_delete_object - T...
+FAILED tests/test_pipeline_s3.py::test_second_s3_write_stops_on_existing_keys_without_new_writes
+FAILED tests/test_pipeline_s3.py::test_s3_raw_reads_are_limited_to_the_own_raw_prefix
+FAILED tests/test_pipeline_s3.py::test_s3_simulation_is_repeatable_and_does_not_mutate_input_objects
+11 failed, 10 passed in 4.77s
+
+== Testes T-44 após a implementação inicial ==
+.....F..........F....                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_s3_destination_requires_explicit_confirmation_before_io _________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-28/test_s3_destination_requires_e0')
+
+    def test_s3_destination_requires_explicit_confirmation_before_io(tmp_path):
+        root = tmp_path / "destination"
+>       with pytest.raises(pipeline.PipelineError, match="confirmação"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'confirmação'
+E         Actual message: 'gravação S3 requer --gravar e --confirmar-escrita-s3'
+
+tests/test_pipeline.py:187: AssertionError
+_________ test_s3_write_requires_both_gravar_and_explicit_confirmation _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71dd5b5f98d0>
+
+    def test_s3_write_requires_both_gravar_and_explicit_confirmation(monkeypatch):
+        s3 = _install_fake_pipeline(monkeypatch)
+    
+        simulated = _run(gravar=False, confirmar=True)
+        assert simulated.modo == "simulação"
+    
+>       with pytest.raises(pipeline.PipelineError, match="confirmação"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'confirmação'
+E         Actual message: 'gravação S3 requer --gravar e --confirmar-escrita-s3'
+
+tests/test_pipeline_s3.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline.py::test_s3_destination_requires_explicit_confirmation_before_io
+FAILED tests/test_pipeline_s3.py::test_s3_write_requires_both_gravar_and_explicit_confirmation
+2 failed, 19 passed in 4.30s
+
+== Testes T-44 focados após correção ==
+.....................                                                    [100%]
+21 passed in 4.00s
+
+== Testes T-44 focados ==
+.......................                                                  [100%]
+23 passed in 3.57s
+
+== py_compile T-44 ==
+
+== Mutações T-44: baseline e teste mutado em cópias temporárias ==
+
+-- Baseline: i: aceitar destino raw próprio --
+..                                                                       [100%]
+2 passed in 0.78s
+-- Mutação: i: aceitar destino raw próprio (falha esperada) --
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_unsafe_destination_key_is_rejected_before_any_write[raw/tcgplayer/group_id=23651/data=2026-11-01/forbidden.json] _
+tests/test_pipeline_s3.py:169: in test_unsafe_destination_key_is_rejected_before_any_write
+    with pytest.raises(pipeline.PipelineError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_unsafe_destination_key_is_rejected_before_any_write[raw/tcgplayer/group_id=23651/data=2026-11-01/forbidden.json]
+1 failed, 1 passed in 0.89s
+Mutação detectada: i: aceitar destino raw próprio
+
+
+-- Baseline: ii: aceitar destino de outro group_id --
+..                                                                       [100%]
+2 passed in 0.79s
+-- Mutação: ii: aceitar destino de outro group_id (falha esperada) --
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_unsafe_destination_key_is_rejected_before_any_write[silver/group_id=99999/test.parquet] _
+tests/test_pipeline_s3.py:169: in test_unsafe_destination_key_is_rejected_before_any_write
+    with pytest.raises(pipeline.PipelineError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_unsafe_destination_key_is_rejected_before_any_write[silver/group_id=99999/test.parquet]
+1 failed, 1 passed in 1.14s
+Mutação detectada: ii: aceitar destino de outro group_id
+
+
+-- Baseline: iii: gravar sem --gravar --
+.                                                                        [100%]
+1 passed in 0.78s
+-- Mutação: iii: gravar sem --gravar (falha esperada) --
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_s3_simulation_does_not_call_put_object __________________
+tests/test_pipeline_s3.py:124: in test_s3_simulation_does_not_call_put_object
+    assert s3.client.put_keys == []
+E   AssertionError: assert ['gold/group_...test.parquet'] == []
+E     
+E     Left contains 2 more items, first extra item: 'gold/group_id=23651/test.parquet'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_s3_simulation_does_not_call_put_object
+1 failed in 0.91s
+Mutação detectada: iii: gravar sem --gravar
+
+
+-- Baseline: iv: apagar destino existente --
+.                                                                        [100%]
+1 passed in 0.62s
+-- Mutação: iv: apagar destino existente (falha esperada) --
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_pipeline_never_calls_delete_object ____________________
+tests/test_pipeline_s3.py:215: in test_pipeline_never_calls_delete_object
+    assert s3.client.delete_calls == 0
+E   assert 1 == 0
+E    +  where 1 = <test_pipeline_s3._FakeS3Client object at 0x7a78913cdd30>.delete_calls
+E    +    where <test_pipeline_s3._FakeS3Client object at 0x7a78913cdd30> = <test_pipeline_s3._FakeS3Storage object at 0x7a78913cda90>.client
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_pipeline_never_calls_delete_object - a...
+1 failed in 0.78s
+Mutação detectada: iv: apagar destino existente
+
+
+-- Baseline: v: sobrescrever destino existente --
+.                                                                        [100%]
+1 passed in 0.75s
+-- Mutação: v: sobrescrever destino existente (falha esperada) --
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_existing_s3_destination_stops_before_writing_any_object _________
+tests/test_pipeline_s3.py:179: in test_existing_s3_destination_stops_before_writing_any_object
+    with pytest.raises(pipeline.PipelineError, match="exist"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PipelineError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_existing_s3_destination_stops_before_writing_any_object
+1 failed in 1.03s
+Mutação detectada: v: sobrescrever destino existente
+
+Todas as cinco mutações falharam após baseline correspondente passar.
+
+== Implementação e cobertura T-44 ==
+Arquivos alterados/criados nesta tarefa: src/pipeline.py, tests/test_pipeline.py, tests/test_pipeline_s3.py e este arquivo de evidência. A T-43 e os demais arquivos existentes foram preservados.
+
+O pipeline agora aceita fonte e destino local/S3. A leitura S3 é limitada aos prefixos raw próprios de tcgplayer, bcb_ptax e bcb_cdi; a gravação no S3 exige simultaneamente --gravar e --confirmar-escrita-s3. Silver e gold são primeiro produzidos em memória; todas as chaves são verificadas antes de listar os destinos e qualquer gravação. Colisões param a execução; não há sobrescrita nem chamada de delete_object. Os destinos S3 limitam-se às chaves silver/group_id=23651/ e gold/group_id=23651/. Saídas de quarentena são omitidas no destino S3 conforme decisão do aluno. src/silver.py e src/gold.py não foram alterados.
+
+A falha pré-código foi registrada acima: 11 testes falharam antes de implementar o suporte/flag. Após a implementação, os testes focados passaram (23 passed). O único teste legado alterado, test_s3_destination_requires_explicit_confirmation_before_io, deixou de afirmar que todo destino S3 é recusado e agora comprova que gravar sem a confirmação explícita falha antes de criar a raiz local.
+
+Testes novos e mutações relevantes:
+- test_s3_simulation_does_not_call_put_object: falha se a simulação enviar qualquer objeto ao S3.
+- test_s3_destination_keys_stay_under_the_own_silver_and_gold_prefixes: falha se a saída planejada não usar os prefixos/carteira próprios.
+- test_s3_does_not_plan_or_write_quarantine: falha se a quarentena entrar no plano remoto ou for escrita.
+- test_unsafe_destination_key_is_rejected_before_any_write (parametrizado): falha se chave raw ou outro group_id for aceita.
+- test_existing_s3_destination_stops_before_writing_any_object: falha se colisão não parar antes de qualquer put.
+- test_s3_write_requires_both_gravar_and_explicit_confirmation e test_cli_without_confirmation_stops_before_creating_s3_client: falham se a gravação não exigir ambas as guardas ou inicializar cliente sem confirmação.
+- test_pipeline_never_calls_delete_object: falha se remoção for chamada ao detectar colisão.
+- test_second_s3_write_stops_on_existing_keys_without_new_writes: falha se segunda execução sobrescrever/criar objetos após colisão.
+- test_s3_raw_reads_are_limited_to_the_own_raw_prefix: falha se GetObject ou listagem de origem sair dos prefixos raw autorizados ou se listagem dos destinos incluir outra coleção.
+- test_s3_simulation_is_repeatable_and_does_not_mutate_input_objects: falha se a simulação alterar os bytes de entrada ou variar entre execuções.
+
+As cinco mutações isoladas (aceitar raw próprio, aceitar outro group_id, gravar sem --gravar, chamar delete_object na colisão e sobrescrever destino existente) foram executadas em cópias temporárias sob /tmp. Para cada mutação, o mesmo teste passou na baseline e falhou após a alteração, conforme saídas acima.
+
+== Suíte completa após T-44 ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 421 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 12%]
+tests/test_collection_comparison.py .............                        [ 15%]
+tests/test_collector.py ....................                             [ 20%]
+tests/test_dashboard_graficos.py ................                        [ 24%]
+tests/test_dashboard_q1.py ..............                                [ 27%]
+tests/test_dashboard_q2.py .........                                     [ 29%]
+tests/test_dashboard_q3.py ..........                                    [ 32%]
+tests/test_dashboard_q4.py ...........                                   [ 34%]
+tests/test_dashboard_q5.py .................                             [ 38%]
+tests/test_decomposition.py .........                                    [ 41%]
+tests/test_fx_asof.py .....                                              [ 42%]
+tests/test_gold_schema.py ........                                       [ 44%]
+tests/test_pipeline.py ...........                                       [ 46%]
+tests/test_pipeline_s3.py ............                                   [ 49%]
+tests/test_placar_real.py ...........                                    [ 52%]
+tests/test_portfolio_dashboard.py .............                          [ 55%]
+tests/test_portfolio_returns.py .................                        [ 59%]
+tests/test_portfolio_selection.py .............................          [ 66%]
+tests/test_prefix_isolation.py .......                                   [ 67%]
+tests/test_ptax_backfill.py .......                                      [ 69%]
+tests/test_rare_basket_stability.py ....                                 [ 70%]
+tests/test_retroactive_load.py .......                                   [ 72%]
+tests/test_return_risk_metrics.py ........................               [ 77%]
+tests/test_s3_timeouts.py ..                                             [ 78%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 80%]
+tests/test_secrets_not_versioned.py .....F....                           [ 83%]
+tests/test_silver.py ...............................                     [ 90%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 94%]
+tests/test_tcgcsv_limits.py .                                            [ 95%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+=================================== FAILURES ===================================
+________________ test_tracked_text_files_contain_no_credentials ________________
+
+    def test_tracked_text_files_contain_no_credentials() -> None:
+        for path, text in _tracked_text_files():
+>           assert not _contains_secret(text, suffix=path.suffix), f"possível credencial em arquivo rastreado: {path.relative_to(ROOT.parent)}"
+E           AssertionError: possível credencial em arquivo rastreado: projeto_final/src/pipeline.py
+E           assert not True
+E            +  where True = _contains_secret('"""Rebuild local da silver e da gold a partir do raw imutável."""\nfrom __future__ import annotations\n\nimport argpa..._ascii=False, sort_keys=True, indent=2))\n    return 0\n\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n', suffix='.py')
+E            +    where '.py' = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/src/pipeline.py').suffix
+
+tests/test_secrets_not_versioned.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_secrets_not_versioned.py::test_tracked_text_files_contain_no_credentials
+======================== 1 failed, 420 passed in 26.16s ========================
+
+== Correção do scanner e verificações focadas ==
+........................                                                 [100%]
+24 passed in 3.84s
+
+== Suíte completa após a correção ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 421 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 12%]
+tests/test_collection_comparison.py .............                        [ 15%]
+tests/test_collector.py ....................                             [ 20%]
+tests/test_dashboard_graficos.py ................                        [ 24%]
+tests/test_dashboard_q1.py ..............                                [ 27%]
+tests/test_dashboard_q2.py .........                                     [ 29%]
+tests/test_dashboard_q3.py ..........                                    [ 32%]
+tests/test_dashboard_q4.py ...........                                   [ 34%]
+tests/test_dashboard_q5.py .................                             [ 38%]
+tests/test_decomposition.py .........                                    [ 41%]
+tests/test_fx_asof.py .....                                              [ 42%]
+tests/test_gold_schema.py ........                                       [ 44%]
+tests/test_pipeline.py ...........                                       [ 46%]
+tests/test_pipeline_s3.py ............                                   [ 49%]
+tests/test_placar_real.py ...........                                    [ 52%]
+tests/test_portfolio_dashboard.py .............                          [ 55%]
+tests/test_portfolio_returns.py .................                        [ 59%]
+tests/test_portfolio_selection.py .............................          [ 66%]
+tests/test_prefix_isolation.py .......                                   [ 67%]
+tests/test_ptax_backfill.py .......                                      [ 69%]
+tests/test_rare_basket_stability.py ....                                 [ 70%]
+tests/test_retroactive_load.py .......                                   [ 72%]
+tests/test_return_risk_metrics.py ........................               [ 77%]
+tests/test_s3_timeouts.py ..                                             [ 78%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 80%]
+tests/test_secrets_not_versioned.py ..........                           [ 83%]
+tests/test_silver.py ...............................                     [ 90%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 94%]
+tests/test_tcgcsv_limits.py .                                            [ 95%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 421 passed in 26.08s =============================
+
+A primeira suíte completa após a implementação teve 420 passed e 1 falha no scanner textual, pois o identificador local `token` coincidiu com a regra do detector. Foi renomeado para `cursor`; o teste focado do scanner passou e a suíte completa foi repetida com 421 passed.
+
+== Fase 1: listagem/leitura raw própria e simulação local ==
+Defina S3_ENDPOINT, S3_ACCESS_KEY e S3_SECRET_KEY no .env
+
+Fase 1 bloqueada: collector.get_s3() encerrou com SystemExit antes de criar o cliente, pois S3_ENDPOINT não está configurado no ambiente do processo. A saída real foi “Defina S3_ENDPOINT, S3_ACCESS_KEY e S3_SECRET_KEY no .env”. Não li .env nem qualquer objeto; não houve listagem, GetObject, download temporário, listagem de destinos ou escrita no bucket. Assim, chaves, contagens, intervalos e simulação real permanecem indisponíveis e não foram inventados.
+
+Perguntas abertas/pendências: disponibilizar a configuração S3 no ambiente do processo sem leitura de .env para repetir somente a Fase 1; autorizar separadamente a Fase 2 com os prefixos exatos antes de qualquer escrita. O formato Gold usado nesta tarefa segue a decisão confirmada: Parquet por tabela, não um arquivo DuckDB.
+
+== Estado final do worktree e diff check ==
+ M src/pipeline.py
+ M tests/test_pipeline.py
+?? ../aula_05_dimensional/aula_05_dimensional/
+?? docs/evidencias/T-44_silver_gold_bucket.txt
+?? tests/test_pipeline_s3.py
+
+== Ajuste: destino S3 exige fonte S3 (05/12/2026) ==
+
+== Baseline da suíte antes dos novos testes ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 421 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 12%]
+tests/test_collection_comparison.py .............                        [ 15%]
+tests/test_collector.py ....................                             [ 20%]
+tests/test_dashboard_graficos.py ................                        [ 24%]
+tests/test_dashboard_q1.py ..............                                [ 27%]
+tests/test_dashboard_q2.py .........                                     [ 29%]
+tests/test_dashboard_q3.py ..........                                    [ 32%]
+tests/test_dashboard_q4.py ...........                                   [ 34%]
+tests/test_dashboard_q5.py .................                             [ 38%]
+tests/test_decomposition.py .........                                    [ 41%]
+tests/test_fx_asof.py .....                                              [ 42%]
+tests/test_gold_schema.py ........                                       [ 44%]
+tests/test_pipeline.py ...........                                       [ 46%]
+tests/test_pipeline_s3.py ............                                   [ 49%]
+tests/test_placar_real.py ...........                                    [ 52%]
+tests/test_portfolio_dashboard.py .............                          [ 55%]
+tests/test_portfolio_returns.py .................                        [ 59%]
+tests/test_portfolio_selection.py .............................          [ 66%]
+tests/test_prefix_isolation.py .......                                   [ 67%]
+tests/test_ptax_backfill.py .......                                      [ 69%]
+tests/test_rare_basket_stability.py ....                                 [ 70%]
+tests/test_retroactive_load.py .......                                   [ 72%]
+tests/test_return_risk_metrics.py ........................               [ 77%]
+tests/test_s3_timeouts.py ..                                             [ 78%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 80%]
+tests/test_secrets_not_versioned.py ..........                           [ 83%]
+tests/test_silver.py ...............................                     [ 90%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 94%]
+tests/test_tcgcsv_limits.py .                                            [ 95%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 421 passed in 29.53s =============================
+
+== Testes da guarda (falha antes do código) ==
+............FF.F                                                         [100%]
+=================================== FAILURES ===================================
+_________ test_local_source_to_s3_simulation_is_rejected_before_get_s3 _________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-35/test_local_source_to_s3_simula0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79050e1237d0>
+
+    def test_local_source_to_s3_simulation_is_rejected_before_get_s3(
+        tmp_path, monkeypatch
+    ):
+        s3, get_s3_calls = _install_local_source_stages(monkeypatch)
+        error = None
+    
+        try:
+            pipeline.run_pipeline(tmp_path, fonte="local", destino="s3")
+        except pipeline.PipelineError as exc:
+            error = str(exc)
+    
+>       assert (len(get_s3_calls), s3.client.put_keys, error) == (
+            0,
+            [],
+            "destino S3 exige fonte S3",
+        )
+E       AssertionError: assert (1, [], None) == (0, [], 'dest...ige fonte S3')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_pipeline_s3.py:296: AssertionError
+________ test_local_source_to_s3_write_is_rejected_before_get_s3_or_put ________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-35/test_local_source_to_s3_write_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79050e123710>
+
+    def test_local_source_to_s3_write_is_rejected_before_get_s3_or_put(
+        tmp_path, monkeypatch
+    ):
+        s3, get_s3_calls = _install_local_source_stages(monkeypatch)
+        error = None
+    
+        try:
+            pipeline.run_pipeline(
+                tmp_path,
+                fonte="local",
+                destino="s3",
+                gravar=True,
+                confirmar_escrita_s3=True,
+            )
+        except pipeline.PipelineError as exc:
+            error = str(exc)
+    
+>       assert (len(get_s3_calls), s3.client.put_keys, error) == (
+            0,
+            [],
+            "destino S3 exige fonte S3",
+        )
+E       AssertionError: assert (1, ['gold/gr...rquet'], None) == (0, [], 'dest...ige fonte S3')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_pipeline_s3.py:320: AssertionError
+______________ test_cli_rejects_local_source_with_s3_destination _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-35/test_cli_rejects_local_source_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79050dfb8520>
+capsys = <_pytest.capture.CaptureFixture object at 0x79050e07ead0>
+
+    def test_cli_rejects_local_source_with_s3_destination(tmp_path, monkeypatch, capsys):
+        s3, get_s3_calls = _install_local_source_stages(monkeypatch)
+    
+        result = pipeline.main(
+            [
+                "rebuild",
+                "--fonte",
+                "local",
+                "--destino",
+                "s3",
+                "--raiz-local",
+                str(tmp_path),
+            ]
+        )
+        stderr = capsys.readouterr().err
+    
+>       assert (result, len(get_s3_calls), s3.client.put_keys) == (1, 0, [])
+E       assert (0, 1, []) == (1, 0, [])
+E         
+E         At index 0 diff: 0 != 1
+E         Use -v to get more diff
+
+tests/test_pipeline_s3.py:360: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_local_source_to_s3_simulation_is_rejected_before_get_s3
+FAILED tests/test_pipeline_s3.py::test_local_source_to_s3_write_is_rejected_before_get_s3_or_put
+FAILED tests/test_pipeline_s3.py::test_cli_rejects_local_source_with_s3_destination
+3 failed, 13 passed in 1.22s
+
+== Testes T-44 após a guarda ==
+.......F........                                                         [100%]
+=================================== FAILURES ===================================
+________ test_cli_without_confirmation_stops_before_creating_s3_client _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ca80d39a8a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7ca80d331d30>
+
+    def test_cli_without_confirmation_stops_before_creating_s3_client(monkeypatch, capsys):
+        def forbidden_client():
+            raise AssertionError("S3 client must not be initialized without confirmation")
+    
+        monkeypatch.setattr(collector, "get_s3", forbidden_client)
+    
+        result = pipeline.main(["rebuild", "--destino", "s3", "--gravar"])
+    
+        assert result == 1
+>       assert "confirmação explícita" in capsys.readouterr().err
+E       AssertionError: assert 'confirmação explícita' in 'ERRO: destino S3 exige fonte S3\n'
+E        +  where 'ERRO: destino S3 exige fonte S3\n' = CaptureResult(out='', err='ERRO: destino S3 exige fonte S3\n').err
+E        +    where CaptureResult(out='', err='ERRO: destino S3 exige fonte S3\n') = readouterr()
+E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x7ca80d331d30>.readouterr
+
+tests/test_pipeline_s3.py:232: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_cli_without_confirmation_stops_before_creating_s3_client
+1 failed, 15 passed in 1.21s
+
+== Testes T-44 após preservar a guarda de confirmação existente ==
+................                                                         [100%]
+16 passed in 1.26s
+
+== Mutação: remover guarda fonte/destino (cópia temporária) ==
+-- Baseline --
+.                                                                        [100%]
+1 passed in 0.95s
+-- Guarda removida (falha esperada) --
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_local_source_to_s3_simulation_is_rejected_before_get_s3 _________
+tests/test_pipeline_s3.py:296: in test_local_source_to_s3_simulation_is_rejected_before_get_s3
+    assert (len(get_s3_calls), s3.client.put_keys, error) == (
+E   AssertionError: assert (1, [], None) == (0, [], 'dest...ige fonte S3')
+E     
+E     At index 0 diff: 1 != 0
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_local_source_to_s3_simulation_is_rejected_before_get_s3
+1 failed in 1.13s
+Mutação detectada: remover a guarda fonte/destino S3.
+
+A guarda `destino == "s3" and fonte != "s3"` foi colocada antes de inicializar as etapas ou o cliente S3. A validação da confirmação explícita para gravação continua antes dela, preservando a mensagem e o comportamento do teste legado quando `--gravar` não tem `--confirmar-escrita-s3`.
+
+Testes acrescentados em tests/test_pipeline_s3.py:
+- test_local_source_to_s3_simulation_is_rejected_before_get_s3: falha se a simulação local→S3 prosseguir ou chamar get_s3.
+- test_local_source_to_s3_write_is_rejected_before_get_s3_or_put: falha se local→S3 com gravação confirmada alcançar get_s3 ou put.
+- test_s3_source_with_local_destination_still_writes_locally: falha se a leitura S3 com destino local deixar de funcionar ou escrever no S3.
+- test_cli_rejects_local_source_with_s3_destination: falha se a CLI não retornar erro claro antes de usar o cliente.
+O fluxo S3→S3 permanece coberto pelos testes existentes test_s3_simulation_does_not_call_put_object e test_second_s3_write_stops_on_existing_keys_without_new_writes.
+
+A pré-implementação mostrou 3 falhas: a simulação chamou get_s3, a gravação confirmada chamou get_s3 e put_object, e a CLI retornou sucesso. Após a guarda, os 16 testes de tests/test_pipeline_s3.py passaram. A mutação foi feita apenas em cópia temporária sob /tmp: o mesmo teste passou na baseline e falhou quando a guarda foi removida.
+
+== py_compile ==
+
+== git diff --check ==
+
+== Suíte completa após o ajuste ==
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 425 items
+
+tests/test_carteiras_turma.py ....................................       [  8%]
+tests/test_class_leaderboard.py ..................                       [ 12%]
+tests/test_collection_comparison.py .............                        [ 15%]
+tests/test_collector.py ....................                             [ 20%]
+tests/test_dashboard_graficos.py ................                        [ 24%]
+tests/test_dashboard_q1.py ..............                                [ 27%]
+tests/test_dashboard_q2.py .........                                     [ 29%]
+tests/test_dashboard_q3.py ..........                                    [ 32%]
+tests/test_dashboard_q4.py ...........                                   [ 34%]
+tests/test_dashboard_q5.py .................                             [ 38%]
+tests/test_decomposition.py .........                                    [ 40%]
+tests/test_fx_asof.py .....                                              [ 41%]
+tests/test_gold_schema.py ........                                       [ 43%]
+tests/test_pipeline.py ...........                                       [ 46%]
+tests/test_pipeline_s3.py ................                               [ 50%]
+tests/test_placar_real.py ...........                                    [ 52%]
+tests/test_portfolio_dashboard.py .............                          [ 55%]
+tests/test_portfolio_returns.py .................                        [ 59%]
+tests/test_portfolio_selection.py .............................          [ 66%]
+tests/test_prefix_isolation.py .......                                   [ 68%]
+tests/test_ptax_backfill.py .......                                      [ 69%]
+tests/test_rare_basket_stability.py ....                                 [ 70%]
+tests/test_retroactive_load.py .......                                   [ 72%]
+tests/test_return_risk_metrics.py ........................               [ 78%]
+tests/test_s3_timeouts.py ..                                             [ 78%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 81%]
+tests/test_secrets_not_versioned.py ..........                           [ 83%]
+tests/test_silver.py ...............................                     [ 90%]
+tests/test_silver_prefix.py ........                                     [ 92%]
+tests/test_silver_retro_catalog.py .........                             [ 94%]
+tests/test_tcgcsv_limits.py .                                            [ 95%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 425 passed in 28.27s =============================
+
+== Estado final ==
+ M src/pipeline.py
+ M tests/test_pipeline.py
+?? ../aula_05_dimensional/aula_05_dimensional/
+?? docs/evidencias/T-44_silver_gold_bucket.txt
+?? tests/test_pipeline_s3.py
+
+== Guarda implementada ==
+224-            "gravação S3 requer --gravar e confirmação explícita "
+225-            "(--confirmar-escrita-s3)"
+226-        )
+227:    if destino == "s3" and fonte != "s3":
+228:        raise PipelineError("destino S3 exige fonte S3")
+229-
+230-    _ensure_dotenv_disabled()
+231-    root = Path(raiz)
