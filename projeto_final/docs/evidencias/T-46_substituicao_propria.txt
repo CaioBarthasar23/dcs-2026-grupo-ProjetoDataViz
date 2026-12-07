@@ -1,0 +1,944 @@
+FFFFFFFFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+_______ test_substituir_flag_sem_gravar_ou_confirmacao_falha_antes_de_es _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb3bcfd62c0>
+
+    def test_substituir_flag_sem_gravar_ou_confirmacao_falha_antes_de_es(monkeypatch):
+        def forbidden(*args, **kwargs):
+            pytest.fail("não deve inicializar etapas nem storage antes das guardas")
+    
+        monkeypatch.setattr(collector, "get_s3", forbidden)
+        monkeypatch.setattr(pipeline, "_load_stages", forbidden)
+        for gravar, confirmar in ((False, False), (False, True), (True, False)):
+            with pytest.raises(pipeline.PipelineError, match="substituir-proprios"):
+>               pipeline.run_pipeline(
+                    fonte="s3",
+                    destino="s3",
+                    gravar=gravar,
+                    confirmar_escrita_s3=confirmar,
+                    substituir_proprios=True,
+                )
+E               TypeError: run_pipeline() got an unexpected keyword argument 'substituir_proprios'
+
+tests/test_substituicao_propria.py:177: TypeError
+_ test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json] _
+
+unsafe_key = 'raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json'
+
+    @pytest.mark.parametrize(
+        "unsafe_key",
+        [
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/prices.json",
+            "silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
+            "silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet",
+            "gold_turma/carteira/group_id=99999/carteira.parquet",
+        ],
+    )
+    def test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia(unsafe_key):
+        with pytest.raises(pipeline.PipelineError):
+>           pipeline.validar_escopo_substituicao(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                [unsafe_key],
+                gold_tables=gold.SCHEMAS,
+                carteira_key=publicar_carteira.CHAVE_DESTINO,
+            )
+E           AttributeError: module 'src.pipeline' has no attribute 'validar_escopo_substituicao'
+
+tests/test_substituicao_propria.py:197: AttributeError
+_ test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet] _
+
+unsafe_key = 'silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet'
+
+    @pytest.mark.parametrize(
+        "unsafe_key",
+        [
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/prices.json",
+            "silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
+            "silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet",
+            "gold_turma/carteira/group_id=99999/carteira.parquet",
+        ],
+    )
+    def test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia(unsafe_key):
+        with pytest.raises(pipeline.PipelineError):
+>           pipeline.validar_escopo_substituicao(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                [unsafe_key],
+                gold_tables=gold.SCHEMAS,
+                carteira_key=publicar_carteira.CHAVE_DESTINO,
+            )
+E           AttributeError: module 'src.pipeline' has no attribute 'validar_escopo_substituicao'
+
+tests/test_substituicao_propria.py:197: AttributeError
+_ test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet] _
+
+unsafe_key = 'silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet'
+
+    @pytest.mark.parametrize(
+        "unsafe_key",
+        [
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/prices.json",
+            "silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
+            "silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet",
+            "gold_turma/carteira/group_id=99999/carteira.parquet",
+        ],
+    )
+    def test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia(unsafe_key):
+        with pytest.raises(pipeline.PipelineError):
+>           pipeline.validar_escopo_substituicao(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                [unsafe_key],
+                gold_tables=gold.SCHEMAS,
+                carteira_key=publicar_carteira.CHAVE_DESTINO,
+            )
+E           AttributeError: module 'src.pipeline' has no attribute 'validar_escopo_substituicao'
+
+tests/test_substituicao_propria.py:197: AttributeError
+_ test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[gold_turma/carteira/group_id=99999/carteira.parquet] _
+
+unsafe_key = 'gold_turma/carteira/group_id=99999/carteira.parquet'
+
+    @pytest.mark.parametrize(
+        "unsafe_key",
+        [
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/prices.json",
+            "silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
+            "silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet",
+            "gold_turma/carteira/group_id=99999/carteira.parquet",
+        ],
+    )
+    def test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia(unsafe_key):
+        with pytest.raises(pipeline.PipelineError):
+>           pipeline.validar_escopo_substituicao(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                [unsafe_key],
+                gold_tables=gold.SCHEMAS,
+                carteira_key=publicar_carteira.CHAVE_DESTINO,
+            )
+E           AttributeError: module 'src.pipeline' has no attribute 'validar_escopo_substituicao'
+
+tests/test_substituicao_propria.py:197: AttributeError
+______ test_planejamento_e_repetivel_e_preserva_orfaos_sem_mutar_entradas ______
+
+    def test_planejamento_e_repetivel_e_preserva_orfaos_sem_mutar_entradas():
+        staged = {SILVER_KEY: b"new-silver", GOLD_KEY: b"new-gold"}
+        existing = {SILVER_KEY, ORPHAN_KEY}
+        staged_before = dict(staged)
+        existing_before = set(existing)
+    
+>       first = pipeline.planejar_substituicao(staged, existing)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'src.pipeline' has no attribute 'planejar_substituicao'
+
+tests/test_substituicao_propria.py:210: AttributeError
+______________ test_backup_local_preserva_bytes_e_nao_sobrescreve ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_backup_local_preserva_byt0')
+
+    def test_backup_local_preserva_bytes_e_nao_sobrescreve(tmp_path):
+>       paths = pipeline.fazer_backup_local(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            {SILVER_KEY: b"previous-version"},
+            tmp_path,
+            BACKUP_TIME,
+        )
+E       AttributeError: module 'src.pipeline' has no attribute 'fazer_backup_local'
+
+tests/test_substituicao_propria.py:222: AttributeError
+____ test_simulacao_pipeline_reporta_criados_substituidos_e_orfaos_sem_put _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb3bcf003e0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_simulacao_pipeline_report0')
+
+    def test_simulacao_pipeline_reporta_criados_substituidos_e_orfaos_sem_put(
+        monkeypatch, tmp_path
+    ):
+        storage = _install_pipeline(
+            monkeypatch,
+            existing={
+                SILVER_KEY: b"old-silver",
+                ORPHAN_KEY: b"old-orphan",
+                GOLD_KEY: b"old-gold",
+            },
+        )
+    
+>       report = _run_pipeline(root=tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_substituicao_propria.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_simulacao_pipeline_report0')
+gravar = False, confirmar = False, substituir = False
+instante_backup = datetime.datetime(2026, 12, 7, 12, 30, 45)
+
+    def _run_pipeline(
+        *,
+        root: Path,
+        gravar: bool = False,
+        confirmar: bool = False,
+        substituir: bool = False,
+        instante_backup: datetime = BACKUP_TIME,
+    ):
+>       return pipeline.run_pipeline(
+            root,
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+            substituir_proprios=substituir,
+            instante_backup=instante_backup,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'substituir_proprios'
+
+tests/test_substituicao_propria.py:135: TypeError
+__________ test_sem_flag_objeto_existente_recusa_gravacao_como_antes ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb3b8130050>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_sem_flag_objeto_existente0')
+
+    def test_sem_flag_objeto_existente_recusa_gravacao_como_antes(monkeypatch, tmp_path):
+        storage = _install_pipeline(monkeypatch, existing={SILVER_KEY: b"old"})
+    
+        with pytest.raises(pipeline.PipelineError, match="exist"):
+>           _run_pipeline(root=tmp_path, gravar=True, confirmar=True)
+
+tests/test_substituicao_propria.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_sem_flag_objeto_existente0')
+gravar = True, confirmar = True, substituir = False
+instante_backup = datetime.datetime(2026, 12, 7, 12, 30, 45)
+
+    def _run_pipeline(
+        *,
+        root: Path,
+        gravar: bool = False,
+        confirmar: bool = False,
+        substituir: bool = False,
+        instante_backup: datetime = BACKUP_TIME,
+    ):
+>       return pipeline.run_pipeline(
+            root,
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+            substituir_proprios=substituir,
+            instante_backup=instante_backup,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'substituir_proprios'
+
+tests/test_substituicao_propria.py:135: TypeError
+_ test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb3b8154160>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_substitui_existentes_cria0')
+
+    def test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put(
+        monkeypatch, tmp_path
+    ):
+        storage = _install_pipeline(
+            monkeypatch,
+            existing={SILVER_KEY: b"old-silver", GOLD_KEY: b"old-gold"},
+        )
+        expected_backup_dir = tmp_path / "backup_bucket" / "20261207-123045"
+    
+        def assert_backups_precede_put(key):
+            assert (expected_backup_dir / SILVER_KEY).read_bytes() == b"old-silver"
+            assert (expected_backup_dir / GOLD_KEY).read_bytes() == b"old-gold"
+    
+        storage.client.before_put = assert_backups_precede_put
+>       report = _run_pipeline(
+            root=tmp_path,
+            gravar=True,
+            confirmar=True,
+            substituir=True,
+        )
+
+tests/test_substituicao_propria.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_substitui_existentes_cria0')
+gravar = True, confirmar = True, substituir = True
+instante_backup = datetime.datetime(2026, 12, 7, 12, 30, 45)
+
+    def _run_pipeline(
+        *,
+        root: Path,
+        gravar: bool = False,
+        confirmar: bool = False,
+        substituir: bool = False,
+        instante_backup: datetime = BACKUP_TIME,
+    ):
+>       return pipeline.run_pipeline(
+            root,
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+            substituir_proprios=substituir,
+            instante_backup=instante_backup,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'substituir_proprios'
+
+tests/test_substituicao_propria.py:135: TypeError
+______________ test_falha_em_qualquer_backup_impede_todos_os_puts ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cb3b8154380>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_falha_em_qualquer_backup_0')
+
+    def test_falha_em_qualquer_backup_impede_todos_os_puts(monkeypatch, tmp_path):
+        storage = _install_pipeline(
+            monkeypatch,
+            existing={SILVER_KEY: b"old-silver", GOLD_KEY: b"old-gold"},
+            fail_get={GOLD_KEY},
+        )
+    
+        with pytest.raises(pipeline.PipelineError, match="backup"):
+>           _run_pipeline(
+                root=tmp_path,
+                gravar=True,
+                confirmar=True,
+                substituir=True,
+            )
+
+tests/test_substituicao_propria.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+root = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_falha_em_qualquer_backup_0')
+gravar = True, confirmar = True, substituir = True
+instante_backup = datetime.datetime(2026, 12, 7, 12, 30, 45)
+
+    def _run_pipeline(
+        *,
+        root: Path,
+        gravar: bool = False,
+        confirmar: bool = False,
+        substituir: bool = False,
+        instante_backup: datetime = BACKUP_TIME,
+    ):
+>       return pipeline.run_pipeline(
+            root,
+            fonte="s3",
+            destino="s3",
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar,
+            substituir_proprios=substituir,
+            instante_backup=instante_backup,
+        )
+E       TypeError: run_pipeline() got an unexpected keyword argument 'substituir_proprios'
+
+tests/test_substituicao_propria.py:135: TypeError
+__ test_publicacao_simula_substituicao_e_recusa_regressao_de_cobertura_diaria __
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_publicacao_simula_substit0')
+
+    def test_publicacao_simula_substituicao_e_recusa_regressao_de_cobertura_diaria(
+        tmp_path,
+    ):
+        key = publicar_carteira.CHAVE_DESTINO
+        published_days = (date(2026, 12, 1), date(2026, 12, 2))
+        replacement_days = (date(2026, 12, 2), date(2026, 12, 3))
+        storage = FakeStorage(
+            FakeClient({key: _wallet_payload(published_days)})
+        )
+    
+>       with pytest.raises(publicar_carteira.PublicacaoError, match="cobertura"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'cobertura'
+E         Actual message: 'objeto de destino já existe: gold_turma/carteira/group_id=23651/carteira.parquet'
+
+tests/test_substituicao_propria.py:341: AssertionError
+________ test_publicacao_regressiva_em_data_final_ou_linhas_e_recusada _________
+
+    def test_publicacao_regressiva_em_data_final_ou_linhas_e_recusada():
+        key = publicar_carteira.CHAVE_DESTINO
+        published = _wallet_payload((date(2026, 12, 1), date(2026, 12, 2)))
+        storage = FakeStorage(FakeClient({key: published}))
+    
+>       with pytest.raises(publicar_carteira.PublicacaoError, match="regress"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'regress'
+E         Actual message: 'objeto de destino já existe: gold_turma/carteira/group_id=23651/carteira.parquet'
+
+tests/test_substituicao_propria.py:356: AssertionError
+_________ test_publicacao_confirmada_faz_backup_existente_antes_de_put _________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-16/test_publicacao_confirmada_faz0')
+
+    def test_publicacao_confirmada_faz_backup_existente_antes_de_put(tmp_path):
+        key = publicar_carteira.CHAVE_DESTINO
+        previous = _wallet_payload((date(2026, 12, 1),))
+        replacement = _wallet_payload(
+            (date(2026, 12, 1), date(2026, 12, 2))
+        )
+        client = FakeClient({key: previous})
+        storage = FakeStorage(client)
+        backup_path = (
+            tmp_path / "backup_bucket" / "20261207-123045" / key
+        )
+    
+        def assert_backup_precedes_put(_key):
+            assert backup_path.read_bytes() == previous
+    
+        client.before_put = assert_backup_precedes_put
+>       report = publicar_carteira.publicar(
+            replacement,
+            storage,
+            gravar=True,
+            confirmar_escrita_s3=True,
+            substituir_proprios=True,
+            raiz_local=tmp_path,
+            instante_backup=BACKUP_TIME,
+        )
+E       TypeError: publicar() got an unexpected keyword argument 'substituir_proprios'
+
+tests/test_substituicao_propria.py:379: TypeError
+_____ test_flag_de_substituicao_na_publicacao_sem_confirmacao_nao_faz_e_s ______
+
+    def test_flag_de_substituicao_na_publicacao_sem_confirmacao_nao_faz_e_s():
+        storage = FakeStorage(FakeClient())
+    
+        with pytest.raises(publicar_carteira.PublicacaoError, match="substituir-proprios"):
+>           publicar_carteira.publicar(
+                b"invalid payload",
+                storage,
+                substituir_proprios=True,
+            )
+E           TypeError: publicar() got an unexpected keyword argument 'substituir_proprios'
+
+tests/test_substituicao_propria.py:400: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_substituir_flag_sem_gravar_ou_confirmacao_falha_antes_de_es
+FAILED tests/test_substituicao_propria.py::test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json]
+FAILED tests/test_substituicao_propria.py::test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet]
+FAILED tests/test_substituicao_propria.py::test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet]
+FAILED tests/test_substituicao_propria.py::test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[gold_turma/carteira/group_id=99999/carteira.parquet]
+FAILED tests/test_substituicao_propria.py::test_planejamento_e_repetivel_e_preserva_orfaos_sem_mutar_entradas
+FAILED tests/test_substituicao_propria.py::test_backup_local_preserva_bytes_e_nao_sobrescreve
+FAILED tests/test_substituicao_propria.py::test_simulacao_pipeline_reporta_criados_substituidos_e_orfaos_sem_put
+FAILED tests/test_substituicao_propria.py::test_sem_flag_objeto_existente_recusa_gravacao_como_antes
+FAILED tests/test_substituicao_propria.py::test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put
+FAILED tests/test_substituicao_propria.py::test_falha_em_qualquer_backup_impede_todos_os_puts
+FAILED tests/test_substituicao_propria.py::test_publicacao_simula_substituicao_e_recusa_regressao_de_cobertura_diaria
+FAILED tests/test_substituicao_propria.py::test_publicacao_regressiva_em_data_final_ou_linhas_e_recusada
+FAILED tests/test_substituicao_propria.py::test_publicacao_confirmada_faz_backup_existente_antes_de_put
+FAILED tests/test_substituicao_propria.py::test_flag_de_substituicao_na_publicacao_sem_confirmacao_nao_faz_e_s
+15 failed in 1.51s
+.............F.                                                          [100%]
+=================================== FAILURES ===================================
+_________ test_publicacao_confirmada_faz_backup_existente_antes_de_put _________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-17/test_publicacao_confirmada_faz0')
+
+    def test_publicacao_confirmada_faz_backup_existente_antes_de_put(tmp_path):
+        key = publicar_carteira.CHAVE_DESTINO
+        previous = _wallet_payload((date(2026, 12, 1),))
+        replacement = _wallet_payload(
+            (date(2026, 12, 1), date(2026, 12, 2))
+        )
+        client = FakeClient({key: previous})
+        storage = FakeStorage(client)
+        backup_path = (
+            tmp_path / "backup_bucket" / "20261207-123045" / key
+        )
+    
+        def assert_backup_precedes_put(_key):
+            assert backup_path.read_bytes() == previous
+    
+        client.before_put = assert_backup_precedes_put
+        report = publicar_carteira.publicar(
+            replacement,
+            storage,
+            gravar=True,
+            confirmar_escrita_s3=True,
+            substituir_proprios=True,
+            raiz_local=tmp_path,
+            instante_backup=BACKUP_TIME,
+        )
+    
+>       assert report.substituidos == 1
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'RelatorioPublicacao' object has no attribute 'substituidos'. Did you mean: 'substituidas'?
+
+tests/test_substituicao_propria.py:389: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_publicacao_confirmada_faz_backup_existente_antes_de_put
+1 failed, 14 passed in 1.41s
+.............F........................................................   [100%]
+=================================== FAILURES ===================================
+_________ test_publicacao_confirmada_faz_backup_existente_antes_de_put _________
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-18/test_publicacao_confirmada_faz0')
+
+    def test_publicacao_confirmada_faz_backup_existente_antes_de_put(tmp_path):
+        key = publicar_carteira.CHAVE_DESTINO
+        previous = _wallet_payload((date(2026, 12, 1),))
+        replacement = _wallet_payload(
+            (date(2026, 12, 1), date(2026, 12, 2))
+        )
+        client = FakeClient({key: previous})
+        storage = FakeStorage(client)
+        backup_path = (
+            tmp_path / "backup_bucket" / "20261207-123045" / key
+        )
+    
+        def assert_backup_precedes_put(_key):
+            assert backup_path.read_bytes() == previous
+    
+        client.before_put = assert_backup_precedes_put
+        report = publicar_carteira.publicar(
+            replacement,
+            storage,
+            gravar=True,
+            confirmar_escrita_s3=True,
+            substituir_proprios=True,
+            raiz_local=tmp_path,
+            instante_backup=BACKUP_TIME,
+        )
+    
+        assert report.substituidas == 1
+>       assert report.criados == 0
+               ^^^^^^^^^^^^^^
+E       AttributeError: 'RelatorioPublicacao' object has no attribute 'criados'. Did you mean: 'criadas'?
+
+tests/test_substituicao_propria.py:390: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_publicacao_confirmada_faz_backup_existente_antes_de_put
+1 failed, 69 passed in 3.80s
+......................................................................   [100%]
+70 passed in 3.32s
+........................................................................ [100%]
+72 passed in 3.37s
+
+=== permitir chave raw — baseline (exit 0) ===
+....                                                                     [100%]
+4 passed in 0.61s
+
+=== permitir chave raw — mutated (exit 1) ===
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json] _
+
+unsafe_key = 'raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json'
+
+    @pytest.mark.parametrize(
+        "unsafe_key",
+        [
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/prices.json",
+            "silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
+            "silver/tabela_inventada/group_id=23651/data=2026-11-01/x.parquet",
+            "gold_turma/carteira/group_id=99999/carteira.parquet",
+        ],
+    )
+    def test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia(unsafe_key):
+>       with pytest.raises(pipeline.PipelineError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PipelineError
+
+tests/test_substituicao_propria.py:196: Failed
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia[raw/tcgplayer/group_id=23651/data=2026-11-01/prices.json]
+1 failed, 3 passed in 0.63s
+
+=== permitir outro group_id — baseline (exit 0) ===
+........                                                                 [100%]
+8 passed in 0.57s
+
+=== permitir outro group_id — mutated (exit 1) ===
+F.......                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_foreign_or_malformed_destination_keys_are_rejected[silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet] _
+
+key = 'silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet'
+
+    @pytest.mark.parametrize(
+        "key",
+        [
+            f"silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet",
+            f"gold/group_id=99999/fato_preco_diario.parquet",
+            f"raw/tcgplayer/group_id={GROUP_ID}/data=2026-11-01/prices.json",
+            f"quarentena/produto/group_id={GROUP_ID}/x.jsonl",
+            f"silver/preco_diario/group_id={GROUP_ID}/../x.parquet",
+            f"silver/preco_diario/group_id={GROUP_ID}/./x.parquet",
+            f"/silver/preco_diario/group_id={GROUP_ID}/x.parquet",
+            f"silver\\preco_diario\\group_id={GROUP_ID}\\x.parquet",
+        ],
+    )
+    def test_foreign_or_malformed_destination_keys_are_rejected(key):
+>       with pytest.raises(pipeline.PipelineError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PipelineError
+
+tests/test_pipeline_s3.py:432: Failed
+=========================== short test summary info ============================
+FAILED tests/test_pipeline_s3.py::test_foreign_or_malformed_destination_keys_are_rejected[silver/preco_diario/group_id=99999/data=2026-11-01/preco.parquet]
+1 failed, 7 passed in 0.69s
+
+=== put antes de backup — baseline (exit 0) ===
+.                                                                        [100%]
+1 passed in 0.79s
+
+=== put antes de backup — mutated (exit 0) ===
+.                                                                        [100%]
+1 passed in 0.55s
+STOP: mutation survived for put antes de backup
+
+=== mutação iii corrigida — baseline (exit 0) ===
+.                                                                        [100%]
+1 passed in 0.72s
+
+=== mutação iii corrigida — mutante grava primeiro e faz backup depois (exit 1) ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dd1d2c3e2c0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-24/test_substitui_existentes_cria0')
+
+    def test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put(
+        monkeypatch, tmp_path
+    ):
+        storage = _install_pipeline(
+            monkeypatch,
+            existing={SILVER_KEY: b"old-silver", GOLD_KEY: b"old-gold"},
+        )
+        expected_backup_dir = tmp_path / "backup_bucket" / "20261207-123045"
+    
+        def assert_backups_precede_put(key):
+            assert (expected_backup_dir / SILVER_KEY).read_bytes() == b"old-silver"
+            assert (expected_backup_dir / GOLD_KEY).read_bytes() == b"old-gold"
+    
+        storage.client.before_put = assert_backups_precede_put
+>       report = _run_pipeline(
+            root=tmp_path,
+            gravar=True,
+            confirmar=True,
+            substituir=True,
+        )
+
+tests/test_substituicao_propria.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_substituicao_propria.py:135: in _run_pipeline
+    return pipeline.run_pipeline(
+src/pipeline.py:610: in run_pipeline
+    aplicar(
+src/pipeline.py:308: in aplicar
+    storage.client.put_object(
+tests/test_substituicao_propria.py:59: in put_object
+    self.before_put(Key)
+tests/test_substituicao_propria.py:302: in assert_backups_precede_put
+    assert (expected_backup_dir / SILVER_KEY).read_bytes() == b"old-silver"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python/3.14.2/lib/python3.14/pathlib/__init__.py:777: in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/pytest-of-codespace/pytest-24/test_substitui_existentes_cria0/backup_bucket/20261207-123045/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet')
+mode = 'rb', buffering = 0, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/pytest-of-codespace/pytest-24/test_substitui_existentes_cria0/backup_bucket/20261207-123045/silver/preco_diario/group_id=23651/data=2026-11-01/preco.parquet'
+
+/usr/local/python/3.14.2/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put
+1 failed in 0.80s
+Resultado: baseline passou e o mutante corrigido foi eliminado.
+Cópia temporária removida.
+
+=== aceitar substituição sem confirmação — baseline (exit 0) ===
+.                                                                        [100%]
+1 passed in 0.24s
+
+=== aceitar substituição sem confirmação — mutated (exit 1) ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_cli_substituicao_sem_as_duas_flags_para_antes_de_ler_silver_ou_s3 ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e6def656ea0>
+capsys = <_pytest.capture.CaptureFixture object at 0x7e6def6597f0>
+
+    def test_cli_substituicao_sem_as_duas_flags_para_antes_de_ler_silver_ou_s3(
+        monkeypatch, capsys
+    ):
+        monkeypatch.setattr(
+            publicar_carteira,
+            "preparar_linhas_locais",
+            lambda *_: pytest.fail("não deve ler silver sem as duas flags"),
+        )
+        monkeypatch.setattr(
+            publicar_carteira,
+            "_s3_storage",
+            lambda: pytest.fail("não deve inicializar S3 sem as duas flags"),
+        )
+    
+>       assert publicar_carteira.main(
+            ["publicar", "--substituir-proprios"]
+        ) == 1
+
+tests/test_publicar_carteira.py:304: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/publicar_carteira.py:438: in main
+    linhas = preparar_linhas_locais(args.raiz_local)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_ = (PosixPath('data_local'),)
+
+>       lambda *_: pytest.fail("não deve ler silver sem as duas flags"),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   Failed: não deve ler silver sem as duas flags
+
+tests/test_publicar_carteira.py:296: Failed
+=========================== short test summary info ============================
+FAILED tests/test_publicar_carteira.py::test_cli_substituicao_sem_as_duas_flags_para_antes_de_ler_silver_ou_s3
+1 failed in 0.56s
+
+=== aceitar data final anterior — baseline (exit 0) ===
+..                                                                       [100%]
+2 passed in 1.06s
+
+=== aceitar data final anterior — mutated (exit 1) ===
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_publicacao_regressiva_em_data_final_ou_linhas_e_recusada[published_days0-replacement_days0-data final] _
+
+published_days = (datetime.date(2026, 12, 2), datetime.date(2026, 12, 3))
+replacement_days = (datetime.date(2026, 12, 1), datetime.date(2026, 12, 2))
+message = 'data final'
+
+    @pytest.mark.parametrize(
+        ("published_days", "replacement_days", "message"),
+        [
+            (
+                (date(2026, 12, 2), date(2026, 12, 3)),
+                (date(2026, 12, 1), date(2026, 12, 2)),
+                "data final",
+            ),
+            (
+                (date(2026, 12, 1), date(2026, 12, 2)),
+                (date(2026, 12, 2),),
+                "menos linhas",
+            ),
+        ],
+    )
+    def test_publicacao_regressiva_em_data_final_ou_linhas_e_recusada(
+        published_days, replacement_days, message
+    ):
+        key = publicar_carteira.CHAVE_DESTINO
+        published = _wallet_payload(published_days)
+        storage = FakeStorage(FakeClient({key: published}))
+    
+>       with pytest.raises(publicar_carteira.PublicacaoError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'data final'
+E         Actual message: 'regressão da carteira: cobertura diária insuficiente (datas preservadas=1/2)'
+
+tests/test_substituicao_propria.py:382: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_publicacao_regressiva_em_data_final_ou_linhas_e_recusada[published_days0-replacement_days0-data final]
+1 failed, 1 passed in 1.12s
+
+=== chamar delete_object — baseline (exit 0) ===
+.                                                                        [100%]
+1 passed in 0.71s
+
+=== chamar delete_object — mutated (exit 1) ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cfd012322c0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-26/test_substitui_existentes_cria0')
+
+    def test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put(
+        monkeypatch, tmp_path
+    ):
+        storage = _install_pipeline(
+            monkeypatch,
+            existing={SILVER_KEY: b"old-silver", GOLD_KEY: b"old-gold"},
+        )
+        expected_backup_dir = tmp_path / "backup_bucket" / "20261207-123045"
+    
+        def assert_backups_precede_put(key):
+            assert (expected_backup_dir / SILVER_KEY).read_bytes() == b"old-silver"
+            assert (expected_backup_dir / GOLD_KEY).read_bytes() == b"old-gold"
+    
+        storage.client.before_put = assert_backups_precede_put
+        report = _run_pipeline(
+            root=tmp_path,
+            gravar=True,
+            confirmar=True,
+            substituir=True,
+        )
+    
+        assert set(storage.client.put_keys) == {SILVER_KEY, GOLD_KEY}
+        assert report.particoes_gravadas == tuple(sorted((SILVER_KEY, GOLD_KEY)))
+        assert storage.client.objects[SILVER_KEY] == b"rebuilt-silver"
+        assert storage.client.objects[GOLD_KEY] == b"rebuilt-gold"
+>       assert storage.client.delete_calls == 0
+E       assert 2 == 0
+E        +  where 2 = <test_substituicao_propria.FakeClient object at 0x7cfd011d5e80>.delete_calls
+E        +    where <test_substituicao_propria.FakeClient object at 0x7cfd011d5e80> = <test_substituicao_propria.FakeStorage object at 0x7cfd011d5fd0>.client
+
+tests/test_substituicao_propria.py:317: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put
+1 failed in 0.96s
+
+=== aceitar perda de data histórica compensada por linhas novas — baseline (exit 0) ===
+.                                                                        [100%]
+1 passed in 1.14s
+
+=== aceitar perda de data histórica compensada por linhas novas — mutated (exit 1) ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_publicacao_simula_substituicao_e_recusa_regressao_de_cobertura_diaria __
+
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-28/test_publicacao_simula_substit0')
+
+    def test_publicacao_simula_substituicao_e_recusa_regressao_de_cobertura_diaria(
+        tmp_path,
+    ):
+        key = publicar_carteira.CHAVE_DESTINO
+        published_days = (date(2026, 12, 1), date(2026, 12, 2))
+        replacement_days = (date(2026, 12, 2), date(2026, 12, 3))
+        storage = FakeStorage(
+            FakeClient({key: _wallet_payload(published_days)})
+        )
+    
+>       with pytest.raises(publicar_carteira.PublicacaoError, match="cobertura"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PublicacaoError
+
+tests/test_substituicao_propria.py:350: Failed
+=========================== short test summary info ============================
+FAILED tests/test_substituicao_propria.py::test_publicacao_simula_substituicao_e_recusa_regressao_de_cobertura_diaria
+1 failed in 1.21s
+
+All four remaining mutations were killed; each baseline passed.
+Temporary mutation copies removed.
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+........................................................................ [ 89%]
+.................................................                        [100%]
+481 passed in 25.29s
+
+=== Simulação local T-46 (somente armazenamento falso) ===
+Traceback (most recent call last):
+  File "<stdin>", line 48, in <module>
+AttributeError: 'FakeClient' object has no attribute 'put_calls'
+
+=== Simulação local T-46 (somente armazenamento falso) ===
+{
+  "camadas_por_tabela": {
+    "cambio_diario": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "cdi_diario": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "colecao": {
+      "criados": 0,
+      "inalterados": 1,
+      "substituidos": 0
+    },
+    "dim_acabamento": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "dim_colecao": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "dim_data": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "dim_produto": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "fato_cambio_diario": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "fato_preco_diario": {
+      "criados": 1,
+      "inalterados": 0,
+      "substituidos": 0
+    },
+    "preco_diario": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 1
+    },
+    "produto": {
+      "criados": 0,
+      "inalterados": 0,
+      "substituidos": 0
+    }
+  },
+  "carteira": {
+    "criados": 0,
+    "datas_cobertas": 2,
+    "datas_novas": 2,
+    "datas_publicadas": 2,
+    "inalterados": 0,
+    "substituidos": 1
+  },
+  "deletes": 0,
+  "modo_pipeline": "simulação",
+  "puts_carteira": 0,
+  "puts_pipeline": 0
+}
+
+=== Anotações de validação e cobertura (sem valores de carteira) ===
+- Primeira tentativa da mutação iii: sobreviveu (`1 passed`). Ela inseria um put dentro de aplicar, mas run_pipeline já havia concluído os backups antes de chamar aplicar; portanto não invertia a ordem. A tentativa corrigida moveu fazer_backup_local para depois de aplicar e removeu as guardas de backup somente na cópia mutada. O baseline passou e o mutante falhou antes do primeiro put ao não encontrar os backups.
+- A cópia temporária da mutação corrigida registrou a falha real no teste test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put; o callback do armazenamento falso verificou ambos os backups no instante de cada put. Não foi necessário adicionar log de eventos (a condição B não ocorreu).
+- test_substituir_flag_sem_gravar_ou_confirmacao_falha_antes_de_es: falha se remover/atrasar a guarda das três flags e inicializar etapas ou storage.
+- test_escopo_recusa_raw_outro_group_tabela_e_carteira_alheia: falha se aceitar raw, outro group_id, tabela fora da lista ou carteira de outra coleção.
+- test_escopo_nao_aceita_chave_autorizada_injetada: falha se confiar numa carteira_key arbitrária em vez da chave fixa da T-45.
+- test_planejamento_e_repetivel_e_preserva_orfaos_sem_mutar_entradas: falha se classificação, preservação de órfãos, determinismo ou imutabilidade das entradas mudar.
+- test_backup_local_preserva_bytes_e_nao_sobrescreve: falha se o caminho/bytes do backup mudar ou se um backup local existente for sobrescrito.
+- test_simulacao_pipeline_reporta_criados_substituidos_e_orfaos_sem_put: falha se contagens por tabela/orfandade forem incorretas ou a simulação executar put/delete.
+- test_sem_flag_objeto_existente_recusa_gravacao_como_antes: falha se uma colisão for gravada sem --substituir-proprios.
+- test_substitui_existentes_cria_novos_e_faz_todos_backups_antes_do_primeiro_put: falha se algum put preceder qualquer backup, se a criação/substituição for incorreta, se raw for gravado ou se delete_object for chamado.
+- test_falha_em_qualquer_backup_impede_todos_os_puts: falha se uma falha de leitura de backup permitir qualquer put.
+- test_publicacao_simula_substituicao_e_recusa_regressao_de_cobertura_diaria: falha se a carteira perder uma data histórica mesmo com mesma contagem de linhas e data final posterior.
+- test_publicacao_regressiva_em_data_final_ou_linhas_e_recusada: falha se a guarda de data final ou de quantidade de linhas não recusar regressão.
+- test_publicacao_confirmada_faz_backup_existente_antes_de_put: falha se a carteira for gravada antes do backup, ou se relatório/classificação/delete divergir.
+- test_flag_de_substituicao_na_publicacao_sem_confirmacao_nao_faz_e_s: falha se a função de publicação deixar passar a flag de substituição sem as duas flags de escrita.
+- Testes de CLI adicionados aos testes de pipeline/T-45 falham se a nova opção inicializar S3 ou ler silver sem as flags requeridas. O teste de layout de pipeline também chama silver.rebuild e gold.build reais antes de validar as chaves com o escopo fechado.
+- py_compile dos dois módulos e três arquivos de teste: PASS (exit 0; comando sem saída).
+- Suíte completa: 481 passed (baseline 461 + 20 testes).
+- Simulação final: somente armazenamento falso; relatório por tabela e carteira acima; 0 puts e 0 deletes. Nenhum acesso ao bucket, leitura de .env ou escrita de valores de carteira.
+git diff --check: PASS
