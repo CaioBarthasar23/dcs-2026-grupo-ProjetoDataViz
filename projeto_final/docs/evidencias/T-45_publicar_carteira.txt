@@ -127,3 +127,16 @@ A saída real acima registra: falha pré-código na coleta por módulo ausente; 
 A simulação local validou e escreveu `data_local/turma/carteira/gerada/group_id=23651/carteira.parquet`; 320 linhas, `2026-10-31` a `2026-12-06`, colunas `data`, `group_id`, `carteira`, `valor_brl`, `retorno_acumulado`, `taxa_venda`, tipos `date32[day]`, `int32`, `string`, `double`, `double`, `double`; carteiras `cdi`, `cesta_raras`, `dolar`, `propria`, `selado`; taxas `0.0` e `0.15`; nulos: 0 em `valor_brl` e 0 em `retorno_acumulado`. O armazenamento falso listou apenas a chave fixa, com zero puts e zero deletes. Nenhum valor de carteira foi incluído.
 
 Sem acesso ao bucket e sem leitura/impressão de `.env`. A chave final e a ausência de colisão continuam para conferência do aluno antes de qualquer gravação; a hipótese de nome permanece pendente dessa conferência.
+
+== Publicação real no bucket (07/12/2026, executada pelo aluno no próprio terminal) ==
+Autorização expressa do aluno: gravar um único objeto, somente na chave própria, com --gravar --confirmar-escrita-s3.
+listar (T-42): 9 objetos de 8 coleções; nenhum da group_id=23651 antes da gravação;
+  group_id=23473 tem arquivo extra (carteira-2026-12-02.parquet), ignorado pela T-42.
+simulação: exit 0, modo "simulação", chave gold_turma/carteira/group_id=23651/carteira.parquet,
+  linhas 320, data_inicial 2026-10-31, data_final 2026-12-06.
+gravação: exit 0, modo "gravado", linhas 320.
+releitura: bytes 15279, linhas 320,
+  colunas [data, group_id, carteira, valor_brl, retorno_acumulado, taxa_venda],
+  sha256 igual ao local: True.
+repetição: exit 1, "ERRO: objeto de destino já existe: gold_turma/carteira/group_id=23651/carteira.parquet"
+  (a trava recusa sobrescrever; nenhum objeto apagado ou alterado).
