@@ -56,6 +56,12 @@ class RelatorioPublicacao:
     modo: str
     chave: str
     linhas: int
+    criadas: int = 0
+    substituidas: int = 0
+    inalteradas: int = 0
+    datas_publicadas: int = 0
+    datas_novas: int = 0
+    datas_cobertas: int = 0
 
 
 def _data_contrato(value: Any) -> date:
@@ -215,10 +221,9 @@ def _listar_destino(storage: Any, chave: str) -> bool:
         response = storage.client.list_objects_v2(**request)
         for item in response.get("Contents", []):
             listed_key = item.get("Key")
-            if not isinstance(listed_key, str) or not listed_key.startswith(chave):
+            if not isinstance(listed_key, str) or listed_key != chave:
                 raise PublicacaoError("listagem retornou chave fora do destino")
-            if listed_key == chave:
-                encontrado = True
+            encontrado = True
         if not response.get("IsTruncated"):
             return encontrado
         cursor = response.get("NextContinuationToken")
@@ -232,7 +237,14 @@ def publicar(
     *,
     gravar: bool = False,
     confirmar_escrita_s3: bool = False,
+    substituir_proprios: bool = False,
+    raiz_local: str | Path = RAIZ_LOCAL_PADRAO,
+    instante_backup: datetime | None = None,
 ) -> RelatorioPublicacao:
+    if substituir_proprios and (not gravar or not confirmar_escrita_s3):
+        raise PublicacaoError(
+            "--substituir-proprios requer --gravar e --confirmar-escrita-s3"
+        )
     if gravar and not confirmar_escrita_s3:
         raise PublicacaoError(
             "gravação S3 requer --gravar e --confirmar-escrita-s3"
@@ -241,19 +253,92 @@ def publicar(
     validated = validar_antes_de_publicar(payload)
     chave = chave_destino(GROUP_ID)
     validar_chave_destino(chave)
-    if _listar_destino(storage, chave):
-        raise PublicacaoError(f"objeto de destino já existe: {chave}")
+    from src import gold, pipeline
 
-    if gravar:
-        storage.client.put_object(
-            Bucket=storage.bucket,
-            Key=chave,
-            Body=payload,
+    try:
+        pipeline.validar_escopo_substituicao(
+            [chave],
+            gold_tables=gold.SCHEMAS,
+            carteira_key=CHAVE_DESTINO,
         )
-        mode = "gravado"
-    else:
-        mode = "simulação"
-    return RelatorioPublicacao(mode, chave, len(validated.linhas))
+        encontrado = _listar_destino(storage, chave)
+        if encontrado and gravar and not substituir_proprios:
+            raise PublicacaoError(f"objeto de destino já existe: {chave}")
+
+        plano = pipeline.planejar_substituicao(
+            {chave: payload},
+            {chave} if encontrado else set(),
+        )
+        progress = {
+            "datas_publicadas": 0,
+            "datas_novas": len({row["data"] for row in validated.linhas}),
+            "datas_cobertas": 0,
+        }
+        backup_paths: dict[str, Path] = {}
+        if encontrado:
+            anterior = pipeline.ler_objeto_s3(storage, chave)
+            progress = _validar_progressao_carteira(payload, anterior)
+            if gravar:
+                backup_paths = pipeline.fazer_backup_local(
+                    {chave: anterior},
+                    raiz_local,
+                    instante_backup,
+                )
+
+        written = pipeline.aplicar(
+            storage,
+            {chave: payload},
+            plano,
+            gravar=gravar,
+            confirmar_escrita_s3=confirmar_escrita_s3,
+            substituir_proprios=substituir_proprios,
+            backups=backup_paths,
+            gold_tables=gold.SCHEMAS,
+            carteira_key=CHAVE_DESTINO,
+        )
+    except PublicacaoError:
+        raise
+    except Exception as error:
+        raise PublicacaoError(
+            "falha ao validar, fazer backup ou aplicar a publicação"
+        ) from error
+
+    return RelatorioPublicacao(
+        modo="gravado" if written else "simulação",
+        chave=chave,
+        linhas=len(validated.linhas),
+        criadas=len(plano.criados),
+        substituidas=len(plano.substituidos),
+        inalteradas=len(plano.inalterados),
+        **progress,
+    )
+
+
+def _validar_progressao_carteira(
+    payload_novo: bytes,
+    payload_publicado: bytes,
+) -> dict[str, int]:
+    nova = validar_antes_de_publicar(payload_novo).linhas
+    publicada = validar_antes_de_publicar(payload_publicado).linhas
+    datas_novas = {row["data"] for row in nova}
+    datas_publicadas = {row["data"] for row in publicada}
+    cobertas = datas_novas & datas_publicadas
+    if max(row["data"] for row in nova) < max(
+        row["data"] for row in publicada
+    ):
+        raise PublicacaoError("regressão da carteira: data final anterior")
+    if len(nova) < len(publicada):
+        raise PublicacaoError("regressão da carteira: menos linhas")
+    if not datas_publicadas.issubset(datas_novas):
+        raise PublicacaoError(
+            "regressão da carteira: cobertura diária insuficiente "
+            f"(datas preservadas={len(cobertas)}/{len(datas_publicadas)})"
+        )
+    return {
+        "datas_publicadas": len(datas_publicadas),
+        "datas_novas": len(datas_novas),
+        "datas_cobertas": len(cobertas),
+    }
 
 
 def decodificar_cdi_parquet(payload: bytes) -> list[dict[str, Any]]:
@@ -332,12 +417,26 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="confirma explicitamente a gravação no S3 junto com --gravar",
     )
+    parser.add_argument(
+        "--substituir-proprios",
+        action="store_true",
+        help=(
+            "permite substituir somente a carteira própria existente; "
+            "exige --gravar e --confirmar-escrita-s3"
+        ),
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if args.substituir_proprios and (
+            not args.gravar or not args.confirmar_escrita_s3
+        ):
+            raise PublicacaoError(
+                "--substituir-proprios requer --gravar e --confirmar-escrita-s3"
+            )
         if args.gravar and not args.confirmar_escrita_s3:
             raise PublicacaoError(
                 "gravação S3 requer --gravar e --confirmar-escrita-s3"
@@ -353,6 +452,8 @@ def main(argv: list[str] | None = None) -> int:
             storage,
             gravar=args.gravar,
             confirmar_escrita_s3=args.confirmar_escrita_s3,
+            substituir_proprios=args.substituir_proprios,
+            raiz_local=args.raiz_local,
         )
     except (PublicacaoError, FileNotFoundError) as error:
         print(f"ERRO: {error}", file=sys.stderr)

@@ -6,7 +6,7 @@ import json
 import pytest
 from botocore.exceptions import ClientError
 
-from src import collector, gold, pipeline, silver
+from src import collector, gold, pipeline, publicar_carteira, silver
 
 
 GROUP_ID = 23651
@@ -232,6 +232,29 @@ def test_cli_without_confirmation_stops_before_creating_s3_client(monkeypatch, c
 
     assert result == 1
     assert "confirmação explícita" in capsys.readouterr().err
+
+
+def test_cli_substituicao_sem_gravar_e_confirmacao_para_antes_do_s3(
+    monkeypatch, capsys
+):
+    def forbidden_client():
+        raise AssertionError("S3 must not be initialized for an invalid flag set")
+
+    monkeypatch.setattr(collector, "get_s3", forbidden_client)
+
+    result = pipeline.main(
+        [
+            "rebuild",
+            "--fonte",
+            "s3",
+            "--destino",
+            "s3",
+            "--substituir-proprios",
+        ]
+    )
+
+    assert result == 1
+    assert "--gravar" in capsys.readouterr().err
 
 
 def test_pipeline_never_calls_delete_object(monkeypatch):
@@ -510,4 +533,9 @@ def test_real_silver_and_gold_build_outputs_match_s3_key_contract(tmp_path):
     assert all(
         any(key.startswith(prefix) for prefix in pipeline.DERIVED_PREFIXES)
         for key in derived
+    )
+    pipeline.validar_escopo_substituicao(
+        derived,
+        gold_tables=gold.SCHEMAS,
+        carteira_key=publicar_carteira.CHAVE_DESTINO,
     )

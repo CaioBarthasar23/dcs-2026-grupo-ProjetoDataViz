@@ -6,9 +6,9 @@ import json
 import os
 import sys
 from dataclasses import asdict, dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Collection, Mapping
 
 
 GROUP_ID = 23651
@@ -56,6 +56,13 @@ class PipelineReport:
     particoes_orfas: tuple[str, ...]
     contagens: dict[str, dict[str, Any]]
     falha: dict[str, str] | None = None
+
+
+@dataclass(frozen=True)
+class PlanoSubstituicao:
+    criados: tuple[str, ...]
+    substituidos: tuple[str, ...]
+    inalterados: tuple[str, ...]
 
 
 class _MemoryLake:
@@ -180,6 +187,138 @@ def _s3_derived_keys(storage: Any) -> set[str]:
     return found
 
 
+def validar_escopo_substituicao(
+    chaves: Collection[str],
+    *,
+    gold_tables: Collection[str],
+    carteira_key: str,
+) -> None:
+    """Valida as chaves contra a lista fechada de derivados próprios."""
+    from src import publicar_carteira
+
+    if carteira_key != publicar_carteira.CHAVE_DESTINO:
+        raise PipelineError("chave autorizada da carteira não coincide com T-45")
+    for key in chaves:
+        if key == carteira_key:
+            continue
+        validar_chave_destino_s3(key)
+        parts = key.split("/")
+        if parts[0] == "gold":
+            table = parts[2][: -len(".parquet")]
+            if table not in gold_tables:
+                raise PipelineError(
+                    "chave de substituição fora da lista fechada de gold"
+                )
+
+
+def planejar_substituicao(
+    novos: Mapping[str, bytes],
+    existentes: Collection[str],
+) -> PlanoSubstituicao:
+    """Classifica destinos sem alterar os objetos de entrada."""
+    new_keys = set(novos)
+    existing_keys = set(existentes)
+    return PlanoSubstituicao(
+        criados=tuple(sorted(new_keys - existing_keys)),
+        substituidos=tuple(sorted(new_keys & existing_keys)),
+        inalterados=tuple(sorted(existing_keys - new_keys)),
+    )
+
+
+def ler_objeto_s3(storage: Any, key: str) -> bytes:
+    """Lê os bytes completos de um objeto S3 já listado como existente."""
+    try:
+        response = storage.client.get_object(Bucket=storage.bucket, Key=key)
+        payload = response["Body"].read()
+    except Exception as exc:
+        raise PipelineError("falha ao ler objeto existente para backup") from exc
+    if not isinstance(payload, bytes):
+        raise PipelineError("conteúdo lido para backup não é bytes")
+    return payload
+
+
+def fazer_backup_local(
+    conteudos: Mapping[str, bytes],
+    raiz: str | Path,
+    instante: datetime | None = None,
+) -> dict[str, Path]:
+    """Persiste conteúdo anterior em caminho exclusivo, sem sobrescrever backups."""
+    timestamp = (instante or datetime.now()).strftime("%Y%m%d-%H%M%S")
+    backup_root = Path(raiz) / "backup_bucket" / timestamp
+    paths: dict[str, Path] = {}
+    for key, payload in sorted(conteudos.items()):
+        parts = key.split("/")
+        if (
+            not key
+            or key.startswith("/")
+            or "\\" in key
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+            raise PipelineError("chave inválida para backup local")
+        if not isinstance(payload, bytes):
+            raise PipelineError("conteúdo de backup deve ser bytes")
+        path = backup_root.joinpath(*parts)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as backup_file:
+                backup_file.write(payload)
+        except OSError as exc:
+            raise PipelineError("falha ao gravar backup local") from exc
+        paths[key] = path
+    return paths
+
+
+def aplicar(
+    storage: Any,
+    novos: Mapping[str, bytes],
+    plano: PlanoSubstituicao,
+    *,
+    gravar: bool,
+    confirmar_escrita_s3: bool,
+    substituir_proprios: bool,
+    backups: Mapping[str, Path] | None = None,
+    gold_tables: Collection[str],
+    carteira_key: str,
+) -> tuple[str, ...]:
+    """Aplica somente um plano validado; nunca apaga objetos."""
+    if substituir_proprios and (not gravar or not confirmar_escrita_s3):
+        raise PipelineError(
+            "--substituir-proprios requer --gravar e --confirmar-escrita-s3"
+        )
+    if gravar and not confirmar_escrita_s3:
+        raise PipelineError("gravação S3 requer --confirmar-escrita-s3")
+    expected_plan_keys = set(plano.criados) | set(plano.substituidos)
+    if expected_plan_keys != set(novos):
+        raise PipelineError("plano de substituição não corresponde aos objetos novos")
+    if set(plano.criados) & set(plano.substituidos):
+        raise PipelineError("plano de substituição contém categorias conflitantes")
+    validar_escopo_substituicao(
+        set(novos) | set(plano.inalterados),
+        gold_tables=gold_tables,
+        carteira_key=carteira_key,
+    )
+    if not gravar:
+        return ()
+    if plano.substituidos and not substituir_proprios:
+        raise PipelineError(
+            f"destinos S3 já existem; gravação interrompida: {list(plano.substituidos)}"
+        )
+    backup_keys = set(backups or {})
+    if not set(plano.substituidos).issubset(backup_keys):
+        raise PipelineError("backup local incompleto; nenhuma gravação foi feita")
+    if any(not (backups or {})[key].is_file() for key in plano.substituidos):
+        raise PipelineError("backup local ausente; nenhuma gravação foi feita")
+    written: list[str] = []
+    for key, payload in sorted(novos.items()):
+        storage.client.put_object(
+            Bucket=storage.bucket,
+            Key=key,
+            Body=payload,
+        )
+        written.append(key)
+    return tuple(written)
+
+
 def _s3_storage() -> Any:
     _ensure_dotenv_disabled()
     from src.collector import get_s3
@@ -236,6 +375,35 @@ def _existing_derived_keys(root: Path) -> set[str]:
     return keys
 
 
+def _tabela_da_chave_derivada(key: str) -> str | None:
+    parts = key.split("/")
+    if parts[0] == "silver" and len(parts) >= 4:
+        return parts[1]
+    if parts[0] == "gold" and len(parts) == 3:
+        return parts[2].removesuffix(".parquet")
+    return None
+
+
+def _contagens_substituicao(
+    plano: PlanoSubstituicao,
+    tabelas: Collection[str],
+) -> dict[str, dict[str, int]]:
+    categories = {
+        "criados": plano.criados,
+        "substituidos": plano.substituidos,
+        "inalterados": plano.inalterados,
+    }
+    return {
+        table: {
+            category: sum(
+                _tabela_da_chave_derivada(key) == table for key in keys
+            )
+            for category, keys in categories.items()
+        }
+        for table in sorted(tabelas)
+    }
+
+
 def run_pipeline(
     raiz: str | Path = Path("data_local"),
     *,
@@ -243,9 +411,18 @@ def run_pipeline(
     destino: str = "local",
     gravar: bool = False,
     confirmar_escrita_s3: bool = False,
+    substituir_proprios: bool = False,
+    instante_backup: datetime | None = None,
 ) -> PipelineReport:
     if fonte not in ("local", "s3") or destino not in ("local", "s3"):
         raise PipelineError("fonte e destino devem ser local ou s3")
+    if substituir_proprios and (
+        not gravar or not confirmar_escrita_s3 or destino != "s3" or fonte != "s3"
+    ):
+        raise PipelineError(
+            "--substituir-proprios requer --gravar, --confirmar-escrita-s3 "
+            "e --fonte s3 --destino s3"
+        )
     if destino == "s3" and gravar and not confirmar_escrita_s3:
         raise PipelineError(
             "gravação S3 requer --gravar e confirmação explícita "
@@ -389,28 +566,69 @@ def run_pipeline(
                 report({"etapa": "listagem_destinos_s3", "erro": type(exc).__name__}),
             ) from exc
 
-        collisions = sorted(set(staged_objects) & existing_derived)
-        if collisions:
+        from src import publicar_carteira
+
+        gold_tables = tuple(gold.SCHEMAS)
+        carteira_key = publicar_carteira.CHAVE_DESTINO
+        try:
+            validar_escopo_substituicao(
+                set(staged_objects) | existing_derived,
+                gold_tables=gold_tables,
+                carteira_key=carteira_key,
+            )
+        except PipelineError as exc:
             raise PipelineError(
-                f"destinos S3 já existem; gravação interrompida: {collisions}",
-                report({"etapa": "validacao_destinos_s3", "erro": "destino existente"}),
+                str(exc),
+                report({"etapa": "validacao_destinos_s3", "erro": str(exc)}),
+            ) from exc
+
+        plan = planejar_substituicao(staged_objects, existing_derived)
+        counts["substituicao"] = _contagens_substituicao(
+            plan,
+            (*SILVER_TABLES, *gold_tables),
+        )
+        if gravar and plan.substituidos and not substituir_proprios:
+            raise PipelineError(
+                "destinos S3 já existem; gravação interrompida: "
+                f"{list(plan.substituidos)}",
+                report(
+                    {"etapa": "validacao_destinos_s3", "erro": "destino existente"}
+                ),
             )
 
-        if gravar:
+        backups: dict[str, Path] = {}
+        if gravar and plan.substituidos:
             try:
-                for key, data in sorted(staged_objects.items()):
-                    validar_chave_destino_s3(key)
-                    storage.client.put_object(
-                        Bucket=storage.bucket,
-                        Key=key,
-                        Body=data,
-                    )
-                    s3_written.add(key)
-            except Exception as exc:
+                previous = {
+                    key: ler_objeto_s3(storage, key)
+                    for key in plan.substituidos
+                }
+                backups = fazer_backup_local(previous, root, instante_backup)
+            except PipelineError as exc:
                 raise PipelineError(
-                    f"falha ao gravar destino S3: {type(exc).__name__}",
-                    report({"etapa": "gravacao_s3", "erro": type(exc).__name__}),
+                    f"falha no backup dos destinos S3: {exc}",
+                    report({"etapa": "backup_s3", "erro": str(exc)}),
                 ) from exc
+
+        try:
+            s3_written.update(
+                aplicar(
+                    storage,
+                    staged_objects,
+                    plan,
+                    gravar=gravar,
+                    confirmar_escrita_s3=confirmar_escrita_s3,
+                    substituir_proprios=substituir_proprios,
+                    backups=backups,
+                    gold_tables=gold_tables,
+                    carteira_key=carteira_key,
+                )
+            )
+        except PipelineError as exc:
+            raise PipelineError(
+                f"falha ao aplicar destinos S3: {exc}",
+                report({"etapa": "gravacao_s3", "erro": str(exc)}),
+            ) from exc
 
     return report()
 
@@ -436,6 +654,14 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="confirma explicitamente a gravação no S3 junto com --gravar",
     )
+    parser.add_argument(
+        "--substituir-proprios",
+        action="store_true",
+        help=(
+            "permite substituir somente derivados existentes da coleção própria; "
+            "exige --gravar e --confirmar-escrita-s3"
+        ),
+    )
     return parser
 
 
@@ -448,6 +674,7 @@ def main(argv: list[str] | None = None) -> int:
             destino=args.destino,
             gravar=args.gravar,
             confirmar_escrita_s3=args.confirmar_escrita_s3,
+            substituir_proprios=args.substituir_proprios,
         )
     except PipelineError as exc:
         if exc.report is not None:

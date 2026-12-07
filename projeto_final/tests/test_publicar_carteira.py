@@ -9,6 +9,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
+from botocore.exceptions import ClientError
 
 from src import publicar_carteira
 
@@ -33,6 +34,7 @@ SCHEMA = pa.schema(
 class FakeClient:
     def __init__(self, objects: dict[str, bytes] | None = None) -> None:
         self.objects = dict(objects or {})
+        self.get_calls: list[dict[str, Any]] = []
         self.list_calls: list[dict[str, Any]] = []
         self.put_calls: list[dict[str, Any]] = []
         self.delete_calls: list[dict[str, Any]] = []
@@ -45,6 +47,16 @@ class FakeClient:
             "Contents": [{"Key": key} for key in keys],
             "IsTruncated": False,
         }
+
+    def get_object(self, **kwargs: Any) -> dict[str, Any]:
+        self.get_calls.append(kwargs)
+        key = kwargs["Key"]
+        if key not in self.objects:
+            raise ClientError(
+                {"Error": {"Code": "NoSuchKey", "Message": "missing"}},
+                "GetObject",
+            )
+        return {"Body": BytesIO(self.objects[key])}
 
     def put_object(self, **kwargs: Any) -> None:
         self.put_calls.append(kwargs)
@@ -212,6 +224,23 @@ def test_objeto_existente_interrompe_sem_escrever():
     assert storage.client.delete_calls == []
 
 
+def test_simulacao_de_objeto_existente_classifica_substituicao_sem_put():
+    storage = FakeStorage({KEY: _payload()})
+
+    result = publicar_carteira.publicar(_payload(), storage)
+
+    assert result.modo == "simulação"
+    assert result.criadas == 0
+    assert result.substituidas == 1
+    assert result.inalteradas == 0
+    assert result.datas_publicadas == 1
+    assert result.datas_novas == 1
+    assert result.datas_cobertas == 1
+    assert [call["Key"] for call in storage.client.get_calls] == [KEY]
+    assert storage.client.put_calls == []
+    assert storage.client.delete_calls == []
+
+
 @pytest.mark.parametrize(
     ("gravar", "confirmar"),
     [(False, False), (False, True)],
@@ -256,6 +285,26 @@ def test_cli_gravar_sem_confirmacao_para_antes_de_ler_silver_ou_s3(
 
     assert publicar_carteira.main(["publicar", "--gravar"]) == 1
     assert "--confirmar-escrita-s3" in capsys.readouterr().err
+
+
+def test_cli_substituicao_sem_as_duas_flags_para_antes_de_ler_silver_ou_s3(
+    monkeypatch, capsys
+):
+    monkeypatch.setattr(
+        publicar_carteira,
+        "preparar_linhas_locais",
+        lambda *_: pytest.fail("não deve ler silver sem as duas flags"),
+    )
+    monkeypatch.setattr(
+        publicar_carteira,
+        "_s3_storage",
+        lambda: pytest.fail("não deve inicializar S3 sem as duas flags"),
+    )
+
+    assert publicar_carteira.main(
+        ["publicar", "--substituir-proprios"]
+    ) == 1
+    assert "--gravar" in capsys.readouterr().err
 
 
 def test_gravar_com_as_duas_flags_escreve_somente_a_chave_fixa():
