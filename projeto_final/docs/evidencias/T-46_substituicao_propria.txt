@@ -942,3 +942,16 @@ AttributeError: 'FakeClient' object has no attribute 'put_calls'
 - Suíte completa: 481 passed (baseline 461 + 20 testes).
 - Simulação final: somente armazenamento falso; relatório por tabela e carteira acima; 0 puts e 0 deletes. Nenhum acesso ao bucket, leitura de .env ou escrita de valores de carteira.
 git diff --check: PASS
+
+== Execução real no bucket (07/12/2026, executada pelo aluno no próprio terminal) ==
+Observação sobre a mutação (v) (aceitar data final anterior): foi morta, mas pela mensagem de erro da guarda de cobertura diária e não pela de data final, porque uma data final anterior implica perda de data já publicada; a guarda de cobertura subsume a de data final. Efeito inofensivo, registrado por transparência.
+Atualização do local: rebuild --fonte s3 --destino local --gravar, exit 0.
+Simulação do pipeline (s3 -> s3, sem gravar): exit 0, modo simulação, falha None.
+  preco_diario: criados 2, substituídos 30, inalterados 0; as outras 10 tabelas (silver cambio_diario, cdi_diario, colecao, produto; gold dim_acabamento, dim_colecao, dim_data, dim_produto, fato_cambio_diario, fato_preco_diario): 1 substituído cada; órfãos: nenhum.
+Simulação da carteira: exit 0, modo simulação, substituidas 1, datas publicadas 32, datas novas 32, datas cobertas 32, 320 linhas, 2026-10-31 a 2026-12-06, taxas 0 e 0,15, nulos 0.
+Comparação do conteúdo da carteira (bucket vs local gerado): 320 linhas nos dois, conteúdo igual: True. Decisão: carteira NÃO republicada (nada a atualizar).
+Autorização expressa do aluno: gravar silver e gold da group_id=23651 com --gravar --confirmar-escrita-s3 --substituir-proprios.
+Gravação do pipeline: exit 0, modo s3, falha None, objetos gravados 42 (2 criados e 40 substituídos), nenhum em raw/, nenhum fora do prefixo group_id=23651.
+Backups locais anteriores à gravação: 40 arquivos em data_local/backup_bucket/ (ignorado pelo Git), 0 com raw no caminho.
+Segunda simulação após a gravação: exit 0, criados 0, substituídos 42, inalterados 0.
+Nenhum objeto apagado; o raw não foi escrito.
