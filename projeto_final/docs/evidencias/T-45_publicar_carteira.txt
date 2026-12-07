@@ -1,0 +1,129 @@
+=== T-45 teste antes do módulo (falha esperada) ===
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_publicar_carteira.py _______________
+ImportError while importing test module '/tmp/t45-sem-modulo-irqv01ad/tests/test_publicar_carteira.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_publicar_carteira.py:13: in <module>
+    from src import publicar_carteira
+E   ImportError: cannot import name 'publicar_carteira' from 'src' (/tmp/t45-sem-modulo-irqv01ad/src/__init__.py)
+=========================== short test summary info ============================
+ERROR tests/test_publicar_carteira.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.41s
+
+=== T-45 testes focados finais ===
+$ python -m pytest -q tests/test_publicar_carteira.py
+.....................                                                    [100%]
+21 passed in 2.38s
+
+=== T-45 py_compile ===
+$ python -m py_compile src/publicar_carteira.py tests/test_publicar_carteira.py
+py_compile: PASS (exit 0)
+
+=== Baseline sem T-45 ===
+$ python -m pytest -q --ignore=tests/test_publicar_carteira.py
+........................................................................ [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 49%]
+........................................................................ [ 65%]
+........................................................................ [ 81%]
+........................................................................ [ 98%]
+........                                                                 [100%]
+440 passed in 22.17s
+
+=== Suíte completa final ===
+$ python -m pytest -q
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 46%]
+........................................................................ [ 62%]
+........................................................................ [ 78%]
+........................................................................ [ 93%]
+.............................                                            [100%]
+461 passed in 22.75s
+
+=== Geração e simulação local final (storage falso, sem bucket) ===
+{
+  "arquivo_local": "data_local/turma/carteira/gerada/group_id=23651/carteira.parquet",
+  "carteiras": [
+    "cdi",
+    "cesta_raras",
+    "dolar",
+    "propria",
+    "selado"
+  ],
+  "chave_listada_no_fake": [
+    "gold_turma/carteira/group_id=23651/carteira.parquet"
+  ],
+  "chave_simulada": "gold_turma/carteira/group_id=23651/carteira.parquet",
+  "colunas": [
+    "data",
+    "group_id",
+    "carteira",
+    "valor_brl",
+    "retorno_acumulado",
+    "taxa_venda"
+  ],
+  "data_final": "2026-12-06",
+  "data_inicial": "2026-10-31",
+  "delete_object_calls": 0,
+  "linhas": 320,
+  "modo": "simulação",
+  "nulos": {
+    "retorno_acumulado": 0,
+    "valor_brl": 0
+  },
+  "put_object_calls": 0,
+  "taxas_venda": [
+    0.0,
+    0.15
+  ],
+  "tipos": {
+    "carteira": "string",
+    "data": "date32[day]",
+    "group_id": "int32",
+    "retorno_acumulado": "double",
+    "taxa_venda": "double",
+    "valor_brl": "double"
+  }
+}
+
+=== Cinco mutações isoladas: baseline e resultado resumido do teste mutado ===
+1. outro group_id na chave: baseline PASS (1 passed in 0.24s); mutação KILLED (FAILED tests/test_publicar_carteira.py::test_chave_de_destino_e_fixa_e_chaves_forasteiras_sao_recusadas | 1 failed in 0.40s)
+2. sobrescrita de objeto existente: baseline PASS (1 passed in 0.67s); mutação KILLED (FAILED tests/test_publicar_carteira.py::test_objeto_existente_interrompe_sem_escrever | 1 failed in 0.77s)
+3. aceitar coluna extra: baseline PASS (1 passed in 0.64s); mutação KILLED (FAILED tests/test_publicar_carteira.py::test_coluna_extra_e_recusada_antes_de_qualquer_operacao_de_storage | 1 failed in 0.60s)
+4. put sem --gravar: baseline PASS (1 passed in 0.78s); mutação KILLED (FAILED tests/test_publicar_carteira.py::test_simulacao_lista_destino_sem_put_nem_delete | 1 failed in 0.70s)
+5. pular validar_colecao T-42: baseline PASS (1 passed in 0.72s); mutação KILLED (FAILED tests/test_publicar_carteira.py::test_validacao_t42_ocorre_antes_da_listagem | 1 failed in 0.66s)
+
+=== T-45 como os testes detectam regressões ===
+- `test_parquet_tem_exatamente_seis_colunas_tipos_ordem_e_ordenacao`: falha se nomes, ordem, tipos ou ordenação forem alterados.
+- `test_parquet_gerado_passar_na_validacao_da_t42`: falha se o próprio Parquet não passar por `validar_colecao` com group_id próprio.
+- `test_coluna_extra_e_recusada_antes_de_qualquer_operacao_de_storage`: falha se o builder ou o publicador aceitar schema extra ou consultar storage antes de recusar.
+- `test_tipo_errado_group_id_diferente_e_carteira_desconhecida_nao_publicam`: falha se tipo impróprio, group_id divergente ou carteira desconhecida alcançar a listagem ou escrita.
+- `test_nulos_sao_preservados_e_restritos_a_valor_e_retorno`: falha se nulo virar zero ou aparecer em campo obrigatório.
+- `test_simulacao_lista_destino_sem_put_nem_delete`: falha se a simulação escrever/apagar ou listar chave diferente da fixa.
+- `test_chave_de_destino_e_fixa_e_chaves_forasteiras_sao_recusadas`: falha se aceitar outro group_id, bucket repetido na chave ou prefixo diferente.
+- `test_objeto_existente_interrompe_sem_escrever`: falha se colisão não parar antes de put.
+- `test_sem_gravar_nao_escreve`: falha se qualquer variante sem `--gravar` escrever.
+- `test_gravar_sem_confirmacao_falha_antes_de_listar`: falha se faltar confirmação e a execução atingir storage.
+- `test_cli_gravar_sem_confirmacao_para_antes_de_ler_silver_ou_s3`: falha se a CLI tocar silver ou inicializar S3 sem a segunda flag.
+- `test_gravar_com_as_duas_flags_escreve_somente_a_chave_fixa`: falha se a escrita confirmada usar chave diferente ou chamar delete.
+- `test_entradas_nao_sao_alteradas_e_payload_e_repetivel`: falha se mutar entradas ou variar os mesmos bytes lógicos.
+- `test_linhas_publicadas_sao_iguais_ao_painel_local_com_os_mesmos_dados`: falha se a publicação diferir das linhas do preparador local do placar com os mesmos parquets locais.
+- `test_leitura_cdi_local_usa_o_caminho_do_placar_sem_importar_tela`: falha se a leitura CDI divergir do arquivo local usado pelo placar.
+- `test_validacao_t42_ocorre_antes_da_listagem`: falha se duplicata contratual não for recusada pela validação comum antes de listar.
+- `test_parquet_com_schema_errado_e_recusado`: falha se tipo de coluna diferente for aceito.
+- `test_parquet_valido_na_t42_mas_sem_cinco_carteiras_e_duas_taxas_e_recusado`: falha se o arquivo publicado não contiver as cinco carteiras e as duas variantes.
+- `test_parquet_com_schema_certo_mas_campo_nulo_nao_permitido_e_recusado`: falha se campo obrigatório nulo for aceito.
+- `test_listagem_com_chave_de_destino_malformada_para_sem_put`: falha se resposta da listagem fora do destino interrompido não impedir a escrita.
+
+A saída real acima registra: falha pré-código na coleta por módulo ausente; 21 testes focados aprovados; `py_compile` aprovado; baseline sem os testes novos com 440 aprovados; suíte completa com 461 aprovados. As cinco mutações têm baseline aprovado e falham no teste correspondente após a alteração, conforme a saída resumida registrada acima.
+
+A simulação local validou e escreveu `data_local/turma/carteira/gerada/group_id=23651/carteira.parquet`; 320 linhas, `2026-10-31` a `2026-12-06`, colunas `data`, `group_id`, `carteira`, `valor_brl`, `retorno_acumulado`, `taxa_venda`, tipos `date32[day]`, `int32`, `string`, `double`, `double`, `double`; carteiras `cdi`, `cesta_raras`, `dolar`, `propria`, `selado`; taxas `0.0` e `0.15`; nulos: 0 em `valor_brl` e 0 em `retorno_acumulado`. O armazenamento falso listou apenas a chave fixa, com zero puts e zero deletes. Nenhum valor de carteira foi incluído.
+
+Sem acesso ao bucket e sem leitura/impressão de `.env`. A chave final e a ausência de colisão continuam para conferência do aluno antes de qualquer gravação; a hipótese de nome permanece pendente dessa conferência.
