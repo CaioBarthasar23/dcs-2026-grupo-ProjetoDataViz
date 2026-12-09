@@ -3,6 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from dashboard import narrative, visual
 from dashboard.common import carregar_silver
 from dashboard.graficos import grafico_linha
 from dashboard.p3 import preparar_comparacao_p3
@@ -29,10 +30,6 @@ def _colecoes_por_group_id(dados):
 def main() -> None:
     st.set_page_config(page_title="Pergunta 3 — comparação", layout="wide")
     st.title("Como a coleção se compara às outras da turma?")
-    st.warning(
-        "comparação entre coleções limitada: só a coleção SV08 está disponível "
-        "na fonte local"
-    )
     moeda = st.radio("Moeda", ["R$", "US$"], horizontal=True)
     dados = carregar_silver(Path("data_local/silver"))
     resultado = preparar_comparacao_p3(
@@ -41,19 +38,8 @@ def main() -> None:
         moeda="brl" if moeda == "R$" else "usd",
     )
 
-    periodo = resultado["periodo_comum"]
-    if periodo:
-        st.caption(
-            f"Período comum: {periodo[0]} a {periodo[-1]} "
-            f"({len(periodo)} dias no período comum)"
-        )
-    else:
-        st.info("Não há período comum com preços não nulos para as coleções disponíveis.")
+    st.markdown(f"**Achado.** {narrative.achado_p3(resultado, moeda)}")
 
-    st.caption(
-        "PTAX (R$ por US$), base 100 permanece no gráfico nos dois modos "
-        "(hipótese, validação pendente)."
-    )
     if resultado["dados_grafico"]:
         campos_y = tuple(
             campo
@@ -71,6 +57,9 @@ def main() -> None:
             ),
             use_container_width=True,
         )
+        st.caption(
+            narrative.rotulos_finais(resultado["dados_grafico"], campos_y)
+        )
 
     st.subheader("Cobertura por coleção")
     st.dataframe(
@@ -86,10 +75,38 @@ def main() -> None:
         f"{resultado['code_cards_com_preco_periodo_comum']}"
     )
     st.subheader("Preços carregados")
-    st.dataframe(resultado["quantidade_carregados"], hide_index=True)
+    st.dataframe(
+        resultado["quantidade_carregados"],
+        hide_index=True,
+        column_config={
+            "data": st.column_config.DateColumn(
+                "data",
+                format=visual.FORMATO_COLUNA_DATA,
+            )
+        },
+    )
     if resultado["excluidas"]:
         st.subheader("Coleções excluídas")
         st.write(resultado["excluidas"])
+
+    st.subheader("Limite do dado")
+    periodo = resultado["periodo_comum"]
+    if periodo:
+        st.caption(
+            f"Período comum: {visual.formatar_data(periodo[0])} a "
+            f"{visual.formatar_data(periodo[-1])} "
+            f"({len(periodo)} dias no período comum)."
+        )
+    else:
+        st.caption("Não há período comum com preços não nulos para as coleções disponíveis.")
+    st.caption(
+        "comparação entre coleções limitada: só a coleção SV08 está disponível "
+        "na fonte local."
+    )
+    st.caption(
+        "PTAX (R$ por US$), base 100 permanece no gráfico nos dois modos "
+        "(hipótese, validação pendente)."
+    )
 
 
 if __name__ == "__main__":

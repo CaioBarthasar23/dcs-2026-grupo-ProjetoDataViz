@@ -219,8 +219,13 @@ def test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico(monkeypa
 
     class FakeStreamlit:
         def __init__(self):
+            from types import SimpleNamespace
+
             self.dataframes = []
             self.chart = None
+            self.column_config = SimpleNamespace(
+                DateColumn=lambda *_args, **kwargs: {"type": "date", **kwargs}
+            )
 
         def __getattr__(self, nome):
             if nome == "radio":

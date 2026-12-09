@@ -3,15 +3,11 @@ from pathlib import Path
 
 import streamlit as st
 
+from dashboard import narrative, visual
 from dashboard.common import carregar_silver
 from dashboard.graficos import grafico_linha
 from dashboard.p2 import preparar_comparacao_p2
 from src.fx_asof import converter_precos
-
-
-def _formatar_preco(valor: float, moeda: str) -> str:
-    numero = f"{valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-    return f"R$ {numero}" if moeda == "R$" else f"US$ {numero}"
 
 
 def _mostrar_produtos(
@@ -43,7 +39,7 @@ def _mostrar_produtos(
             st.write("Link: —")
         st.write(
             f"Preço na data-base: "
-            f"{_formatar_preco(produto['preco_base'], moeda)}"
+            f"{visual.formatar_moeda(produto['preco_base'], moeda)}"
         )
 
 
@@ -59,31 +55,9 @@ def main() -> None:
         moeda="brl" if moeda == "R$" else "usd",
     )
 
-    inicio, fim = resultado["periodo"]
-    st.caption(
-        f"Data-base: {resultado['data_base']} · período observado: {inicio} a {fim} "
-        f"({len(resultado['datas_observadas'])} datas)"
-    )
-    st.caption(f"Índices em {moeda}, base 100.")
-    st.caption(
-        "As séries e a data-base seguem a T-13. Datas inteiramente ausentes não "
-        "são criadas; em datas observadas, preços ausentes seguem o carregamento "
-        "definido pela T-13."
-    )
-    st.caption(
-        "Sem filtro de preço mínimo nesta pergunta (decisão do aluno); "
-        "a relação com OBJ-02 continua pendente de ADR."
-    )
-    st.caption(
-        "Conversão para R$ usa cotação_compra, hipótese com validação pendente "
-        "e ADR pendente."
-    )
-    st.caption(
-        "Raridades de cartas elegíveis: "
-        f"{', '.join(resultado['raridades_cartas'])} "
-        "(hipótese da T-13, validação e ADR pendentes)."
-    )
+    st.markdown(f"**Achado.** {narrative.achado_p2(resultado, moeda)}")
 
+    inicio, fim = resultado["periodo"]
     if resultado["dados_grafico"]:
         campos_y = tuple(
             campo
@@ -101,6 +75,9 @@ def main() -> None:
             ),
             use_container_width=True,
         )
+        st.caption(
+            narrative.rotulos_finais(resultado["dados_grafico"], campos_y)
+        )
 
     st.write(
         "Pares selados na cesta T-13: "
@@ -112,21 +89,6 @@ def main() -> None:
         f"{resultado['quantidade_cartas_selecionadas']} "
         f"({resultado['quantidade_cartas_distintas']} product_id distintos)"
     )
-
-    st.subheader("Contagens informativas da dimensão")
-    st.write(f"Cartas sem raridade: {resultado['quantidade_sem_raridade']}")
-    st.write(
-        "Cartas com raridade fora da lista padrão (inclui Code Card): "
-        f"{resultado['quantidade_raridades_fora_lista']}"
-    )
-    st.write(
-        "Code Card na dimensão (subconjunto da contagem anterior): "
-        f"{resultado['quantidade_code_card_dimensao']}"
-    )
-
-    st.subheader("Pares excluídos da seleção T-13 na data-base")
-    for motivo, quantidade in resultado["exclusoes_pares"].items():
-        st.write(f"{motivo}: {quantidade}")
 
     _mostrar_produtos(
         "Produtos selados selecionados",
@@ -155,6 +117,45 @@ def main() -> None:
         ],
         hide_index=True,
     )
+
+    st.subheader("Limite do dado")
+    st.caption(
+        f"Data-base: {visual.formatar_data(resultado['data_base'])} · período "
+        f"observado: {visual.formatar_data(inicio)} a {visual.formatar_data(fim)} "
+        f"({len(resultado['datas_observadas'])} datas)."
+    )
+    st.caption(f"Índices em {moeda}, base 100.")
+    st.caption(
+        "As séries e a data-base seguem a T-13. Datas inteiramente ausentes não "
+        "são criadas; em datas observadas, preços ausentes seguem o carregamento "
+        "definido pela T-13."
+    )
+    st.caption(
+        "Sem filtro de preço mínimo nesta pergunta (decisão do aluno); "
+        "a relação com OBJ-02 continua pendente de ADR."
+    )
+    st.caption(
+        "Conversão para R$ usa cotação_compra, hipótese com validação pendente "
+        "e ADR pendente."
+    )
+    st.caption(
+        "Raridades de cartas elegíveis: "
+        f"{', '.join(resultado['raridades_cartas'])} "
+        "(hipótese da T-13, validação e ADR pendentes)."
+    )
+    st.subheader("Contagens informativas da dimensão")
+    st.write(f"Cartas sem raridade: {resultado['quantidade_sem_raridade']}")
+    st.write(
+        "Cartas com raridade fora da lista padrão (inclui Code Card): "
+        f"{resultado['quantidade_raridades_fora_lista']}"
+    )
+    st.write(
+        "Code Card na dimensão (subconjunto da contagem anterior): "
+        f"{resultado['quantidade_code_card_dimensao']}"
+    )
+    st.write("Pares excluídos da seleção T-13 na data-base:")
+    for motivo, quantidade in resultado["exclusoes_pares"].items():
+        st.write(f"{motivo}: {quantidade}")
 
 
 if __name__ == "__main__":

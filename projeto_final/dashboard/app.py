@@ -3,6 +3,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from dashboard import narrative, visual
 from dashboard.common import carregar_silver
 from dashboard.p1 import preparar_ranking_p1
 from src.fx_asof import converter_precos
@@ -15,10 +16,9 @@ def main() -> None:
     dados = carregar_silver(Path("data_local/silver"))
     fato = converter_precos(dados["precos"], dados["cambios"])
     ranking = preparar_ranking_p1(fato, dados["produtos"], moeda="brl" if moeda == "R$" else "usd")
-    st.caption(f"Período disponível: {ranking['data_inicio']} a {ranking['data_fim']}")
-    st.caption(f"Comparações carta/acabamento elegíveis: {ranking['quantidade_comparacoes']}")
-    st.caption("Ausência de preço no primeiro ou último dia exclui a comparação; lacunas não são interpoladas.")
-    st.write("Exclusões", ranking["excluidas"])
+
+    st.markdown(f"**Achado.** {narrative.achado_p1(ranking, moeda)}")
+
     col_altas, col_quedas = st.columns(2)
     for coluna, titulo, chave in (
         (col_altas, "Maiores altas", "maiores_altas"),
@@ -34,12 +34,24 @@ def main() -> None:
                     st.link_button("Produto no TCGplayer", row["url"])
                 st.write({
                     "variação (R$)" if moeda == "R$" else "variação (US$)":
-                        f"R$ {row['variacao_brl']:.2f}" if moeda == "R$" else f"US$ {row['variacao_usd']:.2f}",
-                    "variação percentual": f"{row['variacao_percentual']:.2%}",
-                    "efeito da carta": f"{row['efeito_carta']:.2%}",
-                    "efeito do câmbio": row["rotulo_efeito_cambio"] or f"{row['efeito_cambio']:.2%}",
-                    "efeito cruzado": row["rotulo_efeito_cruzado"] or f"{row['efeito_cruzado']:.2%}",
+                        visual.formatar_moeda(
+                            row["variacao_brl"] if moeda == "R$" else row["variacao_usd"],
+                            moeda,
+                        ),
+                    "variação percentual": visual.formatar_percentual(row["variacao_percentual"]),
+                    "efeito da carta": visual.formatar_percentual(row["efeito_carta"]),
+                    "efeito do câmbio": row["rotulo_efeito_cambio"] or visual.formatar_percentual(row["efeito_cambio"]),
+                    "efeito cruzado": row["rotulo_efeito_cruzado"] or visual.formatar_percentual(row["efeito_cruzado"]),
                 })
+
+    st.subheader("Limite do dado")
+    st.caption(
+        f"Período disponível: {visual.formatar_data(ranking['data_inicio'])} a "
+        f"{visual.formatar_data(ranking['data_fim'])}."
+    )
+    st.caption(f"Comparações carta/acabamento elegíveis: {ranking['quantidade_comparacoes']}.")
+    st.caption("Ausência de preço no primeiro ou último dia exclui a comparação; lacunas não são interpoladas.")
+    st.write("Exclusões", ranking["excluidas"])
 
 
 if __name__ == "__main__":

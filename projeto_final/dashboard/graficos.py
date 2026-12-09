@@ -8,6 +8,8 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import altair as alt
 
+from dashboard import visual
+
 
 def calcular_dominio_y(
     valores: Iterable[float | int | None],
@@ -78,32 +80,79 @@ def grafico_linha(
     margem: float,
     margem_constante_relativa: float,
     margem_minima_absoluta: float,
+    cores: Mapping[str, str] | None = None,
+    tracos: Mapping[str, Sequence[int]] | None = None,
 ) -> alt.Chart:
-    """Monta linhas a partir de dados largos sem alterar os dados de origem."""
+    """Monta linhas a partir de dados largos sem alterar os dados de origem.
+
+    As cores e os traços vêm de `dashboard.visual`; a distinção entre séries
+    não depende só de cor. O rótulo direto é acrescentado pela tela com
+    `dashboard.narrative.rotulos_finais`.
+    """
+    nomes = list(series_y)
     linhas = _linhas_copiadas(dados)
-    if not linhas or not series_y:
+    if not linhas or not nomes:
         raise ValueError("o gráfico de linha requer dados e ao menos uma série")
+    mapa_cores = {
+        nome: (cores or {}).get(nome, visual.CORES_SERIES[i % len(visual.CORES_SERIES)])
+        for i, nome in enumerate(nomes)
+    }
+    mapa_tracos = {
+        nome: list(
+            (tracos or {}).get(nome, visual.TRACOS_SERIES[i % len(visual.TRACOS_SERIES)])
+        )
+        for i, nome in enumerate(nomes)
+    }
     tipo_x = _tipo_campo(dados, eixo_x)
     dominio = calcular_dominio_y(
-        (linha[campo] for linha in linhas for campo in series_y),
+        (linha[campo] for linha in linhas for campo in nomes),
         margem=margem,
         margem_constante_relativa=margem_constante_relativa,
         margem_minima_absoluta=margem_minima_absoluta,
     )
+    eixo = (
+        alt.X(
+            f"{eixo_x}:{tipo_x}",
+            axis=alt.Axis(
+                format="%d/%m",
+                # Uma marca por dia: sem ticks sub-diários repetindo o mesmo
+                # rótulo (as marcas são datetimes na meia-noite).
+                tickCount={"interval": "day", "step": 1},
+            ),
+        )
+        if tipo_x == "T"
+        else alt.X(f"{eixo_x}:{tipo_x}")
+    )
     return (
         alt.Chart(alt.Data(values=linhas))
-        .transform_fold(list(series_y), as_=["serie", "valor"])
+        .transform_fold(nomes, as_=["serie", "valor"])
         .mark_line()
         .encode(
-            x=alt.X(f"{eixo_x}:{tipo_x}"),
+            x=eixo,
             y=alt.Y(
                 "valor:Q",
                 scale=alt.Scale(domain=list(dominio), zero=False),
             ),
-            color=alt.Color("serie:N"),
+            color=alt.Color(
+                "serie:N",
+                scale=alt.Scale(
+                    domain=nomes,
+                    range=[mapa_cores[nome] for nome in nomes],
+                ),
+                title="série",
+            ),
+            strokeDash=alt.StrokeDash(
+                "serie:N",
+                scale=alt.Scale(
+                    domain=nomes,
+                    range=[mapa_tracos[nome] for nome in nomes],
+                ),
+                legend=None,
+            ),
             tooltip=[
                 "serie:N",
                 alt.Tooltip(f"{eixo_x}:{tipo_x}"),
+                alt.Tooltip("valor:Q", title="valor"),
             ],
         )
     )
@@ -134,7 +183,7 @@ def grafico_dispersao(
     )
     return (
         alt.Chart(alt.Data(values=linhas))
-        .mark_circle()
+        .mark_circle(color=visual.DESTAQUE, size=60)
         .encode(
             x=alt.X(f"{eixo_x}:{tipos_campos[eixo_x]}"),
             y=alt.Y(
@@ -161,7 +210,7 @@ def grafico_barras(
     tipo_y = _tipo_campo(dados, eixo_y)
     return (
         alt.Chart(alt.Data(values=linhas))
-        .mark_bar()
+        .mark_bar(color=visual.PRETO)
         .encode(
             x=alt.X(f"{eixo_x}:{tipo_x}"),
             y=alt.Y(

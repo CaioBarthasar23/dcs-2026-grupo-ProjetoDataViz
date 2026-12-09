@@ -8,6 +8,7 @@ from typing import Any
 import duckdb
 import streamlit as st
 
+from dashboard import narrative, visual
 from dashboard.common import GROUP_ID, carregar_silver
 from dashboard.p_placar import (
     carregar_colecoes_locais,
@@ -84,60 +85,7 @@ def main(
 
     st.set_page_config(page_title="Placar da turma — carteiras", layout="wide")
     st.title("Placar da turma — carteiras")
-    st.warning(
-        placar["aviso_periodos"]
-        + " Hipótese de apresentação, validação pendente."
-    )
-    st.caption(
-        "Cada coleção usa o próprio período observado, sem completar lacunas; "
-        "período e dias observados são exibidos por group_id."
-    )
-    st.caption(
-        "Coleções inválidas ou ausentes não participam do placar."
-    )
-    if not colecoes:
-        st.warning(
-            "Nenhuma coleção válida local disponível; exibindo apenas a carteira própria."
-        )
-    if carregadas["colecoes_invalidas"]:
-        st.caption(
-            f"Arquivos locais inválidos ignorados: "
-            f"{carregadas['colecoes_invalidas']}."
-        )
-
-    st.subheader("Cobertura do placar local")
-    coverage = []
-    for collection in placar["colecoes"]:
-        period = collection["periodo"]
-        coverage.append(
-            {
-                "group_id": collection["group_id"],
-                "origem": "própria" if collection["propria"] else "turma",
-                "data_inicial": period["inicio"],
-                "data_final": period["fim"],
-                "dias_observados": period["dias"],
-                "carteiras_ausentes": (
-                    ", ".join(collection["cobertura"]["carteiras_ausentes"])
-                    or "nenhuma"
-                ),
-                "valores_nulos": collection["cobertura"]["valores_nulos"],
-            }
-        )
-    st.dataframe(coverage, hide_index=True)
-    for collection in placar["colecoes"]:
-        period = collection["periodo"]
-        st.caption(
-            f"group_id={collection['group_id']}: período próprio "
-            f"{period['inicio']} a {period['fim']} · "
-            f"{period['dias']} dias observados."
-        )
-    if painel_local["datas_sem_coleta"]:
-        st.caption(
-            "Lacunas sem coleta na carteira própria (não preenchidas): "
-            + ", ".join(map(str, painel_local["datas_sem_coleta"]))
-        )
-    else:
-        st.caption("Lacunas sem coleta na carteira própria: nenhuma.")
+    st.markdown(f"**Achado.** {narrative.achado_placar(placar)}")
 
     st.subheader("Indicadores por coleção e variante")
     for collection in placar["colecoes"]:
@@ -176,11 +124,13 @@ def main(
                     {
                         "carteira": wallet,
                         "perda máxima": (
-                            None
+                            "—"
                             if indicator["perda_maxima"] is None
-                            else f"{float(indicator['perda_maxima']):.2%}"
+                            else visual.formatar_percentual(
+                                indicator["perda_maxima"]
+                            )
                         ),
-                        "motivo": indicator["motivo"],
+                        "motivo": indicator["motivo"] or "—",
                     }
                 )
             st.subheader(
@@ -188,6 +138,64 @@ def main(
             )
             st.dataframe(drawdown_rows, hide_index=True)
 
+    st.subheader("Cobertura do placar local")
+    coverage = []
+    for collection in placar["colecoes"]:
+        period = collection["periodo"]
+        coverage.append(
+            {
+                "group_id": collection["group_id"],
+                "origem": "própria" if collection["propria"] else "turma",
+                "data_inicial": visual.formatar_data(period["inicio"]),
+                "data_final": visual.formatar_data(period["fim"]),
+                "dias_observados": period["dias"],
+                "carteiras_ausentes": (
+                    ", ".join(collection["cobertura"]["carteiras_ausentes"])
+                    or "nenhuma"
+                ),
+                "valores_nulos": collection["cobertura"]["valores_nulos"],
+            }
+        )
+    st.dataframe(coverage, hide_index=True)
+
+    st.subheader("Limite do dado")
+    st.warning(
+        placar["aviso_periodos"]
+        + " Hipótese de apresentação, validação pendente."
+    )
+    if not colecoes:
+        st.warning(
+            "Nenhuma coleção válida local disponível; exibindo apenas a carteira própria."
+        )
+    if carregadas["colecoes_invalidas"]:
+        st.caption(
+            f"Arquivos locais inválidos ignorados: "
+            f"{carregadas['colecoes_invalidas']}."
+        )
+    st.caption(
+        "Cada coleção usa o próprio período observado, sem completar lacunas; "
+        "período e dias observados são exibidos por group_id."
+    )
+    st.caption(
+        "Coleções inválidas ou ausentes não participam do placar."
+    )
+    for collection in placar["colecoes"]:
+        period = collection["periodo"]
+        st.caption(
+            f"group_id={collection['group_id']}: período próprio "
+            f"{period['inicio']} a {period['fim']} · "
+            f"{period['dias']} dias observados."
+        )
+    if painel_local["datas_sem_coleta"]:
+        st.caption(
+            "Lacunas sem coleta na carteira própria (não preenchidas): "
+            + ", ".join(
+                visual.formatar_data(dia)
+                for dia in painel_local["datas_sem_coleta"]
+            )
+        )
+    else:
+        st.caption("Lacunas sem coleta na carteira própria: nenhuma.")
     st.caption(
         "A variante com 15% é hipótese, validação pendente (ADR-007)."
     )

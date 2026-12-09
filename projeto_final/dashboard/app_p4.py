@@ -3,14 +3,10 @@ from pathlib import Path
 
 import streamlit as st
 
+from dashboard import narrative, visual
 from dashboard.common import carregar_silver
 from dashboard.p4 import preparar_concentracao_p4
 from src.fx_asof import converter_precos
-
-
-def _formatar_moeda(valor: float, moeda: str) -> str:
-    numero = f"{valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-    return f"R$ {numero}" if moeda == "R$" else f"US$ {numero}"
 
 
 def main() -> None:
@@ -25,33 +21,17 @@ def main() -> None:
         moeda="brl" if moeda == "R$" else "usd",
     )
 
-    st.caption(f"Último dia disponível: {resultado['data_referencia']}")
-    st.caption(
-        "Ausência de preço no último dia exclui a carta do total; lacunas não são interpoladas."
-    )
+    st.markdown(f"**Achado.** {narrative.achado_p4(resultado, moeda)}")
+
     st.write(
         f"Produtos que somam 80% do valor: "
         f"{resultado['quantidade_cartas_limite']}"
     )
-    st.caption(
-        "Valor de cada produto = acabamento de menor preço no último dia "
-        "(regra da T-15; hipótese, validação pendente)."
-    )
-    st.write(
-        f"Cartas não-Code Card com preço válido no último dia: "
-        f"{resultado['quantidade_cartas_validas']}"
-    )
-    st.write(f"Code Cards na dimensão: {resultado['quantidade_code_card_dimensao']}")
-    st.write(
-        f"Code Cards com preço no último dia: {resultado['quantidade_code_card_com_preco']}"
-    )
-
     st.subheader("Participação por raridade")
     for row in resultado["participacao_por_raridade"]:
-        participacao = f"{row['participacao']:.1%}".replace(".", ",")
         st.write(
-            f"{row['raridade']}: {participacao} — "
-            f"{_formatar_moeda(row['valor'], moeda)} "
+            f"{row['raridade']}: {visual.formatar_percentual(row['participacao'])} — "
+            f"{visual.formatar_moeda(row['valor'], moeda)} "
             f"({row['quantidade_cartas']} produtos)"
         )
 
@@ -75,7 +55,27 @@ def main() -> None:
             st.link_button("Produto no TCGplayer", row["url"])
         else:
             st.write("Link: —")
-        st.write(_formatar_moeda(row["valor"], moeda))
+        st.write(visual.formatar_moeda(row["valor"], moeda))
+
+    st.subheader("Limite do dado")
+    st.caption(
+        f"Último dia disponível: {visual.formatar_data(resultado['data_referencia'])}."
+    )
+    st.caption(
+        "Ausência de preço no último dia exclui a carta do total; lacunas não são interpoladas."
+    )
+    st.caption(
+        "Valor de cada produto = acabamento de menor preço no último dia "
+        "(regra da T-15; hipótese, validação pendente)."
+    )
+    st.write(
+        f"Cartas não-Code Card com preço válido no último dia: "
+        f"{resultado['quantidade_cartas_validas']}"
+    )
+    st.write(f"Code Cards na dimensão: {resultado['quantidade_code_card_dimensao']}")
+    st.write(
+        f"Code Cards com preço no último dia: {resultado['quantidade_code_card_com_preco']}"
+    )
 
 
 if __name__ == "__main__":
