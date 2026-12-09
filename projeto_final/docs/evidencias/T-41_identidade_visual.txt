@@ -1,0 +1,1292 @@
+T-41 — Identidade visual e narrativa do dashboard
+Origem da paleta: Manual de Identidade Visual do Mackenzie, versão 3, entregue pelo aluno.
+Vermelho institucional #EB0029 (RGB 235, 0, 41; PANTONE 185 C). Neutral: branco #FFFFFF,
+preto #000000 e cinzas derivados da tabela do manual (preto a N% sobre branco, N = 10..100
+em passos de 10, RGB = round(255*(1-N/100))). Nenhuma outra cor. Nenhum logotipo, brasão
+ou mascote. Tipografia Roboto, com sans-serif como alternativa; sem asset e sem dependência
+nova (hipótese de apresentação, validação pendente).
+Nenhuma credencial é lida ou impressa. Sem acesso ao bucket.
+
+== Protocolo de captura confirmado pelo aluno (09/12/2026; ajustado na mesma data) ==
+Janela do navegador maximizada, zoom do navegador a 67%, captura da área visível, mesma
+configuração nas rodadas antes e depois. Limitação declarada da comparação visual: não há
+garantia de tamanho exato em pixels das imagens antes/depois. Nomes:
+T-41_antes_{p1,p2,p3,p4,p5,carteiras,placar}.png e T-41_depois_{...}.png em
+docs/evidencias/. As capturas são do aluno (método da T-43,
+docs/evidencias/T-43_placar_real.txt:1419). Status: aguardando as capturas "antes"
+antes de editar qualquer tela.
+
+== T-41: verificação do método de captura (antes de qualquer edição de tela) ==
+$ python -c 'import playwright'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import playwright
+ModuleNotFoundError: No module named 'playwright'
+$ command -v chromium chromium-browser google-chrome google-chrome-stable
+$ ls ~/.cache/ms-playwright
+ls: cannot access '/home/codespace/.cache/ms-playwright': No such file or directory
+
+== T-41: baseline da suíte completa (antes de qualquer edição) ==
+$ python -m pytest -q
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+........................................................................ [ 89%]
+.................................................                        [100%]
+481 passed in 50.33s
+
+== T-41: capturas 'antes' recebidas do aluno (09/12/2026) ==
+docs/evidencias/T-41_antes_p1.png: PNG image data, 2545 x 919, 8-bit/color RGBA, non-interlaced
+docs/evidencias/T-41_antes_p2.png: PNG image data, 2558 x 874, 8-bit/color RGBA, non-interlaced
+docs/evidencias/T-41_antes_p3.png: PNG image data, 2559 x 913, 8-bit/color RGBA, non-interlaced
+docs/evidencias/T-41_antes_p4.png: PNG image data, 2559 x 910, 8-bit/color RGBA, non-interlaced
+docs/evidencias/T-41_antes_p5.png: PNG image data, 2559 x 910, 8-bit/color RGBA, non-interlaced
+docs/evidencias/T-41_antes_carteiras.png: PNG image data, 2559 x 914, 8-bit/color RGBA, non-interlaced
+docs/evidencias/T-41_antes_placar.png: PNG image data, 2559 x 903, 8-bit/color RGBA, non-interlaced
+
+== T-41: falha dos testes antes da implementação ==
+$ python -m pytest -q tests/test_dashboard_visual.py tests/test_dashboard_narrativa.py tests/test_dashboard_entrada.py
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                         [100%]
+=================================== FAILURES ===================================
+________________ test_cinzas_sao_derivados_da_tabela_do_manual _________________
+
+    def test_cinzas_sao_derivados_da_tabela_do_manual():
+>       visual = _visual()
+                 ^^^^^^^^^
+
+tests/test_dashboard_visual.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _visual():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_visual.py:13: ImportError
+_________________ test_razao_de_contraste_em_casos_conhecidos __________________
+
+    def test_razao_de_contraste_em_casos_conhecidos():
+>       visual = _visual()
+                 ^^^^^^^^^
+
+tests/test_dashboard_visual.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _visual():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_visual.py:13: ImportError
+______________________ test_contraste_minimo_de_texto_4_5 ______________________
+
+    def test_contraste_minimo_de_texto_4_5():
+>       visual = _visual()
+                 ^^^^^^^^^
+
+tests/test_dashboard_visual.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _visual():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_visual.py:13: ImportError
+_____________________ test_contraste_minimo_das_series_3_0 _____________________
+
+    def test_contraste_minimo_das_series_3_0():
+>       visual = _visual()
+                 ^^^^^^^^^
+
+tests/test_dashboard_visual.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _visual():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_visual.py:13: ImportError
+__________________ test_series_tem_tracos_distintos_e_rotulos __________________
+
+    def test_series_tem_tracos_distintos_e_rotulos():
+>       visual = _visual()
+                 ^^^^^^^^^
+
+tests/test_dashboard_visual.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _visual():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_visual.py:13: ImportError
+___________________ test_config_tema_usa_os_tokens_de_visual ___________________
+
+    def test_config_tema_usa_os_tokens_de_visual():
+>       visual = _visual()
+                 ^^^^^^^^^
+
+tests/test_dashboard_visual.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _visual():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_visual.py:13: ImportError
+_______________ test_config_tema_nao_declara_cor_fora_dos_tokens _______________
+
+    def test_config_tema_nao_declara_cor_fora_dos_tokens():
+>       with (RAIZ / ".streamlit" / "config.toml").open("rb") as arquivo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_visual.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/.streamlit/config.toml')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/.streamlit/config.toml'
+
+/usr/local/python/3.14.2/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+___________________ test_achado_p1_usa_os_valores_calculados ___________________
+
+    def test_achado_p1_usa_os_valores_calculados():
+>       texto = _narrative().achado_p1(_ranking(), "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+____________________ test_achado_p1_sem_dado_nao_vira_zero _____________________
+
+    def test_achado_p1_sem_dado_nao_vira_zero():
+        ranking = {
+            "data_inicio": D1,
+            "data_fim": D2,
+            "quantidade_comparacoes": 0,
+            "maiores_altas": [],
+            "maiores_quedas": [],
+        }
+    
+>       texto = _narrative().achado_p1(ranking, "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+______________________ test_achado_p1_nao_usa_numero_fixo ______________________
+
+    def test_achado_p1_nao_usa_numero_fixo():
+>       primeiro = _narrative().achado_p1(_ranking(variacao_brl=4.95), "R$")
+                   ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+___________________ test_achado_p2_usa_os_indices_calculados ___________________
+
+    def test_achado_p2_usa_os_indices_calculados():
+>       texto = _narrative().achado_p2(_p2(), "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+____________________ test_achado_p2_sem_dado_nao_vira_zero _____________________
+
+    def test_achado_p2_sem_dado_nao_vira_zero():
+>       texto = _narrative().achado_p2(_p2([]), "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+_______________ test_achado_p3_usa_o_periodo_comum_e_os_indices ________________
+
+    def test_achado_p3_usa_o_periodo_comum_e_os_indices():
+>       texto = _narrative().achado_p3(_p3(), "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+________________ test_achado_p3_sem_periodo_comum_nao_vira_zero ________________
+
+    def test_achado_p3_sem_periodo_comum_nao_vira_zero():
+        vazio = {**_p3(), "periodo_comum": [], "dados_grafico": []}
+    
+>       texto = _narrative().achado_p3(vazio, "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+______________ test_achado_p4_usa_participacao_e_corte_calculados ______________
+
+    def test_achado_p4_usa_participacao_e_corte_calculados():
+>       texto = _narrative().achado_p4(_p4(), "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+____________________ test_achado_p4_sem_preco_nao_vira_zero ____________________
+
+    def test_achado_p4_sem_preco_nao_vira_zero():
+        vazio = {
+            **_p4(),
+            "participacao_por_raridade": [],
+            "cartas_limite": [],
+            "quantidade_cartas_limite": 0,
+            "quantidade_cartas_validas": 0,
+        }
+    
+>       texto = _narrative().achado_p4(vazio, "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+______________________ test_achado_p4_nao_usa_numero_fixo ______________________
+
+    def test_achado_p4_nao_usa_numero_fixo():
+        outro = {
+            **_p4(),
+            "valor_total": 200.0,
+            "quantidade_cartas_validas": 4,
+            "quantidade_cartas_limite": 3,
+            "participacao_por_raridade": [
+                {
+                    "raridade": "Illustration Rare",
+                    "valor": 90.0,
+                    "participacao": 0.45,
+                    "quantidade_cartas": 4,
+                }
+            ],
+            "cartas_limite": [{"valor": 50.0}, {"valor": 30.0}, {"valor": 10.0}],
+        }
+    
+>       texto = _narrative().achado_p4(outro, "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+____________________ test_achado_p5_usa_retornos_calculados ____________________
+
+    def test_achado_p5_usa_retornos_calculados():
+>       texto = _narrative().achado_p5(_p5(), "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+____________________ test_achado_p5_sem_serie_nao_vira_zero ____________________
+
+    def test_achado_p5_sem_serie_nao_vira_zero():
+>       texto = _narrative().achado_p5(_p5(series=[], sem_desvio=0), "R$")
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+_____________ test_achado_carteiras_usa_resultado_final_e_retorno ______________
+
+    def test_achado_carteiras_usa_resultado_final_e_retorno():
+>       texto = _narrative().achado_carteiras(_carteiras(), Decimal("0"))
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+______________ test_achado_carteiras_sem_resultado_nao_vira_zero _______________
+
+    def test_achado_carteiras_sem_resultado_nao_vira_zero():
+>       texto = _narrative().achado_carteiras(
+                ^^^^^^^^^^^^
+            {"ultima_data": date(2026, 12, 31), "resultados_finais": [], "metricas": {}},
+            Decimal("0"),
+        )
+
+tests/test_dashboard_narrativa.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+____________ test_achado_placar_usa_indicadores_da_carteira_propria ____________
+
+    def test_achado_placar_usa_indicadores_da_carteira_propria():
+>       texto = _narrative().achado_placar(_placar())
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+_________________ test_achado_placar_sem_colecao_nao_vira_zero _________________
+
+    def test_achado_placar_sem_colecao_nao_vira_zero():
+>       texto = _narrative().achado_placar({"colecoes": [], "aviso_periodos": ""})
+                ^^^^^^^^^^^^
+
+tests/test_dashboard_narrativa.py:359: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _narrative():
+>       from dashboard import narrative
+E       ImportError: cannot import name 'narrative' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:14: ImportError
+____________ test_formatacao_brasileira_de_moeda_data_e_percentual _____________
+
+    def test_formatacao_brasileira_de_moeda_data_e_percentual():
+>       from dashboard import visual as modulo
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:366: ImportError
+________________ test_celula_vazia_usa_traco_nunca_none_ou_nan _________________
+
+    def test_celula_vazia_usa_traco_nunca_none_ou_nan():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_narrativa.py:378: ImportError
+_______________________ test_entrada_lista_as_sete_telas _______________________
+
+    def test_entrada_lista_as_sete_telas():
+>       from dashboard import app_home
+E       ImportError: cannot import name 'app_home' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_entrada.py:25: ImportError
+_________ test_app_da_entrada_executa_sem_excecao_e_mostra_sete_links __________
+
+    def test_app_da_entrada_executa_sem_excecao_e_mostra_sete_links():
+>       at = AppTest.from_file(RAIZ / "dashboard" / "app_home.py").run(timeout=120)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_entrada.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'streamlit.testing.v1.app_test.AppTest'>
+script_path = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_home.py')
+default_timeout = 3
+
+    @classmethod
+    def from_file(
+        cls, script_path: str | Path, *, default_timeout: float = 3
+    ) -> AppTest:
+        """
+        Create an ``AppTest`` for an app entrypoint defined in a file.
+    
+        This option is most convenient for CI workflows and testing of
+        published apps. The script must be executable on its own and so must
+        contain all necessary imports. For a multipage app, pass the main
+        script that you would supply to ``streamlit run``. To test a
+        file-based child page, initialize from the main script and use
+        ``AppTest.switch_page()``.
+    
+        Parameters
+        ----------
+        script_path: str | Path
+            Path to the app's entrypoint script. An absolute path is used as
+            given. A relative path is resolved against the Python file that
+            calls ``AppTest.from_file()``.
+    
+        default_timeout: float
+            Default time in seconds before a script run is timed out. Can be
+            overridden for individual ``.run()`` calls.
+    
+        Returns
+        -------
+        AppTest
+            A simulated Streamlit app for testing. The simulated app can be
+            executed via ``.run()``.
+    
+        Raises
+        ------
+        FileNotFoundError
+            If ``script_path`` does not point to an existing file.
+    
+        Examples
+        --------
+        Initialize a multipage app from its entrypoint, then switch to a page:
+    
+        >>> at = AppTest.from_file("app.py").run()
+        >>> at.switch_page("pages/settings.py").run()
+        """
+        script_path = Path(script_path)
+        if script_path.is_absolute():
+            path = script_path
+        else:
+            stack = traceback.StackSummary.extract(traceback.walk_stack(None))
+            caller_file = Path(stack[1].filename)
+            path = caller_file.parent / script_path
+    
+        if not path.is_file():
+>           raise FileNotFoundError(
+                f"AppTest script not found at {path.resolve()}. Relative paths are "
+                "resolved against the file that calls AppTest.from_file()."
+            )
+E           FileNotFoundError: AppTest script not found at /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/app_home.py. Relative paths are resolved against the file that calls AppTest.from_file().
+
+/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/testing/v1/app_test.py:619: FileNotFoundError
+_________________________ test_eixo_temporal_usa_dd_mm _________________________
+
+    def test_eixo_temporal_usa_dd_mm():
+        from dashboard.graficos import grafico_linha
+    
+        grafico = grafico_linha(
+            [{"data": date(2026, 10, 31), "valor": 10.0}],
+            eixo_x="data",
+            series_y=("valor",),
+            margem=0.05,
+            margem_constante_relativa=0.001,
+            margem_minima_absoluta=0.01,
+        )
+    
+        especificacao = grafico.to_dict()
+    
+>       assert especificacao["encoding"]["x"]["axis"]["format"] == "%d/%m"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'axis'
+
+tests/test_dashboard_entrada.py:55: KeyError
+__________ test_grafico_de_linha_usa_cores_e_tracos_do_modulo_visual ___________
+
+    def test_grafico_de_linha_usa_cores_e_tracos_do_modulo_visual():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_entrada.py:59: ImportError
+__________ test_grafico_de_linha_permite_fixar_a_cor_da_serie_propria __________
+
+    def test_grafico_de_linha_permite_fixar_a_cor_da_serie_propria():
+>       from dashboard import visual
+E       ImportError: cannot import name 'visual' from 'dashboard' (/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/dashboard/__init__.py)
+
+tests/test_dashboard_entrada.py:82: ImportError
+_____________________ test_tela_p5_nao_exibe_none_nem_nan ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75585553b6f0>
+
+    def test_tela_p5_nao_exibe_none_nem_nan(monkeypatch):
+        from dashboard import app_p5
+    
+        monkeypatch.setattr(
+            app_p5,
+            "carregar_silver",
+            lambda _raiz: {"precos": [], "produtos": [], "cambios": [], "caminhos": []},
+        )
+        monkeypatch.setattr(app_p5, "converter_precos", lambda _p, _c: [])
+        monkeypatch.setattr(
+            app_p5, "preparar_retorno_risco_p5", lambda *_a, **_k: _resultado_p5()
+        )
+    
+        def executar():
+            from dashboard import app_p5 as tela
+    
+            tela.main()
+    
+        at = AppTest.from_function(executar).run(timeout=120)
+    
+        assert not at.exception
+>       _sem_none_nem_nan(at)
+
+tests/test_dashboard_entrada.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+at = AppTest(
+    _script_path='/tmp/tmptx2oujfy/ca3a2569f507aa6446588e3d97de6cc0',
+    default_timeout=3,
+    _session_sta...SpecialBlock(
+            type='sidebar'
+        ),
+        2: SpecialBlock(
+            type='event'
+        )
+    }
+)
+
+    def _sem_none_nem_nan(at):
+        valores = []
+        for bloco in at.dataframe:
+            tabela = bloco.value
+            for valor in tabela.to_numpy().ravel():
+                if isinstance(valor, float) and math.isnan(valor):
+                    raise AssertionError("célula com nan")
+>               assert str(valor) not in {"None", "nan", "NaN", "NaT", "<NA>"}, valor
+E               AssertionError: None
+E               assert 'None' not in {'<NA>', 'NaN', 'NaT', 'None', 'nan'}
+E                +  where 'None' = str(None)
+
+tests/test_dashboard_entrada.py:110: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 19:51:25.709 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 19:51:25.991 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+______________ test_tela_placar_usa_traco_com_motivo_e_nunca_none ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75583c6f5480>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-1/test_tela_placar_usa_traco_com0')
+
+    def test_tela_placar_usa_traco_com_motivo_e_nunca_none(monkeypatch, tmp_path):
+        from dashboard import app_placar
+    
+        monkeypatch.setattr(app_placar, "_RAIZ_VALIDAS", tmp_path / "sem-validas")
+        monkeypatch.setattr(
+            app_placar,
+            "carregar_silver",
+            lambda _raiz: {"precos": [], "produtos": [], "cambios": [], "caminhos": []},
+        )
+        monkeypatch.setattr(app_placar, "_carregar_cdi", lambda _raiz: [])
+        monkeypatch.setattr(
+            app_placar,
+            "preparar_dados_locais",
+            lambda *_a: {
+                "linhas_contrato": _linhas_placar(sem_carteira="selado"),
+                "datas_sem_coleta": [],
+                "resultados_finais": [],
+                "metricas": {},
+            },
+        )
+    
+        def executar():
+            from pathlib import Path
+    
+            from dashboard import app_placar as tela
+    
+            tela.main(Path("data_local/silver"))
+    
+        at = AppTest.from_function(executar).run(timeout=120)
+    
+        assert not at.exception
+>       valores = _sem_none_nem_nan(at)
+                  ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_dashboard_entrada.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+at = AppTest(
+    _script_path='/tmp/tmptx2oujfy/7d54955e2fb90223fd2696f24ee8d4cd',
+    default_timeout=3,
+    _session_sta...SpecialBlock(
+            type='sidebar'
+        ),
+        2: SpecialBlock(
+            type='event'
+        )
+    }
+)
+
+    def _sem_none_nem_nan(at):
+        valores = []
+        for bloco in at.dataframe:
+            tabela = bloco.value
+            for valor in tabela.to_numpy().ravel():
+                if isinstance(valor, float) and math.isnan(valor):
+>                   raise AssertionError("célula com nan")
+E                   AssertionError: célula com nan
+
+tests/test_dashboard_entrada.py:109: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 19:51:26.374 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_visual.py::test_cinzas_sao_derivados_da_tabela_do_manual
+FAILED tests/test_dashboard_visual.py::test_razao_de_contraste_em_casos_conhecidos
+FAILED tests/test_dashboard_visual.py::test_contraste_minimo_de_texto_4_5 - I...
+FAILED tests/test_dashboard_visual.py::test_contraste_minimo_das_series_3_0
+FAILED tests/test_dashboard_visual.py::test_series_tem_tracos_distintos_e_rotulos
+FAILED tests/test_dashboard_visual.py::test_config_tema_usa_os_tokens_de_visual
+FAILED tests/test_dashboard_visual.py::test_config_tema_nao_declara_cor_fora_dos_tokens
+FAILED tests/test_dashboard_narrativa.py::test_achado_p1_usa_os_valores_calculados
+FAILED tests/test_dashboard_narrativa.py::test_achado_p1_sem_dado_nao_vira_zero
+FAILED tests/test_dashboard_narrativa.py::test_achado_p1_nao_usa_numero_fixo
+FAILED tests/test_dashboard_narrativa.py::test_achado_p2_usa_os_indices_calculados
+FAILED tests/test_dashboard_narrativa.py::test_achado_p2_sem_dado_nao_vira_zero
+FAILED tests/test_dashboard_narrativa.py::test_achado_p3_usa_o_periodo_comum_e_os_indices
+FAILED tests/test_dashboard_narrativa.py::test_achado_p3_sem_periodo_comum_nao_vira_zero
+FAILED tests/test_dashboard_narrativa.py::test_achado_p4_usa_participacao_e_corte_calculados
+FAILED tests/test_dashboard_narrativa.py::test_achado_p4_sem_preco_nao_vira_zero
+FAILED tests/test_dashboard_narrativa.py::test_achado_p4_nao_usa_numero_fixo
+FAILED tests/test_dashboard_narrativa.py::test_achado_p5_usa_retornos_calculados
+FAILED tests/test_dashboard_narrativa.py::test_achado_p5_sem_serie_nao_vira_zero
+FAILED tests/test_dashboard_narrativa.py::test_achado_carteiras_usa_resultado_final_e_retorno
+FAILED tests/test_dashboard_narrativa.py::test_achado_carteiras_sem_resultado_nao_vira_zero
+FAILED tests/test_dashboard_narrativa.py::test_achado_placar_usa_indicadores_da_carteira_propria
+FAILED tests/test_dashboard_narrativa.py::test_achado_placar_sem_colecao_nao_vira_zero
+FAILED tests/test_dashboard_narrativa.py::test_formatacao_brasileira_de_moeda_data_e_percentual
+FAILED tests/test_dashboard_narrativa.py::test_celula_vazia_usa_traco_nunca_none_ou_nan
+FAILED tests/test_dashboard_entrada.py::test_entrada_lista_as_sete_telas - Im...
+FAILED tests/test_dashboard_entrada.py::test_app_da_entrada_executa_sem_excecao_e_mostra_sete_links
+FAILED tests/test_dashboard_entrada.py::test_eixo_temporal_usa_dd_mm - KeyErr...
+FAILED tests/test_dashboard_entrada.py::test_grafico_de_linha_usa_cores_e_tracos_do_modulo_visual
+FAILED tests/test_dashboard_entrada.py::test_grafico_de_linha_permite_fixar_a_cor_da_serie_propria
+FAILED tests/test_dashboard_entrada.py::test_tela_p5_nao_exibe_none_nem_nan
+FAILED tests/test_dashboard_entrada.py::test_tela_placar_usa_traco_com_motivo_e_nunca_none
+32 failed in 3.43s
+
+== T-41: testes novos depois da implementação ==
+$ python -m pytest -q tests/test_dashboard_visual.py tests/test_dashboard_narrativa.py tests/test_dashboard_entrada.py
+................................                                         [100%]
+32 passed in 3.26s
+
+== T-41: testes de tela existentes (T-20 a T-26, T-40, T-43) ==
+$ python -m pytest -q tests/test_dashboard_graficos.py tests/test_dashboard_q1.py tests/test_dashboard_q2.py tests/test_dashboard_q3.py tests/test_dashboard_q4.py tests/test_dashboard_q5.py tests/test_portfolio_dashboard.py tests/test_class_leaderboard.py tests/test_placar_real.py
+........................................................................ [ 60%]
+...............................................                          [100%]
+119 passed in 7.71s
+
+== T-41: py_compile dos arquivos criados/alterados ==
+$ python -m py_compile dashboard/visual.py dashboard/narrative.py dashboard/app_home.py dashboard/graficos.py dashboard/app.py dashboard/app_p2.py dashboard/app_p3.py dashboard/app_p4.py dashboard/app_p5.py dashboard/app_carteiras.py dashboard/app_placar.py
+py_compile OK
+
+== T-41: AppTest das sete telas com os dados locais reais (sem exceção) ==
+$ python <script AppTest.from_file em cada tela>
+app.py excecoes: 0
+app_p2.py excecoes: 0
+app_p3.py excecoes: 0
+app_p4.py excecoes: 0
+app_p5.py excecoes: 0
+app_carteiras.py excecoes: 0
+app_placar.py excecoes: 0
+
+== T-41: saídas das funções p_* antes e depois (mesmos dados locais) ==
+-- antes (hash SHA-256 do JSON canônico) --
+{
+  "carteiras": "7aab3a506c1e6096f5efcde8bc46b3876301a62b4adc3e588b0ed46876926e46",
+  "p1": "57ed143843bb1bf16c6ef043a3fb242bc9baefdf80a5a2280ddb41678a46aeb3",
+  "p2": "9906c91b38ab629d73592126940b8fcc7ea5c06172242a1b9bb0e5f94d101c86",
+  "p3": "5a7f61aad602ebca9de4262ec8216221a8bca455bb47a5dcdfe53a159da37f87",
+  "p4": "c3ecd756162abb2ff8d614493ad3cb18b7ecc713c3f3b945c74bd286c781dea8",
+  "p5": "549a6092c609778bf50f8b31e5b336bc400d6f12f67900abe47388ecddfbf887",
+  "placar": "4f98838c4bcf3114b2ae71485a887d125c672921ee5b752ff86f06ab3230ad69"
+}
+-- depois --
+{
+  "carteiras": "7aab3a506c1e6096f5efcde8bc46b3876301a62b4adc3e588b0ed46876926e46",
+  "p1": "57ed143843bb1bf16c6ef043a3fb242bc9baefdf80a5a2280ddb41678a46aeb3",
+  "p2": "9906c91b38ab629d73592126940b8fcc7ea5c06172242a1b9bb0e5f94d101c86",
+  "p3": "5a7f61aad602ebca9de4262ec8216221a8bca455bb47a5dcdfe53a159da37f87",
+  "p4": "c3ecd756162abb2ff8d614493ad3cb18b7ecc713c3f3b945c74bd286c781dea8",
+  "p5": "549a6092c609778bf50f8b31e5b336bc400d6f12f67900abe47388ecddfbf887",
+  "placar": "4f98838c4bcf3114b2ae71485a887d125c672921ee5b752ff86f06ab3230ad69"
+}
+todas as saídas p_* iguais antes/depois: True
+
+== T-41: mutações em cópia temporária fora do repositório ==
+copia temporaria fora do repositorio: /tmp/opencode/t41_base (888K)
+
+== mutação i_contraste_texto: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.03s
+== mutação i_contraste_texto: depois da mutação (deve falhar) ==
+E            +    where <function razao_contraste at 0x7b63bef72b90> = <module 'dashboard.visual' from '/tmp/opencode/t41_mut/dashboard/visual.py'>.razao_contraste
+
+tests/test_dashboard_visual.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_visual.py::test_contraste_minimo_de_texto_4_5 - A...
+1 failed in 0.04s
+
+== mutação ii_nulo_virando_zero: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.04s
+== mutação ii_nulo_virando_zero: depois da mutação (deve falhar) ==
+E       AssertionError: assert 'Não há comparações elegíveis' in 'Entre 0 comparações elegíveis, sem altas e sem quedas.'
+
+tests/test_dashboard_narrativa.py:67: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_p1_sem_dado_nao_vira_zero
+1 failed in 0.10s
+
+== mutação iii_numero_fixo: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.04s
+== mutação iii_numero_fixo: depois da mutação (deve falhar) ==
+E       AssertionError: assert 'R$ 7,50' in 'Entre 3 comparações elegíveis, maior alta: product_id 7 (Normal), R$ 4,95 (50,00%); maior queda: product_id 3 (Holofoil), R$ -10,00 (-50,00%).'
+
+tests/test_dashboard_narrativa.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_p1_nao_usa_numero_fixo
+1 failed in 0.06s
+
+== mutação iv_tela_removida: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.41s
+== mutação iv_tela_removida: depois da mutação (deve falhar) ==
+E        +    where (('Pergunta 1 — valorização', 'app.py'), ('Pergunta 2 — selados e cartas', 'app_p2.py'), ('Pergunta 3 — comparação', '...unta 4 — concentração', 'app_p4.py'), ('Pergunta 5 — retorno e risco', 'app_p5.py'), ('Carteiras', 'app_carteiras.py')) = <module 'dashboard.app_home' from '/tmp/opencode/t41_mut/dashboard/app_home.py'>.TELAS
+
+tests/test_dashboard_entrada.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_entrada.py::test_entrada_lista_as_sete_telas - As...
+1 failed in 0.41s
+
+== mutação v_celula_none: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 1.21s
+== mutação v_celula_none: depois da mutação (deve falhar) ==
+2026-12-09 19:57:49.132 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_entrada.py::test_tela_placar_usa_traco_com_motivo_e_nunca_none
+1 failed in 1.11s
+
+fim das mutações
+
+== T-41: suíte completa de projeto_final ==
+$ python -m pytest -q
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.........                                                                [100%]
+513 passed in 14.89s
+
+== T-41: textos de achado com os dados locais reais (sem dado pessoal) ==
+P1: Entre 60 comparações elegíveis, maior alta: product_id 589984 (Holofoil), R$ 40,06 (91,35%); maior queda: product_id 590028 (Holofoil), R$ -2,56 (-20,33%).
+P2: De 31/10/2026 a 06/12/2026, os índices base 100 variaram assim — Selados (média, base 100): de 100,00 para 105,48 pontos (+5,48 pontos); Cartas Double Rare em diante (soma, base 100): de 100,00 para 96,99 pontos (-3,01 pontos).
+P3: No período comum de 31/10/2026 a 06/12/2026 (32 dias), group_id=23651 (base 100): de 100,00 para 97,61 pontos (-2,39 pontos); PTAX (R$ por US$), base 100: de 100,00 para 105,02 pontos (+5,02 pontos).
+P4: Com 252 cartas com preço válido no último dia, a maior fatia é Special Illustration Rare, com 59,89% do valor total (R$ 3.357,16). Os 21 produtos do corte de concentração somam R$ 4.507,45 de R$ 5.605,59.
+P5: Das 32 séries elegíveis, o maior retorno no período foi product_id 589984 (Holofoil), 91,35%; o menor foi product_id 589930 (Holofoil), -20,02%. 0 séries ficaram sem desvio-padrão por retornos insuficientes.
+Carteiras: Em 06/12/2026, a maior carteira foi selado, com R$ 1.066,90; a menor foi cdi, com R$ 1.011,23. Retorno acumulado da maior carteira: 6,69%.
+Placar: O placar reúne 8 coleções. Na carteira própria (grupo 23651, 31/10/2026 a 06/12/2026), o selado venceu o CDI em 1 de 1 comparações e a cesta de raras venceu o dólar em 1 de 1 comparações. A menor perda máxima observada entre as coleções foi 0,00%.
+
+== T-41: mutações finais em cópia temporária (implementação definitiva) ==
+copia temporaria fora do repositorio: /tmp/opencode/t41_base (888K)
+
+== mutação i_contraste_texto: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.03s
+== mutação i_contraste_texto: depois da mutação (deve falhar) ==
+E            +    where <function razao_contraste at 0x71e9b5216b90> = <module 'dashboard.visual' from '/tmp/opencode/t41_mut/dashboard/visual.py'>.razao_contraste
+
+tests/test_dashboard_visual.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_visual.py::test_contraste_minimo_de_texto_4_5 - A...
+1 failed in 0.04s
+
+== mutação ii_nulo_virando_zero: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.04s
+== mutação ii_nulo_virando_zero: depois da mutação (deve falhar) ==
+E       AssertionError: assert 'Não há comparações elegíveis' in 'Entre 0 comparações elegíveis, sem altas e sem quedas.'
+
+tests/test_dashboard_narrativa.py:67: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_p1_sem_dado_nao_vira_zero
+1 failed in 0.05s
+
+== mutação iii_numero_fixo: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.04s
+== mutação iii_numero_fixo: depois da mutação (deve falhar) ==
+E       AssertionError: assert 'R$ 7,50' in 'Entre 3 comparações elegíveis, maior alta: product_id 7 (Normal), R$ 4,95 (50,00%); maior queda: product_id 3 (Holofoil), -R$ 10,00 (-50,00%).'
+
+tests/test_dashboard_narrativa.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_p1_nao_usa_numero_fixo
+1 failed in 0.05s
+
+== mutação iv_tela_removida: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.36s
+== mutação iv_tela_removida: depois da mutação (deve falhar) ==
+E        +    where (('Pergunta 1 — valorização', 'app.py'), ('Pergunta 2 — selados e cartas', 'app_p2.py'), ('Pergunta 3 — comparação', '...unta 4 — concentração', 'app_p4.py'), ('Pergunta 5 — retorno e risco', 'app_p5.py'), ('Carteiras', 'app_carteiras.py')) = <module 'dashboard.app_home' from '/tmp/opencode/t41_mut/dashboard/app_home.py'>.TELAS
+
+tests/test_dashboard_entrada.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_entrada.py::test_entrada_lista_as_sete_telas - As...
+1 failed in 0.40s
+
+== mutação v_celula_none: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 1.25s
+== mutação v_celula_none: depois da mutação (deve falhar) ==
+2026-12-09 20:00:23.443 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_entrada.py::test_tela_placar_usa_traco_com_motivo_e_nunca_none
+1 failed in 1.23s
+
+fim das mutações
+
+== T-41: suíte completa final ==
+$ python -m pytest -q
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+..........                                                               [100%]
+514 passed in 15.06s
+
+== T-41: textos de achado finais com os dados locais reais ==
+P1: Entre 60 comparações elegíveis, maior alta: product_id 589984 (Holofoil), R$ 40,06 (91,35%); maior queda: product_id 590028 (Holofoil), -R$ 2,56 (-20,33%).
+P2: De 31/10/2026 a 06/12/2026, os índices base 100 variaram assim — Selados (média, base 100): de 100,00 para 105,48 pontos (+5,48 pontos); Cartas Double Rare em diante (soma, base 100): de 100,00 para 96,99 pontos (-3,01 pontos).
+P3: No período comum de 31/10/2026 a 06/12/2026 (32 dias), group_id=23651 (base 100): de 100,00 para 97,61 pontos (-2,39 pontos); PTAX (R$ por US$), base 100: de 100,00 para 105,02 pontos (+5,02 pontos).
+P4: Com 252 cartas com preço válido no último dia, a maior fatia é Special Illustration Rare, com 59,89% do valor total (R$ 3.357,16). Os 21 produtos do corte de concentração somam R$ 4.507,45 de R$ 5.605,59.
+P5: Das 32 séries elegíveis, o maior retorno no período foi product_id 589984 (Holofoil), 91,35%; o menor foi product_id 589930 (Holofoil), -20,02%. Nenhuma série ficou sem desvio-padrão por retornos insuficientes.
+Carteiras: Em 06/12/2026, a maior carteira foi selado, com R$ 1.066,90; a menor foi cdi, com R$ 1.011,23. Retorno acumulado da maior carteira: 6,69%.
+Placar: O placar reúne 8 coleções. Na carteira própria (grupo 23651, 31/10/2026 a 06/12/2026), o selado venceu o CDI em 1 de 1 comparação e a cesta de raras venceu o dólar em 1 de 1 comparação. A menor perda máxima observada entre as coleções foi 0,00%.
+
+== T-41: conferência final das saídas p_* (não alteradas pela T-41) ==
+hashes iguais ao baseline: True
+carteiras 7aab3a506c1e6096f5efcde8bc46b3876301a62b4adc3e588b0ed46876926e46
+p1 57ed143843bb1bf16c6ef043a3fb242bc9baefdf80a5a2280ddb41678a46aeb3
+p2 9906c91b38ab629d73592126940b8fcc7ea5c06172242a1b9bb0e5f94d101c86
+p3 5a7f61aad602ebca9de4262ec8216221a8bca455bb47a5dcdfe53a159da37f87
+p4 c3ecd756162abb2ff8d614493ad3cb18b7ecc713c3f3b945c74bd286c781dea8
+p5 549a6092c609778bf50f8b31e5b336bc400d6f12f67900abe47388ecddfbf887
+placar 4f98838c4bcf3114b2ae71485a887d125c672921ee5b752ff86f06ab3230ad69
+
+== T-41: sete telas executando sem exceção (AppTest, dados locais) ==
+app.py excecoes: 0
+app_p2.py excecoes: 0
+app_p3.py excecoes: 0
+app_p4.py excecoes: 0
+app_p5.py excecoes: 0
+app_carteiras.py excecoes: 0
+app_placar.py excecoes: 0
+== T-41: o que foi alterado ==
+
+Criados:
+- .streamlit/config.toml — tema do Streamlit apontando para os tokens de visual.py
+  (base light, primaryColor #EB0029, backgroundColor #FFFFFF,
+  secondaryBackgroundColor #E6E6E6, textColor #000000, font "Roboto, sans-serif").
+- dashboard/visual.py — fonte única dos tokens (VERMELHO, BRANCO, PRETO,
+  CINZA_10..CINZA_100 derivados de round(255*(1-N/100))), função de razão de
+  contraste WCAG, formatadores brasileiros (moeda, percentual, pontos, data
+  dd/mm/aaaa), célula vazia ("—") e paleta/traços das séries.
+- dashboard/narrative.py — sete funções puras de achado (uma por tela) e o
+  rótulo direto de fim de série. Todo número vem das saídas calculadas; sem
+  dado a frase diz que não há dado, nunca zero.
+- dashboard/app_home.py — entrada única com st.navigation/st.Page para as sete
+  telas; a página inicial explica a ordem de leitura.
+- tests/test_dashboard_visual.py, tests/test_dashboard_narrativa.py,
+  tests/test_dashboard_entrada.py — 33 testes novos.
+
+Alterados (somente apresentação):
+- dashboard/graficos.py — eixo temporal com format "%d/%m"; cores e traços das
+  séries vindos de visual.py; ponto e barra com cor dos tokens; tooltip com o
+  valor.
+- dashboard/app.py, app_p2.py, app_p3.py, app_p4.py, app_p5.py,
+  app_carteiras.py, app_placar.py — ordem pergunta, achado, gráfico/tabela,
+  limite do dado; achado gerado por narrative.py; datas em dd/mm; R$/US$ no
+  formato brasileiro; células ausentes com "—" e motivo; seletores de moeda e
+  de taxa preservados.
+
+Não alterados: dashboard/p_*.py, src/, specs/, ADRs, AGENTS.md,
+requirements-gold.txt. Prova: hashes SHA-256 das saídas de p1..p5, carteiras e
+placar iguais antes e depois (seções acima).
+
+== T-41: ordem de leitura por tela ==
+
+Tela            pergunta -> achado -> visual -> limite do dado
+app.py          sim (achado, listas de altas/quedas, limite)
+app_p2.py       sim (achado, gráfico + contagens, limite)
+app_p3.py       sim (achado, gráfico + cobertura, limite)
+app_p4.py       sim (achado, participação + corte, limite)
+app_p5.py       sim (achado, dispersão + tabelas, limite)
+app_carteiras   sim (achado, gráfico + tabelas, limite)
+app_placar      sim (achado, indicadores + cobertura, limite)
+app_home.py     entrada única com os sete links e a explicação da ordem
+
+Em todas, o achado é um st.markdown "**Achado.** ..." alimentado por
+narrative.py; quando não há dado, o texto diz "Não há ..." e não imprime
+número; nenhuma célula exibe None/nan.
+
+== T-41: cada teste novo e a mudança de código que o faria falhar ==
+
+test_cinzas_sao_derivados_da_tabela_do_manual
+  falha se CINZA_N deixar de ser round(255*(1-N/100)) (ex.: N/255 ou tabela à mão).
+test_razao_de_contraste_em_casos_conhecidos
+  falha se a fórmula WCAG de luminância/contraste for trocada (ex.: média simples dos canais).
+test_contraste_minimo_de_texto_4_5
+  falha se texto secundário usar cinza abaixo de 60 (mutação i: PRETO -> #808080 reprova).
+test_contraste_minimo_das_series_3_0
+  falha se uma cor de série cair abaixo de 3:1 sobre branco.
+test_series_tem_tracos_distintos_e_rotulos
+  falha se duas séries repetirem cor ou padrão de traço (distinção só por cor).
+test_config_tema_usa_os_tokens_de_visual
+  falha se config.toml declarar cor/fonte diferente do token (ex.: primaryColor "#FF0000").
+test_config_tema_nao_declara_cor_fora_dos_tokens
+  falha se o tema ganhar uma chave de cor extra (ex.: "linkColor").
+test_achado_p1_usa_os_valores_calculados / p2 / p3 / p4 / p5 / carteiras / placar
+  falham se o texto deixar de refletir os números calculados (ex.: arredondar diferente, trocar campo).
+test_achado_*_sem_dado_nao_vira_zero
+  falham se dado ausente virar zero (mutação ii: "Entre 0 comparações..." reprova).
+test_achado_p1_nao_usa_numero_fixo / p4
+  falham se o texto tiver número escrito à mão em vez do calculado (mutação iii reprova).
+test_formatacao_brasileira_de_moeda_data_e_percentual
+  falha se moeda/data/percentual saírem em formato americano ou negativo virar "R$ -10,00".
+test_celula_vazia_usa_traco_nunca_none_ou_nan
+  falha se None/nan virar "None"/"nan" em vez de "—".
+test_entrada_lista_as_sete_telas
+  falha se uma tela sair do registro (mutação iv: remover app_placar.py reprova).
+test_app_da_entrada_executa_sem_excecao_e_mostra_sete_links
+  falha se a navegação não montar as sete páginas ou lançar exceção.
+test_eixo_temporal_usa_dd_mm
+  falha se o eixo T voltar ao formato ISO.
+test_grafico_de_linha_usa_cores_e_tracos_do_modulo_visual
+  falha se o gráfico voltar à cor padrão do Altair ou perder o strokeDash.
+test_grafico_de_linha_permite_fixar_a_cor_da_serie_propria
+  falha se a cor da carteira própria deixar de ser o vermelho institucional.
+test_tela_p5_nao_exibe_none_nem_nan
+  falha se a tabela de séries voltar a mostrar None/nan (imagem/link/desvio).
+test_tela_placar_usa_traco_com_motivo_e_nunca_none
+  falha se a perda máxima ausente voltar a None (mutação v reprova).
+
+Mutações executadas em cópia temporária fora do repositório, cada uma com o
+baseline aprovado antes da mutação (saída completa acima).
+
+== T-41: limitações declaradas ==
+
+- Roboto só é usada onde está instalada; sem asset e sem download em tempo de
+  execução, o navegador cai para sans-serif. Hipótese de apresentação,
+  validação pendente.
+- Contraste mínimo verificado por cálculo nos tokens (WCAG 2.x), não por
+  amostragem de pixel da tela renderizada.
+- Cores e traços das séries são fixados no gráfico; o restante do chrome
+  (fundo do gráfico, grade, tipografia do Vega/Altair) segue o tema do
+  Streamlit/Altair e não foi sobrescrito por CSS.
+- Capturas em janela maximizada e zoom de 67%, sem garantia de tamanho exato
+  em pixels; janela e zoom idênticos nas duas rodadas.
+- O placar mostra "períodos são diferentes" e a variante de 15% como hipótese,
+  sem alterar qualquer regra de cálculo.
+
+== T-41: capturas "depois" (a fazer pelo aluno) ==
+
+Mesmo protocolo da rodada "antes" (janela maximizada, zoom 67%, mesma
+resolução de tela). Com o app rodando:
+
+  cd projeto_final
+  python -m streamlit run dashboard/app_home.py
+
+Para cada tela, navegar pela barra lateral (Início -> Pergunta 1 ... Placar) e
+salvar em docs/evidencias/:
+  T-41_depois_p1.png, T-41_depois_p2.png, T-41_depois_p3.png,
+  T-41_depois_p4.png, T-41_depois_p5.png, T-41_depois_carteiras.png,
+  T-41_depois_placar.png
+
+== T-41: mensagens de commit propostas (não executadas) ==
+
+1) feat(T-41): identidade visual, narrativa e entrada única [RF-11][RF-12][RF-13]
+   (código + testes: .streamlit/config.toml, dashboard/visual.py,
+   dashboard/narrative.py, dashboard/app_home.py, dashboard/graficos.py,
+   telas, tests/test_dashboard_*.py)
+2) docs(T-41): capturas antes/depois e evidências da identidade visual [RF-11]
+   (docs/evidencias/T-41_*.png, docs/evidencias/T-41_identidade_visual.txt)
+
+== T-41: correção do achado do placar veio da revisão do aluno (09/12/2026) ==
+Regra: T-43/ADR-014 — sem ranking entre coleções de períodos diferentes.
+A frase da perda máxima passa a citar só a carteira própria (dado que a tela já mostra).
+
+== T-41: testes do achado do placar depois da correção ==
+$ python -m pytest -q tests/test_dashboard_narrativa.py
+.....................                                                    [100%]
+21 passed in 0.03s
+
+== T-41: mutação (iii) de novo, só para o achado do placar, com baseline ==
+copia temporaria fora do repositorio: /tmp/opencode/t41_base_placar (892K)
+
+== mutação iii_placar_numero_fixo: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.09s
+== mutação iii_placar_numero_fixo: depois da mutação (deve falhar) ==
+E         ?           ^ ^
+
+tests/test_dashboard_narrativa.py:368: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_placar_usa_indicadores_da_carteira_propria
+1 failed in 0.05s
+
+== mutação iii_b_placar_volta_a_comparar_colecoes: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.05s
+== mutação iii_b_placar_volta_a_comparar_colecoes: depois da mutação (deve falhar) ==
+E           observada entre as coleções foi 0,10%.
+
+tests/test_dashboard_narrativa.py:382: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_placar_nao_compara_colecoes_de_periodos_diferentes
+1 failed in 0.05s
+
+fim das mutações do achado do placar
+
+== T-41: mutações do achado do placar reexecutadas no teste final ==
+copia temporaria fora do repositorio: /tmp/opencode/t41_base_placar (892K)
+
+== mutação iii_placar_numero_fixo: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.05s
+== mutação iii_placar_numero_fixo: depois da mutação (deve falhar) ==
+E         ?           ^ ^
+
+tests/test_dashboard_narrativa.py:368: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_placar_usa_indicadores_da_carteira_propria
+1 failed in 0.05s
+
+== mutação iii_b_placar_volta_a_comparar_colecoes: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 0.05s
+== mutação iii_b_placar_volta_a_comparar_colecoes: depois da mutação (deve falhar) ==
+E           observada entre as coleções foi 0,10%.
+
+tests/test_dashboard_narrativa.py:382: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_narrativa.py::test_achado_placar_nao_compara_colecoes_de_periodos_diferentes
+1 failed in 0.05s
+
+fim das mutações do achado do placar
+
+== T-41: suíte completa depois da correção do achado do placar ==
+$ python -m pytest -q
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+515 passed in 14.15s
+
+== T-41: achado do placar com os dados locais reais (correção) ==
+O placar reúne 8 coleções. Na carteira própria (grupo 23651, 31/10/2026 a 06/12/2026), o selado venceu o CDI em 1 de 1 comparação e a cesta de raras venceu o dólar em 1 de 1 comparação. A perda máxima da carteira própria na variante sem taxa, no período de 32 dias observados, foi 6,08%.
+perda própria (sem taxa): {'perda_maxima': Decimal('0.060778'), 'motivo': None}
+
+== T-41: fecho da correção do achado do placar (revisão do aluno) ==
+
+Origem: revisão do aluno em 09/12/2026. A frase anterior, "A menor perda máxima
+observada entre as coleções foi X", comparava coleções de períodos diferentes
+e podia exibir 0,00% de uma coleção com pouco histórico, contradizendo
+T-43/ADR-014 (sem ranking entre períodos diferentes).
+
+Antes (dados locais): ... "A menor perda máxima observada entre as coleções foi
+0,00%."
+Depois (dados locais): ... "A perda máxima da carteira própria na variante sem
+taxa, no período de 32 dias observados, foi 6,08%."
+Dado da própria coleção: perdas_maximas["propria"] = 0,060778, motivo None
+(mesmo valor que a tela do placar já mostra).
+
+Nova regra da frase:
+- usa só perdas_maximas da coleção própria (chave "propria") na variante sem
+  taxa, que é a variante do achado;
+- cita o período e o número de dias observados da própria coleção;
+- perda nula: "A carteira própria está sem perda máxima calculável" + o motivo
+  que o dado traz (ex.: "carteira ausente: propria"), nunca 0,00%;
+- nenhuma menção a "entre as coleções"; com 0,00% real (poucos dias), o texto
+  mostra 0,00% com o número de dias observados, sem inventar causa.
+
+Valores calculados à mão no teste (fixture):
+- própria: perda 0,045 -> 4,50%; período 01/01/2026 a 31/01/2026, 31 dias;
+- coleção 101: perda 0,001 -> 0,10%, em outro período; não pode aparecer;
+- comparações da própria: selado 1 de 2; cesta de raras 0 de 2
+  (total - vitorias - 1 = 2 - 1 - 1 = 0).
+
+Teste atualizado: test_achado_placar_usa_indicadores_da_carteira_propria
+  espera "... A perda máxima da carteira própria na variante sem taxa, no
+  período de 31 dias observados, foi 4,50%." e não contém 0,10%.
+Teste novo: test_achado_placar_nao_compara_colecoes_de_periodos_diferentes
+  prova que o texto nunca contém "entre as coleções"; cobre perda própria
+  0,00% com outra coleção em 50,00% (50,00% não aparece) e perda própria nula
+  com motivo (usa "sem perda máxima calculável (carteira ausente: propria)").
+
+Mutações desta correção (cópia temporária fora do repositório, baseline antes):
+- iii_placar_numero_fixo: troca o valor calculado por "0,00%" -> reprova
+  test_achado_placar_usa_indicadores_da_carteira_propria.
+- iii_b_placar_volta_a_comparar_colecoes: volta a frase de mínimo entre
+  coleções -> reprova test_achado_placar_nao_compara_colecoes_de_periodos_diferentes.
+
+Suíte completa depois da correção: 515 passed.
+Arquivos tocados nesta correção: dashboard/narrative.py (achado_placar),
+tests/test_dashboard_narrativa.py (fixture e testes do placar). Nada em p_*,
+src/, specs ou ADRs; sem commit e sem acesso a bucket. Roboto e demais
+limitações seguem como declarado acima; capturas "depois" continuam pendentes.
+
+== T-41: correção 2 do eixo temporal veio da revisão do aluno (09/12/2026) ==
+Sintoma: rótulos repetidos (31/10 31/10 01/11 01/11) por ticks sub-diários.
+$ python -m pytest -q tests/test_dashboard_entrada.py
+........                                                                 [100%]
+8 passed in 3.05s
+
+== T-41: mutação do eixo temporal (remover tickCount), com baseline ==
+copia temporaria fora do repositorio: /tmp/opencode/t41_base_eixo (892K)
+
+== mutação vi_eixo_tick_count: baseline (antes da mutação) ==
+.                                                                        [100%]
+1 passed in 1.76s
+== mutação vi_eixo_tick_count: depois da mutação (deve falhar) ==
+E       KeyError: 'tickCount'
+
+tests/test_dashboard_entrada.py:76: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_entrada.py::test_eixo_temporal_gera_uma_marca_por_dia_sem_tick_sub_diario
+1 failed in 2.10s
+
+fim da mutação do eixo temporal
+
+== T-41: conclusão da correção 2 (revisão do aluno, 09/12/2026) ==
+Estado encontrado: o eixo temporal em dashboard/graficos.py já usava
+ tickCount={"interval": "day", "step": 1}, com formato %d/%m. O teste
+ test_eixo_temporal_gera_uma_marca_por_dia_sem_tick_sub_diario já existia em
+ tests/test_dashboard_entrada.py; o registro anterior documenta baseline
+ aprovado e mutação removendo tickCount reprovada (KeyError: 'tickCount').
+A configuração de data também já estava aplicada: dashboard/visual.py define
+ FORMATO_COLUNA_DATA = "DD/MM/YYYY" e dashboard/app_p3.py usa diretamente
+ st.column_config.DateColumn, mantendo date. O teste novo
+ test_tela_p3_usa_formato_de_data_da_fonte_unica_na_tabela_de_precos verifica
+ tipo date e formato no column_config.
+
+Conflito encontrado na primeira suíte completa: 516 passed, 1 failed.
+O teste existente tests/test_dashboard_q3.py::
+test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico falhava
+porque o FakeStreamlit não tinha column_config. Solução escolhida pelo aluno:
+adicionar ao fake desse teste somente um column_config mínimo com DateColumn;
+produção continua direta, sem tolerância específica para objetos de teste.
+Saída depois do ajuste do fake:
+$ python -m pytest -q tests/test_dashboard_q3.py::test_tela_exibe_quantidade_carregados_sem_alterar_indice_do_grafico
+. [100%]
+1 passed in 2.92s
+
+Mutação do formato da data, em cópia temporária fora do repositório:
+$ python -m pytest -q tests/test_dashboard_entrada.py::test_tela_p3_usa_formato_de_data_da_fonte_unica_na_tabela_de_precos
+. [100%]
+1 passed in 2.39s
+Após remover somente column_config na cópia:
+F [100%]
+FAILED: TypeError: 'NoneType' object is not subscriptable ao inspecionar
+capturado["config"]. Baseline passou e a mutação falhou.
+
+Validação posterior:
+$ python -m pytest -q tests/test_dashboard_q1.py tests/test_dashboard_q2.py tests/test_dashboard_q3.py tests/test_dashboard_q4.py tests/test_dashboard_q5.py tests/test_portfolio_dashboard.py tests/test_class_leaderboard.py tests/test_placar_real.py tests/test_dashboard_graficos.py
+119 passed in 8.61s
+$ python -m py_compile dashboard/graficos.py dashboard/app_p3.py dashboard/visual.py tests/test_dashboard_visual.py tests/test_dashboard_narrativa.py tests/test_dashboard_entrada.py tests/test_dashboard_q3.py
+exit code 0
+$ python -m pytest -q
+517 passed in 16.51s
+
+Pendência de cálculo: quantidade_carregados é produzido por
+src/comparacao_colecoes.py::calcular_comparacao_colecoes, linhas 218-248.
+A inspeção de git show HEAD:projeto_final/src/comparacao_colecoes.py confirma
+que a lógica e o campo já existiam antes da T-41. O zero observado é resultado
+dessa lógica; nenhum cálculo foi alterado nesta tarefa.
+
+Limitações declaradas, sem alteração: os blocos JSON da decomposição na P1
+são herdados das telas anteriores; as perdas máximas de coleções com poucos
+dias podem mostrar 0,00% (drawdown com um dia), limitação de cálculo já
+registrada. Hipóteses permanecem marcadas como hipótese, validação pendente.
+
+As correções desta conclusão vieram da revisão do aluno. Nenhum bucket foi
+acessado; sem alteração em src/, dashboard/p_*, ADRs ou specs; sem commit.
+
+== T-41: capturas finais (09/12/2026, revisão do aluno) ==
+Capturas T-41_depois_p2/p3/carteiras refeitas após a correção 2: um rótulo por dia
+no eixo (31/10 a 05/12) e tabelas com datas em dd/mm/aaaa.
+Limitação declarada: o último rótulo do eixo é 05/12 embora os dados cheguem a
+06/12; o ponto de 06/12 está desenhado, só o rótulo não aparece no extremo direito
+(renderização do Vega-Lite). Nenhum dado é afetado.
+Capturas feitas manualmente pelo aluno, janela maximizada, zoom 67%, sem tamanho
+exato em pixels (Playwright indisponível no ambiente).
