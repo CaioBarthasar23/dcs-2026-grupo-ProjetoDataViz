@@ -1,116 +1,181 @@
 # Cartas Pokémon como Ativo de Coleção
 
-## Coleção escolhida
+Projeto individual de engenharia de dados e visualização (SDD, Spec-Driven Development). Coleção analisada: **SSP: SV08: Surging Sparks** (`group_id` **23651**, lançamento 08/11/2024), categoria Pokémon no TCGplayer (categoryId 3), escolha declarada em 31/10/2026. Responsável: CaioBarthasar23.
 
-**SSP: SV08: Surging Sparks** (groupId **23651**, lançamento 08/11/2024).
+O projeto coleta todo dia os preços das cartas (TCGplayer, via TCGCSV), a PTAX e o CDI (Banco Central), guarda o dado bruto no bucket da turma, deriva as camadas silver e gold, responde a cinco perguntas em um dashboard (com alternador R$/US$) e calcula o desafio das cinco carteiras de R$ 1.000.
 
-Categoria Pokémon no TCGplayer (categoryId 3). Escolha declarada em 31/10/2026. Projeto individual; responsável: CaioBarthasar23 (pendente de confirmação do professor).
-
-## Estado das entregas (01/12/2026)
+## Estado das entregas (10/12/2026)
 
 | Parte | Estado |
 |---|---|
 | Coleta diária (GitHub Actions) | funcionando, com lacunas declaradas abaixo |
-| Silver (contrato da turma) | pronta; a silver local foi reconstruída em 01/12/2026 a partir do bruto e vai de 31/10 a 29/11/2026 (26 dias com preço) |
-| Gold persistido e pipeline único (T-27) | **não feito**; o dashboard lê a silver local direto |
-| Dashboard, pergunta 1 (T-20) | feito: ranking por variação percentual com decomposição |
-| Dashboard, perguntas 2, 3, 4 e 5 (T-21 a T-24) | **não feito** |
-| Painel das carteiras e placar da turma (T-25, T-26) | **não feito** |
-| Valor das cinco carteiras (T-18) | calculado localmente até 21/11; **recálculo até 29/11 e publicação em `tcg/gold_turma/carteira/` pendentes** |
+| Bruto (`raw/`) | imutável, no bucket `tcg`, prefixo `group_id=23651` |
+| Silver (contrato da turma) | no bucket e reconstruível a partir do bruto; publicada em 07/12/2026, com preços de 31/10 a 06/12/2026 |
+| Gold (seis tabelas) e pipeline único (T-27, T-44, T-46) | no bucket; `python -m src.pipeline` reconstrói silver e gold e, com autorização, substitui só os derivados da própria coleção, com backup local |
+| Dashboard: cinco perguntas, painel das carteiras e placar da turma (T-20 a T-26, T-43) | feito; entrada única com identidade visual e narrativa (T-41) |
+| Carteiras (T-17, T-18, T-25, T-42, T-45) | calculadas e publicadas em `gold_turma/carteira/group_id=23651/carteira.parquet` (contrato RF-13) |
+| Testes | `python -m pytest` na pasta do projeto: 517 passando |
 
-## Como rodar o coletor
+As tarefas e seus critérios estão em `specs/tasks.md`; cada tarefa concluída tem evidência em `docs/evidencias/`.
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env        # preencha; o .env nunca vai para o repositório
+## Arquitetura em camadas
+
+```
+TCGCSV (preços)  BCB (PTAX)  BCB (CDI)
+        \            |          /
+         v           v         v
+   raw/   (JSON, imutável, uma partição por dia: data=AAAA-MM-DD)
+         |   python -m src.silver rebuild
+         v
+   silver/  (Parquet tipado e validado; registro inválido vai para quarentena)
+         |   python -m src.gold build
+         v
+   gold/    (fatos e dimensões em Parquet)  +  gold_turma/carteira/ (resultado das carteiras)
+         |
+         v
+   dashboard (Streamlit)
 ```
 
-| Comando | O que faz |
-|---|---|
-| `python -m src.collector collect` | Coleta TCGCSV (produtos e preços), PTAX e CDI e grava o bruto. Pode rodar mais de uma vez no dia: o que já existe não é regravado. |
-| `python -m src.collector upload` | Sobe para o MinIO o bruto gravado em disco local, sem sobrescrever nada. |
-| `python -m src.collector check` | Lista as coleções já ocupadas em `raw/tcgplayer/` no MinIO. |
-| `python -m src.collector backfill-ptax --de AAAA-MM-DD --ate AAAA-MM-DD` | Coleta retroativa só da PTAX (registro público por data). Grava no bucket; só com autorização. |
-| `python -m pytest` | Testes de unidade. |
-
-`STORAGE=local` (padrão) grava em `data_local/`. `STORAGE=s3` grava direto no data lake da turma (RustFS).
-O `S3_ENDPOINT` é `https://s3.afonsolelis.tech` (a API S3), não o link do console. Região `us-east-1`, endereço em estilo path, bucket `tcg`. A chave de acesso fica só no `.env` e nos secrets do GitHub, nunca no repositório.
-
-## Regras que o coletor segue
-
-- **Bruto imutável.** Nenhum objeto em `raw/` é sobrescrito ou apagado. O coletor confere se a chave existe antes de gravar, e o armazenamento local abre o arquivo em modo exclusivo.
-- **Horário.** O TCGCSV atualiza por volta de 20h UTC (17h em Brasília). Antes das 18h de Brasília o coletor se recusa a gravar os preços, porque eles ainda seriam os do dia anterior. Agende para 18h30 de Brasília ou depois.
-- **Data da coleta.** A chave `data=` é a data de Brasília no momento da execução.
-- **PTAX.** Só grava se o boletim de Fechamento já saiu. Depois das 15h, uma resposta vazia é gravada como "sem boletim" (fim de semana ou feriado).
-- **CDI.** Grava a janela dos últimos 10 dias, porque a taxa de um dia útil só aparece na manhã seguinte.
-- **Falhas isoladas.** Se uma fonte falhar, as outras continuam. O comando termina com código 1 se alguma deu erro.
-- **Identificação.** Toda requisição leva `User-Agent` próprio e há pausa de 150 ms entre chamadas (o TCGCSV pede no mínimo 100 ms).
-
-## Agendamento (GitHub Actions)
-
-O workflow `.github/workflows/coleta-diaria.yml` tem quatro agendamentos por dia: 18h30, 19h30, 20h30 e 22h30 de Brasília (21h30, 22h30, 23h30 e 01h30 UTC). Como o coletor é idempotente, as repetições não duplicam nada.
-
-**Limitação observada:** o GitHub atrasa execuções agendadas, em geral por 4 a 7 horas. Uma execução atrasada que cai depois da meia-noite de Brasília usa a data do dia seguinte e ignora os preços (ainda não saíram), e o dia anterior fica sem preço. Entre 22 e 30/11 só quatro noites (22, 25, 28 e 29/11) tiveram coleta de preço, e a de 25/11 foi um disparo manual (ver Lacunas). Enquanto o agendamento não for ajustado, a coleta noturna é conferida à mão e, se faltar, disparada em Actions → coleta-diaria → Run workflow depois das 18h e antes da meia-noite.
-
-Secrets necessários (Settings → Secrets and variables → Actions): `S3_ENDPOINT`, `S3_ACCESS_KEY` e `S3_SECRET_KEY`. Sem eles, o workflow grava só em disco e guarda o bruto como artifact por 90 dias, para nenhum dia da série se perder.
-
-## Estrutura gravada
+Chaves no bucket (o nome do bucket, `tcg`, não faz parte da chave):
 
 ```
 raw/tcgplayer/group_id=23651/data=AAAA-MM-DD/products.json
 raw/tcgplayer/group_id=23651/data=AAAA-MM-DD/prices.json
 raw/bcb_ptax/group_id=23651/data=AAAA-MM-DD/cotacao.json
 raw/bcb_cdi/group_id=23651/data=AAAA-MM-DD/cdi.json
+silver/<tabela>/group_id=23651/...            tabelas: colecao, produto, preco_diario, cambio_diario, cdi_diario
+gold/group_id=23651/<tabela>.parquet          tabelas: fato_preco_diario, dim_produto, dim_colecao, dim_data, dim_acabamento, fato_cambio_diario
+gold_turma/carteira/group_id=23651/carteira.parquet
 ```
+
+## Instalação e configuração
+
+```bash
+cd projeto_final
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt          # coletor
+pip install -r requirements-gold.txt     # silver, gold, pipeline e dashboard
+cp .env.example .env                     # preencha; o .env nunca vai para o repositório
+```
+
+`STORAGE=local` (padrão) grava em `data_local/`; `STORAGE=s3` grava direto no data lake da turma (RustFS). O `S3_ENDPOINT` é a API S3, não o link do console; região `us-east-1`, endereço em estilo path, bucket `tcg`. A chave de acesso fica só no `.env` e nos secrets do GitHub, nunca no repositório, em evidência, em log ou em prompt.
+
+Comandos que usam o bucket carregam o `.env` só dentro de um subshell:
+
+```bash
+( set -a; . ./.env; set +a; python -m src.pipeline rebuild --fonte s3 --destino s3 )
+```
+
+## Comandos
+
+### Coletor
+
+| Comando | O que faz |
+|---|---|
+| `python -m src.collector collect` | Coleta TCGCSV (produtos e preços), PTAX e CDI e grava o bruto. Idempotente: o que já existe não é regravado. |
+| `python -m src.collector upload` | Sobe para o bucket o bruto gravado em disco local, sem sobrescrever nada. |
+| `python -m src.collector check` | Lista as coleções já ocupadas em `raw/tcgplayer/` no bucket (somente leitura). |
+| `python -m src.collector backfill-ptax --de AAAA-MM-DD --ate AAAA-MM-DD` | Coleta retroativa só da PTAX. Grava no bucket; só com autorização expressa. |
+
+Regras do coletor: o bruto é imutável (a chave é conferida antes de gravar e o disco local abre o arquivo em modo exclusivo); a chave `data=` é a data de Brasília; o TCGCSV tem trava de horário, para não gravar com a data de hoje os preços do dia anterior (janela atual no ADR-013; `--forcar` ignora a trava e **não** deve ser usado na série real); a PTAX só é gravada se o boletim de Fechamento já saiu (fim de semana e feriado ficam como "sem boletim"); o CDI grava a janela dos últimos 10 dias; se uma fonte falhar, as outras continuam e o comando termina com código 1; toda requisição leva `User-Agent` próprio e há pausa de 150 ms entre chamadas.
+
+### Silver, gold e pipeline
+
+`python -m src.pipeline rebuild` reconstrói silver e gold a partir do bruto. **Por padrão apenas simula**: mostra o que criaria, substituiria ou deixaria inalterado, sem gravar.
+
+| Comando | O que faz |
+|---|---|
+| `python -m src.pipeline rebuild --fonte s3 --destino local` | Simula, lendo o bruto do bucket. |
+| `python -m src.pipeline rebuild --fonte s3 --destino local --gravar` | Grava silver e gold só em `data_local/` (fora do Git). É o que o dashboard lê. |
+| `python -m src.pipeline rebuild --fonte s3 --destino s3` | Simula a gravação no bucket e informa criados, substituídos e inalterados por tabela. |
+| `python -m src.pipeline rebuild --fonte s3 --destino s3 --gravar --confirmar-escrita-s3` | Grava no bucket **objetos novos**. Recusa qualquer chave que já exista. |
+| `python -m src.pipeline rebuild --fonte s3 --destino s3 --gravar --confirmar-escrita-s3 --substituir-proprios` | Além de criar, **substitui** derivados já existentes da coleção própria (T-46). |
+
+Guardas da substituição (`--substituir-proprios`): exige `--gravar`, `--confirmar-escrita-s3`, fonte e destino `s3`; escopo fechado (as tabelas da silver, as seis da gold e a chave exata da carteira do `group_id=23651`); qualquer chave de `raw/`, de outro `group_id` ou fora da lista é recusada antes de qualquer escrita; o conteúdo anterior de cada objeto substituído é salvo antes do primeiro `put` em `data_local/backup_bucket/<AAAAMMDD-HHMMSS>/<chave>`; **nada é apagado** no bucket e o bruto nunca é escrito. Objetos que o pipeline não produz (órfãos) ficam intocados (ADR-014).
+
+Os comandos de cada camada também funcionam separados: `python -m src.silver rebuild --fonte ... --destino ...` e `python -m src.gold build --fonte ... --destino ...`.
+
+### Carteiras
+
+```bash
+python -m src.publicar_carteira publicar                                   # simula (padrão)
+python -m src.publicar_carteira publicar --gravar --confirmar-escrita-s3   # cria a carteira
+python -m src.publicar_carteira publicar --gravar --confirmar-escrita-s3 --substituir-proprios   # substitui a própria
+```
+
+Grava somente `gold_turma/carteira/group_id=23651/carteira.parquet`, com as seis colunas do contrato RF-13 (`data`, `group_id`, `carteira`, `valor_brl`, `retorno_acumulado`, `taxa_venda`). A substituição recusa regressão: data final anterior, menos linhas que a já publicada ou qualquer data já publicada ausente na nova carteira. Antes de gravar, a simulação informa criadas, substituídas e inalteradas.
+
+### Dashboard
+
+```bash
+python -m streamlit run dashboard/app_home.py
+```
+
+Entrada única com navegação entre sete telas: **Início**, Pergunta 1 (valorização), Pergunta 2 (selados e cartas), Pergunta 3 (comparação com a turma), Pergunta 4 (concentração), Pergunta 5 (retorno e risco), **Carteiras** e **Placar da turma**. Cada tela também roda sozinha (`dashboard/app.py`, `app_p2.py` a `app_p5.py`, `app_carteiras.py`, `app_placar.py`). O dashboard lê `data_local/` (ver "Dados do dashboard"). Cada tela segue a ordem pergunta, achado, gráfico e limite do dado; o texto do achado é gerado a partir dos números calculados, nunca digitado.
+
+Identidade visual (hipótese de apresentação, validação pendente): paleta do Manual de Identidade Visual do Mackenzie v3 (vermelho `#EB0029`, branco, preto e cinzas derivados da tabela de tons), concentrada em `dashboard/visual.py` e espelhada em `.streamlit/config.toml`. A fonte Roboto, recomendada pelo manual para a internet, só aparece onde estiver instalada; o fallback é sans-serif.
+
+### Testes
+
+```bash
+python -m pytest        # 517 testes, sem rede e sem bucket
+```
+
+## Dados do dashboard
+
+O dashboard lê `data_local/`, que não vai para o Git. Para atualizá-lo com o que foi coletado depois:
+
+```bash
+( set -a; . ./.env; set +a; python -m src.pipeline rebuild --fonte s3 --destino local --gravar )
+```
+
+Esse comando lê o bucket e grava só em disco local. Nada é escrito no bucket.
+
+## Regras de dados
+
+- `raw/` é imutável; silver e gold são derivadas e reconstruíveis a partir do bruto.
+- Nulo não é zero. Dia sem coleta é lacuna declarada, nunca preenchido, interpolado ou copiado de outro dia.
+- Câmbio: última PTAX de fechamento conhecida, nunca posterior ao dia do preço (ASOF). Compra de carta usa a PTAX de venda; liquidação usa a PTAX de compra (ADR-006, ADR-007). A PTAX não existe em fim de semana e feriado; isso não é lacuna de coleta.
+- Filtros de preço mínimo são em dólar (acima de US$ 1 na pergunta 1, estritamente). Code Card fica fora das perguntas 1, 3 e 4.
+- A escolha das cartas das carteiras usa só dados do primeiro dia (ADR-005).
+- Nunca escrever no prefixo de outra coleção e nunca apagar objeto do bucket.
+
+## Carteiras de R$ 1.000
+
+Capital inicial de R$ 1.000 em 31/10/2026, cinco carteiras: `selado`, `cesta_raras`, `propria`, `dolar` e `cdi`. Regras em `docs/adr/` (ADR-005, ADR-006, ADR-007 e ADR-011). Valores em 06/12/2026, **sem taxa de venda**, a partir do painel (retrato: mudam a cada nova coleta e serão atualizados na publicação final):
+
+| Carteira | Valor em 06/12/2026, sem taxa |
+|---|---:|
+| `selado` | R$ 1.066,90 |
+| `cesta_raras` | R$ 1.064,03 |
+| `propria` | R$ 1.043,92 |
+| `dolar` | R$ 1.050,10 |
+| `cdi` | R$ 1.011,23 |
+
+A variante com taxa de venda de 15%, que incide só nas posições de cartas e selados (`dolar` e `cdi` não pagam taxa), aparece no painel e no placar. A origem do número foi aceita pelo professor na mentoria de 05/12/2026 (relato do aluno); o registro formal no ADR-007 e a troca do rótulo "hipótese, validação pendente" nas telas ainda estão pendentes (ADR-014, item 3.5). Enquanto isso, a tela mantém o rótulo.
 
 ## Lacunas na série
 
-Dia sem coleta fica como lacuna; nunca é preenchido com dado inventado (nulo não é zero). O preço de um dia passado **não pode ser recuperado**: `collect` coleta só o dia corrente. Só a PTAX tem recuperação retroativa (`backfill-ptax`), por ser um registro público por data. Provas em `docs/evidencias/T-28_lacunas_coleta.txt`.
+Dia sem coleta fica como lacuna. O preço de um dia passado **não pode ser recuperado**: `collect` coleta só o dia corrente. Só a PTAX tem recuperação retroativa (`backfill-ptax`), por ser registro público por data. Provas em `docs/evidencias/T-28_lacunas_coleta.txt`.
 
 | Data | O que faltou | Motivo |
 |---|---|---|
-| 31/10 a 11/11 | `products.json` (cadastro de produtos); os preços foram coletados | o cadastro não foi coletado nesses dias; 5.434 linhas de preço ficaram em quarentena até o cadastro retroativo (T-35, `docs/evidencias/T-35_cadastro_retroativo.txt`) |
-| 23, 24, 26, 27 e 30/11 | preços das cartas | nenhuma execução dentro da janela de coleta (depois das 18h de Brasília e antes da meia-noite); as execuções atrasadas seguintes usaram a data do dia seguinte e ignoraram os preços. Confirmado pela silver, que tem partições de preço em 22, 25, 28 e 29/11 e não nessas datas |
-| 23, 24, 26, 27 e 30/11 | PTAX no momento da coleta | pelo mesmo motivo; **recuperada em 01/12/2026** com `backfill-ptax` (cinco objetos `gravado`; 25, 28 e 29/11 já existiam) |
-| 25/11 | nada: coletado | agendamentos da noite não rodaram a tempo; coleta por disparo manual às 23h21 de Brasília |
-| 28 e 29/11 | nada: coletados | as partições de preço existem na silver; as execuções agendadas só chegaram perto da meia-noite |
+| 31/10 a 11/11 | `products.json` (cadastro de produtos); os preços foram coletados | o cadastro não foi coletado nesses dias; as linhas ficaram em quarentena até o cadastro retroativo (T-35, ADR-010, `docs/evidencias/T-35_cadastro_retroativo.txt`) |
+| 23, 24, 26, 27 e 30/11 | preços das cartas | nenhuma execução dentro da janela de coleta; as execuções atrasadas usaram a data do dia seguinte e ignoraram os preços (ADR-013 trata a coleta de madrugada) |
+| 23, 24, 26, 27 e 30/11 | PTAX no momento da coleta | mesma causa; **recuperada em 01/12/2026** com `backfill-ptax` |
 
-A PTAX não existe em fins de semana e feriados (por exemplo 20/11); isso não é lacuna de coleta, e o câmbio usa a última PTAX conhecida (ASOF). Antes da recuperação, os preços de 28 e 29/11 seriam convertidos pela PTAX de 25/11; agora usam a de 27/11 (compra 5,5424). Os objetos recuperados têm `LastModified` posterior à data; vale a data da chave. Também há produtos sem raridade no cadastro (25 dos 452 produtos válidos por dia, segundo a T-35).
+No período de 31/10 a 06/12/2026 são 37 dias corridos e **32 dias com preço**; os cinco sem preço são os de novembro acima. Também há produtos sem raridade no cadastro (25 dos 452 produtos válidos por dia, segundo a T-35).
 
-**Silver local:** o dashboard lê `data_local/silver`, reconstruída por `python -m src.silver rebuild --fonte s3 --destino local` (lê o bucket e grava só em `data_local/`, fora do Git). Reconstruída em 01/12/2026, vai de 31/10 a 29/11/2026; o que for coletado depois só aparece após nova reconstrução.
+## Limitações conhecidas
 
-## Regras de dados e carteiras
-
-- `raw/` é imutável; silver e gold são derivadas e reconstruíveis a partir do bruto.
-- Câmbio: última PTAX de fechamento conhecida, nunca posterior ao dia do preço (ASOF). Compra usa PTAX de venda; liquidação usa PTAX de compra.
-- Filtros de preço mínimo são em dólar (acima de US$ 1 na pergunta 1, estritamente). Code Card fica fora das perguntas 1, 3 e 4.
-- A escolha das cartas das carteiras usa só dados do primeiro dia.
-- Carteiras de R$ 1.000 em 31/10/2026, valores em 21/11/2026 calculados localmente por `src/valor_carteiras.py`. A taxa de venda de 15% é **hipótese, validação pendente** (ADR-007). **Os valores abaixo são um retrato de 21/11:** a PTAX de compra passou de 5,8883 (19/11) para 5,5424 (27/11), então eles mudam no recálculo até 29/11.
-
-| Carteira | Valor em 31/10 | Valor em 21/11, sem taxa | Com taxa de 15% (31/10 → 21/11) |
-|---|---:|---:|---|
-| `selado` | R$ 999,93 | R$ 1.069,15 | R$ 902,46 → R$ 961,64 |
-| `cesta_raras` | R$ 999,95 | R$ 1.051,72 | R$ 918,82 → R$ 963,28 |
-| `propria` | R$ 999,92 | R$ 1.079,51 | R$ 891,37 → R$ 959,29 |
-| `dolar` | R$ 999,89 | R$ 1.086,16 | igual (a taxa vale só nas posições de cartas) |
-| `cdi` | R$ 1.000,00 | R$ 1.006,62 | igual |
-
-As regras estão em `docs/adr/` (ADR-005, ADR-006, ADR-007, ADR-011) e todas as que não vêm da especificação são hipótese, validação pendente.
-
-## Dashboard
-
-Pergunta 1: as 10 maiores altas e as 10 maiores quedas por **variação percentual** entre o primeiro e o último dia, com decomposição em efeito da carta, efeito do câmbio e efeito cruzado; em US$, câmbio e cruzado "não se aplicam". Mostra `product_id`, imagem e link do TCGplayer e declara as exclusões por motivo. Decisões e limitações em `docs/adr/ADR-012-dashboard-da-pergunta-1.md`.
-
-```
-pip install -r requirements-gold.txt
-python -m streamlit run dashboard/app.py
-```
-
-## Observações sobre o bruto
-
-Se algum dia for gravado em disco local e enviado ao MinIO depois, o `LastModified` do objeto será posterior à data da coleta. A data correta é a da chave (`data=`).
+- **Taxa de 15%:** origem aceita pelo professor, registro formal e troca de rótulo pendentes (ver acima).
+- **`quantidade_carregados` da pergunta 3 mostra 0 em todas as linhas:** é produzido por `calcular_comparacao_colecoes` (`src/comparacao_colecoes.py`, linhas 218 a 248), já existia antes da T-41 e não foi alterado. Pendência de cálculo.
+- **Perda máxima com poucos dias:** coleção com um único dia de histórico mostra 0,00% (drawdown de um dia). Pendência de cálculo já registrada.
+- **Pergunta 1:** o bloco de decomposição das exclusões aparece como JSON e mistura unidades (ADR-012).
+- **Eixo dos gráficos:** o último rótulo de data pode não aparecer no extremo direito; o ponto está desenhado e nenhum dado é afetado.
+- **Capturas da T-41** foram feitas à mão (janela maximizada, zoom de 67%, sem tamanho exato em pixels); a comparação visual é qualitativa.
+- **Perguntas abertas consolidadas** (órfãos, publicação, critérios do placar etc.) estão no ADR-014.
 
 ## Documentação
 
-`docs/` tem a persona, os objetivos, os ADRs, as evidências (`docs/evidencias/`, incluindo `T-28_lacunas_coleta.txt`) e o registro de prompts (`docs/prompts.md`); `specs/` tem a especificação, o plano e as tarefas.
+`docs/` tem a persona, os objetivos, os ADRs (`docs/adr/`), as evidências por tarefa (`docs/evidencias/`) e o registro dos prompts usados (`docs/prompts.md`). `specs/` tem a especificação (`spec.md`), o plano (`plan.md`) e as tarefas (`tasks.md`). Regras para agentes de código em `AGENTS.md`.
