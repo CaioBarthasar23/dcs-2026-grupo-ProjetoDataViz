@@ -19,6 +19,7 @@ from typing import Any, Iterable, Mapping, Sequence
 VERMELHO = "#EB0029"
 BRANCO = "#FFFFFF"
 PRETO = "#000000"
+ROTULO_ORIGEM_TAXA = "origem: professor, mentoria de 05/12/2026"
 
 
 def _cinza(percentual: int) -> str:

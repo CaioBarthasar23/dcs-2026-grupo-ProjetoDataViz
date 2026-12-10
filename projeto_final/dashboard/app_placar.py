@@ -96,7 +96,7 @@ def main(
             fee_label = (
                 "sem taxa"
                 if fee == Decimal("0")
-                else "com taxa de 15% (hipótese, validação pendente)"
+                else f"com taxa de 15% ({visual.ROTULO_ORIGEM_TAXA})"
             )
             st.markdown(f"_{fee_label}_")
             indicators = collection["indicadores"][fee]
@@ -197,7 +197,7 @@ def main(
     else:
         st.caption("Lacunas sem coleta na carteira própria: nenhuma.")
     st.caption(
-        "A variante com 15% é hipótese, validação pendente (ADR-007)."
+        f"A variante com 15% — {visual.ROTULO_ORIGEM_TAXA} (ADR-007)."
     )
 
 

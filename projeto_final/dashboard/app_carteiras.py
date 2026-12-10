@@ -67,12 +67,15 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
 
     st.set_page_config(page_title="Carteiras — evolução e liquidação", layout="wide")
     st.title("Como evoluem as cinco carteiras?")
+    rotulo_taxa_venda = f"Com taxa de 15% ({visual.ROTULO_ORIGEM_TAXA})"
     escolha_taxa = st.radio(
         "Série do gráfico e tabela contratual",
-        ("Sem taxa", "Com taxa de 15% (hipótese, validação pendente)"),
+        ("Sem taxa", rotulo_taxa_venda),
         horizontal=True,
     )
-    taxa_selecionada = _TAXA_ZERO if escolha_taxa == "Sem taxa" else _TAXA_VENDA
+    taxa_selecionada = (
+        _TAXA_VENDA if escolha_taxa == rotulo_taxa_venda else _TAXA_ZERO
+    )
 
     dados = carregar_silver(raiz_resolvida)
     cdi_diario = _carregar_cdi_local(raiz_resolvida)
@@ -130,9 +133,7 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
             {
                 "carteira": row["carteira"],
                 "sem taxa": visual.formatar_moeda(row["sem_taxa"], "R$"),
-                "com taxa de 15% (hipótese, validação pendente)": (
-                    visual.formatar_moeda(row["com_taxa"], "R$")
-                ),
+                rotulo_taxa_venda: visual.formatar_moeda(row["com_taxa"], "R$"),
             }
             for row in resultado["resultados_finais"]
         ],
@@ -180,7 +181,8 @@ def main(raiz_silver: str | Path = Path("data_local/silver")) -> None:
         "Capital inicial: R$ 1.000,00 por carteira. O primeiro ponto é o valor "
         "de liquidação calculado pela T-18, sem normalização (compra pela PTAX "
         "de venda e avaliação pela PTAX de compra); hipótese, validação pendente "
-        "(ADR-006, ADR-007)."
+        "(ADR-006); "
+        f"{visual.ROTULO_ORIGEM_TAXA} (ADR-007)."
     )
     st.caption(
         f"Período observado: {visual.formatar_data(resultado['data_inicial'])} a "

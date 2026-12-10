@@ -443,10 +443,10 @@ def test_app_renders_all_local_indicators(monkeypatch):
     assert metrics["Cesta raras venceu dólar — sem taxa"] == "1 / 1"
     assert any("Menor perda máxima por carteira — sem taxa" == item.value for item in app.subheader)
     assert metrics[
-        "Selado venceu CDI — com taxa de 15% (hipótese, validação pendente)"
+        "Selado venceu CDI — com taxa de 15% (origem: professor, mentoria de 05/12/2026)"
     ] == "0 / 1"
     assert metrics[
-        "Cesta raras venceu dólar — com taxa de 15% (hipótese, validação pendente)"
+        "Cesta raras venceu dólar — com taxa de 15% (origem: professor, mentoria de 05/12/2026)"
     ] == "0 / 1"
     assert any("Menor perda máxima por carteira — com taxa de 15%" in item.value for item in app.subheader)
     assert len(app.dataframe) >= 3
