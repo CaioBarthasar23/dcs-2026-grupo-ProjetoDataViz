@@ -154,7 +154,7 @@ Capital inicial de R$ 1.000 em 31/10/2026, cinco carteiras: `selado`, `cesta_rar
 | `dolar` | R$ 1.050,10 |
 | `cdi` | R$ 1.011,23 |
 
-A variante com taxa de venda de 15%, que incide só nas posições de cartas e selados (`dolar` e `cdi` não pagam taxa), aparece no painel e no placar. A origem do número foi aceita pelo professor na mentoria de 05/12/2026 (relato do aluno); o registro formal no ADR-007 e a troca do rótulo "hipótese, validação pendente" nas telas ainda estão pendentes (ADR-014, item 3.5). Enquanto isso, a tela mantém o rótulo.
+A variante com taxa de venda de 15%, que incide só nas posições de cartas e selados (`dolar` e `cdi` não pagam taxa), aparece no painel e no placar. A origem do número foi aceita pelo professor na mentoria de 05/12/2026 (relato do aluno; ADR-007 e ADR-014, item 3.5), e as telas exibem o rótulo "origem: professor, mentoria de 05/12/2026" (T-47). Não há documento escrito que a comprove.
 
 ## Lacunas na série
 
@@ -170,7 +170,7 @@ No período de 31/10 a 06/12/2026 são 37 dias corridos e **32 dias com preço**
 
 ## Limitações conhecidas
 
-- **Taxa de 15%:** origem aceita pelo professor, registro formal e troca de rótulo pendentes (ver acima).
+- **Taxa de 15%:** origem aceita pelo professor (mentoria de 05/12/2026, relato do aluno), sem documento escrito.
 - **`quantidade_carregados` da pergunta 3 mostra 0 em todas as linhas:** é produzido por `calcular_comparacao_colecoes` (`src/comparacao_colecoes.py`, linhas 218 a 248), já existia antes da T-41 e não foi alterado. Pendência de cálculo.
 - **Perda máxima com poucos dias:** coleção com um único dia de histórico mostra 0,00% (drawdown de um dia). Pendência de cálculo já registrada.
 - **Pergunta 1:** o bloco de decomposição das exclusões aparece como JSON e mistura unidades (ADR-012).

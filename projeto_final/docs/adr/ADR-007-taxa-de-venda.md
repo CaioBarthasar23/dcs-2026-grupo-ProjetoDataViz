@@ -1,6 +1,6 @@
 # ADR-007 — Taxa de venda de 15% na liquidação das carteiras
 
-- **Status:** aceito como hipótese, validação pendente.
+- **Status:** aceito; origem do número aceita pelo professor (mentoria de 05/12/2026, relato do aluno); falta o documento escrito que a comprove.
 - **Data:** 22/11/2026.
 - **Responsável:** CaioBarthasar23.
 
@@ -11,7 +11,7 @@ A liquidação das carteiras (RF-13 e RF-14, tarefa T-30) aplica uma taxa de ven
 ## Decisão
 A taxa de venda é o parâmetro `taxa_venda`, com valor padrão de 0,15 (15%), aplicado ao valor de mercado dos itens na liquidação: `unidades × market_price × (1 − taxa_venda) × PTAX de compra + caixa`. O valor usado vai na coluna `taxa_venda` do contrato da gold.
 
-## Origem do número (hipótese, validação pendente)
+## Origem do número (origem: professor, mentoria de 05/12/2026)
 Os 15% são uma aproximação, não uma taxa observada. Base: tabela de taxas do TCGplayer, página https://help.tcgplayer.com/hc/en-us/articles/201357836-Fees, consultada em 22/11/2026:
 - Vendedor Marketplace (níveis 1–4): comissão de 10,75% do subtotal, limitada a US$ 75 por produto.
 - Vendedor Pro: comissão de 9,25% mais taxa Pro de 2,5%.
@@ -47,4 +47,4 @@ Decisão do aluno CaioBarthasar23, na confirmação do plano da T-18 (`src/valor
 - **Fonte:** mentoria de 05/12/2026, relato do aluno (sem ata): o professor informou que a taxa de venda de 15% tem origem aceita.
 - **Efeito:** a taxa de 15% sobre a venda de cartas e selados deixa de ser tratada como hipótese sem origem. O rótulo passa a ser "origem: professor, mentoria de 05/12/2026".
 - **Limite:** não há documento ou ata que comprove; o aluno deve anexar a evidência (mensagem, ata ou registro) quando houver. Nenhum cálculo muda por este adendo.
-- **Pendência:** uma tarefa própria trocará nos códigos, telas e evidências o rótulo "hipótese, validação pendente" ligado à taxa de 15% pelo novo rótulo. Até lá, os rótulos atuais permanecem.
+- **Atualização (T-47, 10/12/2026):** o rótulo "hipótese, validação pendente" ligado à taxa de 15% foi trocado, nas telas Carteiras e Placar e nos testes, por "origem: professor, mentoria de 05/12/2026" (constante `ROTULO_ORIGEM_TAXA` em `dashboard/visual.py`). Evidências anteriores à T-47 mantêm o rótulo antigo, por serem registro histórico. A origem é a mentoria de 05/12/2026, por relato do aluno; não há documento escrito (ADR-014, item 3.5).
