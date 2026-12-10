@@ -166,6 +166,8 @@ Dia sem coleta fica como lacuna. O preço de um dia passado **não pode ser recu
 | 23, 24, 26, 27 e 30/11 | preços das cartas | nenhuma execução dentro da janela de coleta; as execuções atrasadas usaram a data do dia seguinte e ignoraram os preços (ADR-013 trata a coleta de madrugada) |
 | 23, 24, 26, 27 e 30/11 | PTAX no momento da coleta | mesma causa; **recuperada em 01/12/2026** com `backfill-ptax` |
 
+**Dias retroativos de preços (T-34, ADR-009):** depois da perda do cluster, os preços dos primeiros dias da série foram recarregados do arquivo público diário do TCGCSV (15 dias retroativos, sem `products.json`). O preço retroativo é o instantâneo desse arquivo, não a coleta própria do dia. A lista exata, as listagens do bucket e o resultado estão em `docs/adr/ADR-009-perda-do-cluster-e-carga-retroativa.md` e em `docs/evidencias/T-34_recarga_retroativa.txt`.
+
 No período de 31/10 a 06/12/2026 são 37 dias corridos e **32 dias com preço**; os cinco sem preço são os de novembro acima. Também há produtos sem raridade no cadastro (25 dos 452 produtos válidos por dia, segundo a T-35).
 
 ## Limitações conhecidas
