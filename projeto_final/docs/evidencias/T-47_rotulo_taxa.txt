@@ -1,0 +1,810 @@
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+.................................................................F...... [ 83%]
+........................................................................ [ 97%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+________________ test_tracked_text_files_contain_no_credentials ________________
+
+    def test_tracked_text_files_contain_no_credentials() -> None:
+        for path, text in _tracked_text_files():
+>           assert not _contains_secret(text, suffix=path.suffix), f"possível credencial em arquivo rastreado: {path.relative_to(ROOT.parent)}"
+E           AssertionError: possível credencial em arquivo rastreado: projeto_final/tests/test_dashboard_visual.py
+E           assert not True
+E            +  where True = _contains_secret('"""T-41: tokens, contraste e tema do dashboard (fonte única em dashboard/visual.py)."""\nfrom __future__ import annot...lor",\n        "backgroundColor",\n        "secondaryBackgroundColor",\n        "textColor",\n        "font",\n    }\n', suffix='.py')
+E            +    where '.py' = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/tests/test_dashboard_visual.py').suffix
+
+tests/test_secrets_not_versioned.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_secrets_not_versioned.py::test_tracked_text_files_contain_no_credentials
+1 failed, 516 passed in 48.71s
+== Baseline inicial e causa da falha ==
+Baseline real antes da correção: 516 passed, 1 failed in 48.71s; falha em tests/test_secrets_not_versioned.py::test_tracked_text_files_contain_no_credentials.
+A varredura de todos os arquivos rastreados identificou somente tests/test_dashboard_visual.py:27. O identificador local acionava o marcador TOKEN do scanner. O defeito veio da T-41: o scanner consulta arquivos versionados pelo Git, então o arquivo passou despercebido enquanto ainda estava fora do índice.
+Correção mínima autorizada: renomeado apenas o identificador local token para cinza nas linhas 27 e 28 de tests/test_dashboard_visual.py. Nenhuma asserção, valor esperado ou lógica foi alterada.
+== py_compile tests/test_dashboard_visual.py ==
+Comando executado: python -m py_compile tests/test_dashboard_visual.py; exit code 0.
+.......                                                                  [100%]
+7 passed in 0.05s
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+.............                                                            [100%]
+517 passed in 19.13s
+== T-47: testes novos antes da implementação ==
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc79ce0ba80>
+
+    def test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados(
+        monkeypatch,
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_carteiras(monkeypatch)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'app_carteiras' is not defined", stack_trace=['File "/tmp/tmp7dbrqiva/b2f55...2be547c89fcaf8df7bfc4b48df5", line 2, in run\n    app_carteiras.main(Path("data_local/silver"))\n    ^^^^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'app_carteiras' is not defined", stack_trace=['File "/tmp/tmp7dbrqiva/b2f55...2be547c89fcaf8df7bfc4b48df5", line 2, in run\n    app_carteiras.main(Path("data_local/silver"))\n    ^^^^^^^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_rotulo_taxa.py:233: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 20:59:44.422 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 20:59:44.661 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 2, in run
+    app_carteiras.main(Path("data_local/silver"))
+    ^^^^^^^^^^^^^
+NameError: name 'app_carteiras' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 2, in run
+    app_carteiras.main(Path("data_local/silver"))
+    ^^^^^^^^^^^^^
+NameError: name 'app_carteiras' is not defined
+____ test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc795c8b490>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_placar_usa_constante_em_t0')
+
+    def test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores(
+        monkeypatch, tmp_path
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_placar(monkeypatch, tmp_path)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'app_placar' is not defined", stack_trace=['File "/tmp/tmp7dbrqiva/0872fb4d...ab447d7cadafb2bf5dbd89d", line 2, in run\n    app_placar.main(Path("data_local/silver"), tmp_path)\n    ^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'app_placar' is not defined", stack_trace=['File "/tmp/tmp7dbrqiva/0872fb4d...ab447d7cadafb2bf5dbd89d", line 2, in run\n    app_placar.main(Path("data_local/silver"), tmp_path)\n    ^^^^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_rotulo_taxa.py:312: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 20:59:44.756 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 20:59:45.084 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 2, in run
+    app_placar.main(Path("data_local/silver"), tmp_path)
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 2, in run
+    app_placar.main(Path("data_local/silver"), tmp_path)
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+___ test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc7961cfd10>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-2/test_rotulos_antigos_da_taxa_n0')
+
+    def test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem(
+        monkeypatch, tmp_path
+    ):
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", "origem injetada", raising=False)
+        carteiras = _run_carteiras(monkeypatch)
+        placar = _run_placar(monkeypatch, tmp_path)
+    
+>       assert not carteiras.exception
+E       assert not ElementList(_list=[Exception(message="name 'app_carteiras' is not defined", stack_trace=['File "/tmp/tmp7dbrqiva/b2f55...2be547c89fcaf8df7bfc4b48df5", line 2, in run\n    app_carteiras.main(Path("data_local/silver"))\n    ^^^^^^^^^^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'app_carteiras' is not defined", stack_trace=['File "/tmp/tmp7dbrqiva/b2f55...2be547c89fcaf8df7bfc4b48df5", line 2, in run\n    app_carteiras.main(Path("data_local/silver"))\n    ^^^^^^^^^^^^^'])]) = AppTest(\n    _script_path='/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_rotulo_taxa.py:342: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 20:59:45.095 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 20:59:45.326 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 2, in run
+    app_carteiras.main(Path("data_local/silver"))
+    ^^^^^^^^^^^^^
+NameError: name 'app_carteiras' is not defined
+2026-12-10 20:59:45.329 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 20:59:45.633 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 2, in run
+    app_placar.main(Path("data_local/silver"), tmp_path)
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/b2f552be547c89fcaf8df7bfc4b48df5", line 2, in run
+    app_carteiras.main(Path("data_local/silver"))
+    ^^^^^^^^^^^^^
+NameError: name 'app_carteiras' is not defined
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 4, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7dbrqiva/0872fb4deab447d7cadafb2bf5dbd89d", line 2, in run
+    app_placar.main(Path("data_local/silver"), tmp_path)
+    ^^^^^^^^^^
+NameError: name 'app_placar' is not defined
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados
+FAILED tests/test_dashboard_rotulo_taxa.py::test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores
+FAILED tests/test_dashboard_rotulo_taxa.py::test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem
+3 failed in 3.63s
+Primeira execução dos testes novos falhou no harness AppTest, com NameError para os módulos das telas antes das asserções. Ajustado o harness para importar cada módulo dentro da função executada pelo AppTest; nenhuma tela foi alterada.
+== T-47: falha funcional dos testes novos antes da implementação ==
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x799a638e3a80>
+
+    def test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados(
+        monkeypatch,
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_carteiras(monkeypatch)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpzzno1k12/5957987ddce5d7...957987ddce5d71195823fa9de2fbd57", line 4, in run\n    screen.main(Path("data_local/silver"))\n                ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpzzno1k12/5957987ddce5d7...957987ddce5d71195823fa9de2fbd57", line 4, in run\n    screen.main(Path("data_local/silver"))\n                ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_rotulo_taxa.py:237: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:00:04.137 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:00:04.419 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 4, in run
+    screen.main(Path("data_local/silver"))
+                ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 4, in run
+    screen.main(Path("data_local/silver"))
+                ^^^^
+NameError: name 'Path' is not defined
+____ test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x799a5c793490>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-3/test_placar_usa_constante_em_t0')
+
+    def test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores(
+        monkeypatch, tmp_path
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_placar(monkeypatch, tmp_path)
+    
+>       assert not app.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpzzno1k12/1ed9bd087e4248...2483425ee6f7f10f39fe8", line 4, in run\n    screen.main(Path("data_local/silver"), tmp_path)\n                ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpzzno1k12/1ed9bd087e4248...2483425ee6f7f10f39fe8", line 4, in run\n    screen.main(Path("data_local/silver"), tmp_path)\n                ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_rotulo_taxa.py:316: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:00:04.508 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:00:04.762 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 4, in run
+    screen.main(Path("data_local/silver"), tmp_path)
+                ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 4, in run
+    screen.main(Path("data_local/silver"), tmp_path)
+                ^^^^
+NameError: name 'Path' is not defined
+___ test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x799a5c598050>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-3/test_rotulos_antigos_da_taxa_n0')
+
+    def test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem(
+        monkeypatch, tmp_path
+    ):
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", "origem injetada", raising=False)
+        carteiras = _run_carteiras(monkeypatch)
+        placar = _run_placar(monkeypatch, tmp_path)
+    
+>       assert not carteiras.exception
+E       assert not ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpzzno1k12/5957987ddce5d7...957987ddce5d71195823fa9de2fbd57", line 4, in run\n    screen.main(Path("data_local/silver"))\n                ^^^^'])])
+E        +  where ElementList(_list=[Exception(message="name 'Path' is not defined", stack_trace=['File "/tmp/tmpzzno1k12/5957987ddce5d7...957987ddce5d71195823fa9de2fbd57", line 4, in run\n    screen.main(Path("data_local/silver"))\n                ^^^^'])]) = AppTest(\n    _script_path='/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57',\n    default_timeout=3,\n    _session_sta...SpecialBlock(\n            type='sidebar'\n        ),\n        2: SpecialBlock(\n            type='event'\n        )\n    }\n).exception
+
+tests/test_dashboard_rotulo_taxa.py:346: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:00:04.775 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:00:05.031 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 4, in run
+    screen.main(Path("data_local/silver"))
+                ^^^^
+NameError: name 'Path' is not defined
+2026-12-10 21:00:05.033 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:00:05.271 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 4, in run
+    screen.main(Path("data_local/silver"), tmp_path)
+                ^^^^
+NameError: name 'Path' is not defined
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/5957987ddce5d71195823fa9de2fbd57", line 4, in run
+    screen.main(Path("data_local/silver"))
+                ^^^^
+NameError: name 'Path' is not defined
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ERROR    streamlit.error_util:error_util.py:117 Uncaught app execution
+Traceback (most recent call last):
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/exec_code.py", line 136, in exec_func_with_error_handling
+    result = func()
+  File "/usr/local/python/3.14.2/lib/python3.14/site-packages/streamlit/runtime/scriptrunner/script_runner.py", line 936, in code_to_exec
+    exec(code, module.__dict__)  # noqa: S102
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 6, in <module>
+    run(*__args, **__kwargs)
+    ~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmpzzno1k12/1ed9bd087e42483425ee6f7f10f39fe8", line 4, in run
+    screen.main(Path("data_local/silver"), tmp_path)
+                ^^^^
+NameError: name 'Path' is not defined
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados
+FAILED tests/test_dashboard_rotulo_taxa.py::test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores
+FAILED tests/test_dashboard_rotulo_taxa.py::test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem
+3 failed in 3.87s
+Segunda tentativa: AppTest também não captura o nome Path da closure; movido import para dentro do runner e raiz de carteiras válidas do placar configurada no módulo.
+== Reexecução dos testes T-47 antes da implementação ==
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bae11063a80>
+
+    def test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados(
+        monkeypatch,
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_carteiras(monkeypatch)
+    
+        assert not app.exception
+>       assert any(marcador in texto for texto in _visible_strings(app))
+E       assert False
+E        +  where False = any(<generator object test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados.<locals>.<genexpr> at 0x7bae09f3adc0>)
+
+tests/test_dashboard_rotulo_taxa.py:241: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:00:35.979 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:00:36.377 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+____ test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bae09e843e0>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-4/test_placar_usa_constante_em_t0')
+
+    def test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores(
+        monkeypatch, tmp_path
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_placar(monkeypatch, tmp_path)
+    
+        assert not app.exception
+        visible = _visible_strings(app)
+>       assert any(marcador in texto for texto in visible)
+E       assert False
+E        +  where False = any(<generator object test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores.<locals>.<genexpr> at 0x7badee1b0f20>)
+
+tests/test_dashboard_rotulo_taxa.py:321: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:00:36.888 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___ test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7badee204a70>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-4/test_rotulos_antigos_da_taxa_n0')
+
+    def test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem(
+        monkeypatch, tmp_path
+    ):
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", "origem injetada", raising=False)
+        carteiras = _run_carteiras(monkeypatch)
+        placar = _run_placar(monkeypatch, tmp_path)
+    
+        assert not carteiras.exception
+        assert not placar.exception
+        for app in (carteiras, placar):
+>           assert not any(
+                "15%" in texto and "hipótese, validação pendente" in texto
+                for texto in _visible_strings(app)
+            )
+E           assert not True
+E            +  where True = any(<generator object test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem.<locals>.<genexpr> at 0x7bae09df8790>)
+
+tests/test_dashboard_rotulo_taxa.py:352: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:00:37.229 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:00:37.511 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+2026-12-10 21:00:37.521 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados
+FAILED tests/test_dashboard_rotulo_taxa.py::test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores
+FAILED tests/test_dashboard_rotulo_taxa.py::test_rotulos_antigos_da_taxa_nao_aparecem_e_outras_hipoteses_permanecem
+3 failed in 4.27s
+== T-47: testes novos após a implementação ==
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a44f2fa7a80>
+
+    def test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados(
+        monkeypatch,
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_carteiras(monkeypatch)
+    
+        assert not app.exception
+        assert any(marcador in texto for texto in _visible_strings(app))
+>       assert app.radio[0].options == (
+            "Sem taxa",
+            f"Com taxa de 15% ({marcador})",
+        )
+E       AssertionError: assert ['Sem taxa', ...EM_INJETADO)'] == ('Sem taxa', ...EM_INJETADO)')
+E         
+E         Use -v to get more diff
+
+tests/test_dashboard_rotulo_taxa.py:242: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:02:08.120 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:02:08.490 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados
+1 failed, 2 passed in 4.16s
+A primeira execução posterior passou em 2 testes e encontrou apenas diferença de tipo lista/tupla na asserção das opções do rádio; normalizada a comparação para tupla.
+== Reexecução dos testes novos após ajuste do teste ==
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7d6f228efa80>
+
+    def test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados(
+        monkeypatch,
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_carteiras(monkeypatch)
+    
+        assert not app.exception
+        assert any(marcador in texto for texto in _visible_strings(app))
+        assert tuple(app.radio[0].options) == (
+            "Sem taxa",
+            f"Com taxa de 15% ({marcador})",
+        )
+    
+        contrato = app.dataframe[0].value
+>       assert contrato.to_dict("records") == [
+            {
+                "data": "01/01/2026",
+                "group_id": 23651,
+                "carteira": "selado",
+                "valor_brl": "R$ 800,00",
+                "retorno_acumulado": "-20,00%",
+                "taxa_venda": "0,00%",
+            },
+            {
+                "data": "01/01/2026",
+                "group_id": 23651,
+                "carteira": "cesta_raras",
+                "valor_brl": "R$ 900,00",
+                "retorno_acumulado": "-10,00%",
+                "taxa_venda": "0,00%",
+            },
+            {
+                "data": "01/01/2026",
+                "group_id": 23651,
+                "carteira": "propria",
+                "valor_brl": "R$ 1.000,00",
+                "retorno_acumulado": "0,00%",
+                "taxa_venda": "0,00%",
+            },
+            {
+                "data": "01/01/2026",
+                "group_id": 23651,
+                "carteira": "dolar",
+                "valor_brl": "R$ 1.100,00",
+                "retorno_acumulado": "10,00%",
+                "taxa_venda": "0,00%",
+            },
+            {
+                "data": "01/01/2026",
+                "group_id": 23651,
+                "carteira": "cdi",
+                "valor_brl": "R$ 1.000,00",
+                "retorno_acumulado": "0,00%",
+                "taxa_venda": "0,00%",
+            },
+        ]
+E       AssertionError: assert [{'data': '01...0', ...}, ...] == [{'data': '01...000,00', ...}]
+E         
+E         Left contains 5 more items, first extra item: {'data': '02/01/2026', 'group_id': 23651, 'carteira': 'selado', 'valor_brl': 'R$ 820,00', ...}
+E         Use -v to get more diff
+
+tests/test_dashboard_rotulo_taxa.py:248: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:02:23.101 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:02:23.462 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados
+1 failed, 2 passed in 4.29s
+A reexecução passou as verificações de rótulo e dois testes; o snapshot da tabela contratual precisava incluir também a segunda data da fixture. Snapshot ampliado para cobrir todas as linhas.
+== Reexecução T-47 após completar snapshot de Carteiras ==
+...                                                                      [100%]
+3 passed in 4.07s
+== T-47: regressões de tela e testes existentes afetados ==
+........................................................................ [ 88%]
+.........                                                                [100%]
+81 passed in 6.99s
+Adicionado teste isolado de identidade de dados de Carteiras e indicadores do Placar para que a mutação combinada falhe por valor exibido, sem depender da asserção de rótulo.
+== T-47: teste de identidade de dados ==
+....                                                                     [100%]
+4 passed in 4.88s
+== T-47: regressões de tela e testes existentes afetados ==
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 7.54s
+== Mutação 1 (placar): baseline do mesmo teste, sem mutação ==
+.                                                                        [100%]
+1 passed in 1.39s
+Mutação 1: em app_placar.py, restaurado o rótulo antigo na fee_label da variante.
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e1ae776f820>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-12/test_placar_usa_constante_em_t0')
+
+    def test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores(
+        monkeypatch, tmp_path
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_placar(monkeypatch, tmp_path)
+    
+        assert not app.exception
+        visible = _visible_strings(app)
+        assert any(marcador in texto for texto in visible)
+>       assert any(
+            f"Selado venceu CDI — com taxa de 15% ({marcador})" == item.label
+            and item.value == "0 / 1"
+            for item in app.metric
+        )
+E       assert False
+E        +  where False = any(<generator object test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores.<locals>.<genexpr> at 0x7e1ae38a0f20>)
+
+tests/test_dashboard_rotulo_taxa.py:362: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:06:46.596 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_placar_usa_constante_em_tempo_de_execucao_e_preserva_indicadores
+1 failed in 1.28s
+== Mutação 2 (Carteiras): baseline do mesmo teste, sem mutação ==
+.                                                                        [100%]
+1 passed in 3.36s
+Mutação 2: em app_carteiras.py, o texto da opção e da coluna foi digitado diretamente no lugar da referência à constante.
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x772a8add3820>
+
+    def test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados(
+        monkeypatch,
+    ):
+        marcador = "MARCADOR_ORIGEM_INJETADO"
+        monkeypatch.setattr(visual, "ROTULO_ORIGEM_TAXA", marcador, raising=False)
+        app = _run_carteiras(monkeypatch)
+    
+        assert not app.exception
+        assert any(marcador in texto for texto in _visible_strings(app))
+>       assert tuple(app.radio[0].options) == (
+            "Sem taxa",
+            f"Com taxa de 15% ({marcador})",
+        )
+E       AssertionError: assert ('Sem taxa', ... 05/12/2026)') == ('Sem taxa', ...EM_INJETADO)')
+E         
+E         At index 1 diff: 'Com taxa de 15% (origem: professor, mentoria de 05/12/2026)' != 'Com taxa de 15% (MARCADOR_ORIGEM_INJETADO)'
+E         Use -v to get more diff
+
+tests/test_dashboard_rotulo_taxa.py:242: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:07:21.607 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:07:21.974 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_carteiras_usa_constante_em_tempo_de_execucao_e_preserva_dados
+1 failed in 3.18s
+== Mutação 3 (rótulo + valor): baseline do teste de identidade, sem mutação ==
+.                                                                        [100%]
+1 passed in 3.50s
+Mutação 3: no placar, rótulo da taxa restaurado ao texto antigo; em Carteiras, valor exibido da tabela contratual multiplicado por 2.
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_dados_exibidos_de_carteiras_e_indicadores_permanecem_iguais _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x707c962fb820>
+tmp_path = PosixPath('/tmp/pytest-of-codespace/pytest-14/test_dados_exibidos_de_carteir0')
+
+    def test_dados_exibidos_de_carteiras_e_indicadores_permanecem_iguais(
+        monkeypatch, tmp_path
+    ):
+        carteiras = _run_carteiras(monkeypatch)
+        placar = _run_placar(monkeypatch, tmp_path)
+    
+        assert not carteiras.exception
+        assert not placar.exception
+        contrato = carteiras.dataframe[0].value
+>       assert contrato["valor_brl"].tolist() == [
+            "R$ 800,00",
+            "R$ 900,00",
+            "R$ 1.000,00",
+            "R$ 1.100,00",
+            "R$ 1.000,00",
+            "R$ 820,00",
+            "R$ 950,00",
+            "R$ 1.000,00",
+            "R$ 1.150,00",
+            "R$ 1.010,00",
+        ]
+E       AssertionError: assert ['R$ 1.600,00....640,00', ...] == ['R$ 800,00',... 820,00', ...]
+E         
+E         At index 0 diff: 'R$ 1.600,00' != 'R$ 800,00'
+E         Use -v to get more diff
+
+tests/test_dashboard_rotulo_taxa.py:391: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-10 21:07:58.079 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-10 21:07:58.458 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+2026-12-10 21:07:58.952 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.deprecation_util:deprecation_util.py:81 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'` or specify an integer width.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:522 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_dashboard_rotulo_taxa.py::test_dados_exibidos_de_carteiras_e_indicadores_permanecem_iguais
+1 failed in 3.43s
+== T-47: py_compile dos arquivos de código e testes alterados ==
+py_compile concluído com exit code 0.
+== T-47: suíte completa de projeto_final ==
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+........................................................................ [ 69%]
+........................................................................ [ 82%]
+........................................................................ [ 96%]
+.................                                                        [100%]
+521 passed in 18.78s
+Verificação adicional de segurança: _contains_secret foi aplicado diretamente aos arquivos de texto alterados e à evidência T-47; nenhum caminho foi acusado.
