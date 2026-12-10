@@ -24,8 +24,8 @@ def test_cinzas_sao_derivados_da_tabela_do_manual():
     visual = _visual()
 
     for percentual in range(10, 110, 10):
-        token = getattr(visual, f"CINZA_{percentual}")
-        assert token == _hex_do_cinza(percentual), percentual
+        cinza = getattr(visual, f"CINZA_{percentual}")
+        assert cinza == _hex_do_cinza(percentual), percentual
 
 
 def test_razao_de_contraste_em_casos_conhecidos():
