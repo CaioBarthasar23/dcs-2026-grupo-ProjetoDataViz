@@ -1,0 +1,17 @@
+2026-12-10 21:31:25,583 INFO ocupada: raw/tcgplayer/group_id=23237/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=23381/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=23473/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=23537/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=23651/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=23821/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24073/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24269/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24325/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24380/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24448/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24541/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24587/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24688/
+2026-12-10 21:31:25,584 INFO ocupada: raw/tcgplayer/group_id=24722/
+2026-12-10 21:31:25,584 INFO group_id=23651 ja tem dados (confira se foram seus)
+codigo de saida do check: 0
