@@ -1,0 +1,588 @@
+== T-48 — falha antes dos documentos ==
+Baseline completo confirmado após T-28: 526 passed.
+$ python -m pytest tests/test_rastreabilidade.py -q
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_each_spec_requirement_has_exactly_one_traceability_row __________
+
+    def test_each_spec_requirement_has_exactly_one_traceability_row() -> None:
+        expected = _requirements()
+>       rows = _trace_rows(_read(TRACE_PATH))
+                           ^^^^^^^^^^^^^^^^^
+
+tests/test_rastreabilidade.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md')
+
+    def _read(path: Path) -> str:
+>       assert path.is_file(), f"documento obrigatório ausente: {path.relative_to(ROOT)}"
+E       AssertionError: documento obrigatório ausente: docs/rastreabilidade.md
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md').is_file
+
+tests/test_rastreabilidade.py:27: AssertionError
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+
+    def test_traceability_states_tasks_and_cited_paths_are_valid() -> None:
+>       rows = _trace_rows(_read(TRACE_PATH))
+                           ^^^^^^^^^^^^^^^^^
+
+tests/test_rastreabilidade.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md')
+
+    def _read(path: Path) -> str:
+>       assert path.is_file(), f"documento obrigatório ausente: {path.relative_to(ROOT)}"
+E       AssertionError: documento obrigatório ausente: docs/rastreabilidade.md
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md').is_file
+
+tests/test_rastreabilidade.py:27: AssertionError
+__________ test_each_atam_scenario_has_six_parts_and_an_existing_adr ___________
+
+    def test_each_atam_scenario_has_six_parts_and_an_existing_adr() -> None:
+>       text = _read(ATAM_PATH)
+               ^^^^^^^^^^^^^^^^
+
+tests/test_rastreabilidade.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/atam.md')
+
+    def _read(path: Path) -> str:
+>       assert path.is_file(), f"documento obrigatório ausente: {path.relative_to(ROOT)}"
+E       AssertionError: documento obrigatório ausente: docs/atam.md
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/atam.md').is_file
+
+tests/test_rastreabilidade.py:27: AssertionError
+_______________ test_traceability_has_known_limitations_section ________________
+
+    def test_traceability_has_known_limitations_section() -> None:
+>       text = _read(TRACE_PATH)
+               ^^^^^^^^^^^^^^^^^
+
+tests/test_rastreabilidade.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md')
+
+    def _read(path: Path) -> str:
+>       assert path.is_file(), f"documento obrigatório ausente: {path.relative_to(ROOT)}"
+E       AssertionError: documento obrigatório ausente: docs/rastreabilidade.md
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md').is_file
+
+tests/test_rastreabilidade.py:27: AssertionError
+________ test_traceability_and_atam_documents_have_no_credential_values ________
+
+    def test_traceability_and_atam_documents_have_no_credential_values() -> None:
+>       assert not scan_text(_read(TRACE_PATH), suffix=".md"), (
+                             ^^^^^^^^^^^^^^^^^
+            "possível valor de credencial em docs/rastreabilidade.md"
+        )
+
+tests/test_rastreabilidade.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md')
+
+    def _read(path: Path) -> str:
+>       assert path.is_file(), f"documento obrigatório ausente: {path.relative_to(ROOT)}"
+E       AssertionError: documento obrigatório ausente: docs/rastreabilidade.md
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final/docs/rastreabilidade.md').is_file
+
+tests/test_rastreabilidade.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_each_spec_requirement_has_exactly_one_traceability_row
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+FAILED tests/test_rastreabilidade.py::test_each_atam_scenario_has_six_parts_and_an_existing_adr
+FAILED tests/test_rastreabilidade.py::test_traceability_has_known_limitations_section
+FAILED tests/test_rastreabilidade.py::test_traceability_and_atam_documents_have_no_credential_values
+5 failed in 0.07s
+
+== T-48 — teste após criação dos documentos ==
+$ python -m pytest tests/test_rastreabilidade.py -q
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_each_atam_scenario_has_six_parts_and_an_existing_adr ___________
+
+    def test_each_atam_scenario_has_six_parts_and_an_existing_adr() -> None:
+        text = _read(ATAM_PATH)
+        sections = re.split(r"(?m)^###\s+", text)[1:]
+        scenarios = [section for section in sections if re.match(r"Cenário\s+ATAM\b", section)]
+        assert scenarios, "atam.md precisa conter cenários com título 'Cenário ATAM'"
+        for scenario in scenarios:
+            title = scenario.splitlines()[0]
+            for part in PARTS:
+                match = re.search(rf"(?m)^-\s+{re.escape(part)}:\s*(.*)$", scenario)
+>               assert match and match.group(1).strip(), f"{title}: parte vazia ou ausente: {part}"
+E               AssertionError: Cenário ATAM 1 — atraso da coleta e lacunas de preço: parte vazia ou ausente: Fonte do estímulo
+E               assert (None)
+
+tests/test_rastreabilidade.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_each_atam_scenario_has_six_parts_and_an_existing_adr
+1 failed, 4 passed in 0.05s
+
+Nota de execução: o primeiro teste após a criação dos documentos falhou porque o parser não aceitava rótulos ATAM em negrito. Ajustado o parser para a formatação Markdown existente; repetição abaixo.
+.....                                                                    [100%]
+5 passed in 0.04s
+
+== T-48 — cinco mutações, cada uma precedida pelo baseline intacto ==
+Traceback (most recent call last):
+  File "<string>", line 46, in <module>
+    assert mutated.returncode != 0, f"teste não detectou a mutação: {label}"
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: teste não detectou a mutação: parte ATAM vazia
+-- Mutação 1: linha removida | baseline (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 1: linha removida | mutado (esperado FAIL) --
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_each_spec_requirement_has_exactly_one_traceability_row __________
+
+    def test_each_spec_requirement_has_exactly_one_traceability_row() -> None:
+        expected = _requirements()
+        rows = _trace_rows(_read(TRACE_PATH))
+        present = [row[0] for row in rows]
+>       assert set(present) == expected, (
+            f"requisitos ausentes={sorted(expected - set(present))}; "
+            f"inexistentes={sorted(set(present) - expected)}"
+        )
+E       AssertionError: requisitos ausentes=['RF-15']; inexistentes=[]
+E       assert {'RF-01', 'RF... 'RF-06', ...} == {'RF-01', 'RF... 'RF-06', ...}
+E         
+E         Extra items in the right set:
+E         'RF-15'
+E         Use -v to get more diff
+
+tests/test_rastreabilidade.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_each_spec_requirement_has_exactly_one_traceability_row
+1 failed, 4 passed in 0.06s
+-- Mutação 2: estado inválido | baseline (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 2: estado inválido | mutado (esperado FAIL) --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+
+    def test_traceability_states_tasks_and_cited_paths_are_valid() -> None:
+        rows = _trace_rows(_read(TRACE_PATH))
+        task_ids = _task_ids()
+        for row in rows:
+            requirement, _, tasks_cell, code_test_cell, evidence_cell, adr_cell, state, _ = row
+>           assert state in VALID_STATES, f"estado inválido em {requirement}: {state}"
+E           AssertionError: estado inválido em RF-01: aceito
+E           assert 'aceito' in {'atendido', 'não atendido', 'parcial'}
+
+tests/test_rastreabilidade.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.05s
+-- Mutação 3: evidência inexistente | baseline (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 3: evidência inexistente | mutado (esperado FAIL) --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+
+    def test_traceability_states_tasks_and_cited_paths_are_valid() -> None:
+        rows = _trace_rows(_read(TRACE_PATH))
+        task_ids = _task_ids()
+        for row in rows:
+            requirement, _, tasks_cell, code_test_cell, evidence_cell, adr_cell, state, _ = row
+            assert state in VALID_STATES, f"estado inválido em {requirement}: {state}"
+    
+            cited_tasks = set(re.findall(r"\bT-\d+\b", tasks_cell))
+            assert cited_tasks <= task_ids, (
+                f"tarefas inexistentes em {requirement}: {sorted(cited_tasks - task_ids)}"
+            )
+    
+            for cell in (code_test_cell, evidence_cell, adr_cell):
+                for cited in _inline_paths(cell):
+>                   assert (ROOT / cited).is_file(), f"caminho citado não existe em {requirement}: {cited}"
+E                   AssertionError: caminho citado não existe em RF-07: docs/evidencias/ARQUIVO_INEXISTENTE.txt
+E                   assert False
+E                    +  where False = is_file()
+E                    +    where is_file = (PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final') / 'docs/evidencias/ARQUIVO_INEXISTENTE.txt').is_file
+
+tests/test_rastreabilidade.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.05s
+-- Mutação 4: parte ATAM vazia | baseline (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 4: parte ATAM vazia | mutado (esperado FAIL) --
+.....                                                                    [100%]
+5 passed in 0.03s
+
+Nota de execução: a mutação da resposta vazia foi aplicada, mas o teste aceitou texto da linha seguinte porque o parser permitia que \s* atravessasse quebras de linha. Corrigido para aceitar somente espaços horizontais antes do valor; validação e mutações serão repetidas.
+
+== Repetição do teste T-48 após corrigir validação de parte vazia ==
+$ python -m pytest tests/test_rastreabilidade.py -q
+.....                                                                    [100%]
+5 passed in 0.04s
+
+== T-48 — rodada corrigida das cinco mutações ==
+-- Mutação 1: linha removida | baseline intacto (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 1: linha removida | documento mutado (esperado FAIL) --
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_each_spec_requirement_has_exactly_one_traceability_row __________
+
+    def test_each_spec_requirement_has_exactly_one_traceability_row() -> None:
+        expected = _requirements()
+        rows = _trace_rows(_read(TRACE_PATH))
+        present = [row[0] for row in rows]
+>       assert set(present) == expected, (
+            f"requisitos ausentes={sorted(expected - set(present))}; "
+            f"inexistentes={sorted(set(present) - expected)}"
+        )
+E       AssertionError: requisitos ausentes=['RF-15']; inexistentes=[]
+E       assert {'RF-01', 'RF... 'RF-06', ...} == {'RF-01', 'RF... 'RF-06', ...}
+E         
+E         Extra items in the right set:
+E         'RF-15'
+E         Use -v to get more diff
+
+tests/test_rastreabilidade.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_each_spec_requirement_has_exactly_one_traceability_row
+1 failed, 4 passed in 0.05s
+-- Mutação 2: estado inválido | baseline intacto (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 2: estado inválido | documento mutado (esperado FAIL) --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+
+    def test_traceability_states_tasks_and_cited_paths_are_valid() -> None:
+        rows = _trace_rows(_read(TRACE_PATH))
+        task_ids = _task_ids()
+        for row in rows:
+            requirement, _, tasks_cell, code_test_cell, evidence_cell, adr_cell, state, _ = row
+>           assert state in VALID_STATES, f"estado inválido em {requirement}: {state}"
+E           AssertionError: estado inválido em RF-01: aceito
+E           assert 'aceito' in {'atendido', 'não atendido', 'parcial'}
+
+tests/test_rastreabilidade.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.06s
+-- Mutação 3: evidência inexistente | baseline intacto (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 3: evidência inexistente | documento mutado (esperado FAIL) --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+
+    def test_traceability_states_tasks_and_cited_paths_are_valid() -> None:
+        rows = _trace_rows(_read(TRACE_PATH))
+        task_ids = _task_ids()
+        for row in rows:
+            requirement, _, tasks_cell, code_test_cell, evidence_cell, adr_cell, state, _ = row
+            assert state in VALID_STATES, f"estado inválido em {requirement}: {state}"
+    
+            cited_tasks = set(re.findall(r"\bT-\d+\b", tasks_cell))
+            assert cited_tasks <= task_ids, (
+                f"tarefas inexistentes em {requirement}: {sorted(cited_tasks - task_ids)}"
+            )
+    
+            for cell in (code_test_cell, evidence_cell, adr_cell):
+                for cited in _inline_paths(cell):
+>                   assert (ROOT / cited).is_file(), f"caminho citado não existe em {requirement}: {cited}"
+E                   AssertionError: caminho citado não existe em RF-07: docs/evidencias/ARQUIVO_INEXISTENTE.txt
+E                   assert False
+E                    +  where False = is_file()
+E                    +    where is_file = (PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final') / 'docs/evidencias/ARQUIVO_INEXISTENTE.txt').is_file
+
+tests/test_rastreabilidade.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.05s
+-- Mutação 4: parte ATAM vazia | baseline intacto (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 4: parte ATAM vazia | documento mutado (esperado FAIL) --
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_each_atam_scenario_has_six_parts_and_an_existing_adr ___________
+
+    def test_each_atam_scenario_has_six_parts_and_an_existing_adr() -> None:
+        text = _read(ATAM_PATH)
+        sections = re.split(r"(?m)^###\s+", text)[1:]
+        scenarios = [section for section in sections if re.match(r"Cenário\s+ATAM\b", section)]
+        assert scenarios, "atam.md precisa conter cenários com título 'Cenário ATAM'"
+        for scenario in scenarios:
+            title = scenario.splitlines()[0]
+            for part in PARTS:
+                match = re.search(
+                    rf"(?m)^-[ \t]+\*{{0,2}}{re.escape(part)}:\*{{0,2}}[ \t]*(.*)$",
+                    scenario,
+                )
+>               assert match and match.group(1).strip(), f"{title}: parte vazia ou ausente: {part}"
+E               AssertionError: Cenário ATAM 1 — atraso da coleta e lacunas de preço: parte vazia ou ausente: Resposta
+E               assert (<re.Match object; span=(532, 548), match='- **Resposta:** '> and '')
+E                +  where '' = <built-in method strip of str object at 0x6240b7ee5ad0>()
+E                +    where <built-in method strip of str object at 0x6240b7ee5ad0> = ''.strip
+E                +      where '' = <built-in method group of re.Match object at 0x724644ef2a70>(1)
+E                +        where <built-in method group of re.Match object at 0x724644ef2a70> = <re.Match object; span=(532, 548), match='- **Resposta:** '>.group
+
+tests/test_rastreabilidade.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_each_atam_scenario_has_six_parts_and_an_existing_adr
+1 failed, 4 passed in 0.05s
+-- Mutação 5: atendido só com ADR | baseline intacto (esperado PASS) --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- Mutação 5: atendido só com ADR | documento mutado (esperado FAIL) --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+
+    def test_traceability_states_tasks_and_cited_paths_are_valid() -> None:
+        rows = _trace_rows(_read(TRACE_PATH))
+        task_ids = _task_ids()
+        for row in rows:
+            requirement, _, tasks_cell, code_test_cell, evidence_cell, adr_cell, state, _ = row
+            assert state in VALID_STATES, f"estado inválido em {requirement}: {state}"
+    
+            cited_tasks = set(re.findall(r"\bT-\d+\b", tasks_cell))
+            assert cited_tasks <= task_ids, (
+                f"tarefas inexistentes em {requirement}: {sorted(cited_tasks - task_ids)}"
+            )
+    
+            for cell in (code_test_cell, evidence_cell, adr_cell):
+                for cited in _inline_paths(cell):
+                    assert (ROOT / cited).is_file(), f"caminho citado não existe em {requirement}: {cited}"
+    
+            if state == "atendido":
+                has_test = any(path.startswith("tests/") for path in _inline_paths(code_test_cell))
+                has_evidence = any(path.startswith("docs/evidencias/") for path in _inline_paths(evidence_cell))
+>               assert has_test or has_evidence, (
+                    f"{requirement} marcado atendido sem teste ou evidência; ADR sozinho não prova"
+                )
+E               AssertionError: RF-07 marcado atendido sem teste ou evidência; ADR sozinho não prova
+E               assert (False or False)
+
+tests/test_rastreabilidade.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.05s
+5/5 mutações detectadas; 5/5 baselines passaram.
+
+== py_compile do teste T-48 ==
+$ python -m py_compile tests/test_rastreabilidade.py
+
+== Suíte completa após T-48 ==
+$ python -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 531 items
+
+tests/test_carteiras_turma.py ....................................       [  6%]
+tests/test_class_leaderboard.py ..................                       [ 10%]
+tests/test_collection_comparison.py .............                        [ 12%]
+tests/test_collector.py ....................                             [ 16%]
+tests/test_dashboard_entrada.py .........                                [ 18%]
+tests/test_dashboard_graficos.py ................                        [ 21%]
+tests/test_dashboard_narrativa.py ....................                   [ 24%]
+tests/test_dashboard_q1.py ..............                                [ 27%]
+tests/test_dashboard_q2.py .........                                     [ 29%]
+tests/test_dashboard_q3.py ..........                                    [ 31%]
+tests/test_dashboard_q4.py ...........                                   [ 33%]
+tests/test_dashboard_q5.py .................                             [ 36%]
+tests/test_dashboard_rotulo_taxa.py ....                                 [ 37%]
+tests/test_dashboard_visual.py .......                                   [ 38%]
+tests/test_decomposition.py .........                                    [ 40%]
+tests/test_fx_asof.py .....                                              [ 41%]
+tests/test_gold_schema.py ........                                       [ 42%]
+tests/test_pipeline.py ...........                                       [ 44%]
+tests/test_pipeline_s3.py ................................               [ 50%]
+tests/test_placar_real.py ...........                                    [ 52%]
+tests/test_portfolio_dashboard.py .............                          [ 55%]
+tests/test_portfolio_returns.py .................                        [ 58%]
+tests/test_portfolio_selection.py .............................          [ 63%]
+tests/test_prefix_isolation.py .......                                   [ 65%]
+tests/test_ptax_backfill.py .......                                      [ 66%]
+tests/test_publicar_carteira.py .......................                  [ 70%]
+tests/test_rare_basket_stability.py ....                                 [ 71%]
+tests/test_rastreabilidade.py .....                                      [ 72%]
+tests/test_readme_pipeline_commands.py .....                             [ 73%]
+tests/test_retroactive_load.py .......                                   [ 74%]
+tests/test_return_risk_metrics.py ........................               [ 79%]
+tests/test_s3_timeouts.py ..                                             [ 79%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 81%]
+tests/test_secrets_not_versioned.py ..........                           [ 83%]
+tests/test_silver.py ...............................                     [ 89%]
+tests/test_silver_prefix.py ........                                     [ 90%]
+tests/test_silver_retro_catalog.py .........                             [ 92%]
+tests/test_substituicao_propria.py .................                     [ 95%]
+tests/test_tcgcsv_limits.py .                                            [ 96%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 531 passed in 18.82s =============================
+
+== Revalidação T-48 após ampliar checagem de caminhos ATAM ==
+$ python -m pytest tests/test_rastreabilidade.py -q
+.....                                                                    [100%]
+5 passed in 0.05s
+
+== Rodada final das cinco mutações após a revisão do teste ==
+-- 1. linha removida: baseline intacto; rc=0 --
+.....                                                                    [100%]
+5 passed in 0.05s
+-- 1. linha removida: documento mutado; rc=1 --
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_each_spec_requirement_has_exactly_one_traceability_row __________
+tests/test_rastreabilidade.py:60: in test_each_spec_requirement_has_exactly_one_traceability_row
+    assert set(present) == expected, (
+E   AssertionError: requisitos ausentes=['RF-15']; inexistentes=[]
+E   assert {'RF-01', 'RF... 'RF-06', ...} == {'RF-01', 'RF... 'RF-06', ...}
+E     
+E     Extra items in the right set:
+E     'RF-15'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_each_spec_requirement_has_exactly_one_traceability_row
+1 failed, 4 passed in 0.06s
+-- 2. estado inválido: baseline intacto; rc=0 --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- 2. estado inválido: documento mutado; rc=1 --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+tests/test_rastreabilidade.py:74: in test_traceability_states_tasks_and_cited_paths_are_valid
+    assert state in VALID_STATES, f"estado inválido em {requirement}: {state}"
+E   AssertionError: estado inválido em RF-01: aceito
+E   assert 'aceito' in {'atendido', 'não atendido', 'parcial'}
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.06s
+-- 3. evidência inexistente: baseline intacto; rc=0 --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- 3. evidência inexistente: documento mutado; rc=1 --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+tests/test_rastreabilidade.py:83: in test_traceability_states_tasks_and_cited_paths_are_valid
+    assert (ROOT / cited).is_file(), f"caminho citado não existe em {requirement}: {cited}"
+E   AssertionError: caminho citado não existe em RF-07: docs/evidencias/ARQUIVO_INEXISTENTE.txt
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = (PosixPath('/workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final') / 'docs/evidencias/ARQUIVO_INEXISTENTE.txt').is_file
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.06s
+-- 4. parte ATAM vazia: baseline intacto; rc=0 --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- 4. parte ATAM vazia: documento mutado; rc=1 --
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_each_atam_scenario_has_six_parts_and_an_existing_adr ___________
+tests/test_rastreabilidade.py:105: in test_each_atam_scenario_has_six_parts_and_an_existing_adr
+    assert match and match.group(1).strip(), f"{title}: parte vazia ou ausente: {part}"
+E   AssertionError: Cenário ATAM 1 — atraso da coleta e lacunas de preço: parte vazia ou ausente: Resposta
+E   assert (<re.Match object; span=(532, 548), match='- **Resposta:** '> and '')
+E    +  where '' = <built-in method strip of str object at 0x5c1458645ad0>()
+E    +    where <built-in method strip of str object at 0x5c1458645ad0> = ''.strip
+E    +      where '' = <built-in method group of re.Match object at 0x7843a51d6a70>(1)
+E    +        where <built-in method group of re.Match object at 0x7843a51d6a70> = <re.Match object; span=(532, 548), match='- **Resposta:** '>.group
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_each_atam_scenario_has_six_parts_and_an_existing_adr
+1 failed, 4 passed in 0.05s
+-- 5. atendido só com ADR: baseline intacto; rc=0 --
+.....                                                                    [100%]
+5 passed in 0.03s
+-- 5. atendido só com ADR: documento mutado; rc=1 --
+.F...                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_traceability_states_tasks_and_cited_paths_are_valid ___________
+tests/test_rastreabilidade.py:88: in test_traceability_states_tasks_and_cited_paths_are_valid
+    assert has_test or has_evidence, (
+E   AssertionError: RF-07 marcado atendido sem teste ou evidência; ADR sozinho não prova
+E   assert (False or False)
+=========================== short test summary info ============================
+FAILED tests/test_rastreabilidade.py::test_traceability_states_tasks_and_cited_paths_are_valid
+1 failed, 4 passed in 0.05s
+5/5 mutações detectadas; 5/5 baselines passaram.
+
+== py_compile final do teste T-48 ==
+$ python -m py_compile tests/test_rastreabilidade.py
+
+== Suíte completa final T-48 ==
+$ python -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspaces/dcs-2026-grupo-ProjetoDataViz/projeto_final
+plugins: platformdirs-4.14.0, anyio-4.15.1
+collected 531 items
+
+tests/test_carteiras_turma.py ....................................       [  6%]
+tests/test_class_leaderboard.py ..................                       [ 10%]
+tests/test_collection_comparison.py .............                        [ 12%]
+tests/test_collector.py ....................                             [ 16%]
+tests/test_dashboard_entrada.py .........                                [ 18%]
+tests/test_dashboard_graficos.py ................                        [ 21%]
+tests/test_dashboard_narrativa.py ....................                   [ 24%]
+tests/test_dashboard_q1.py ..............                                [ 27%]
+tests/test_dashboard_q2.py .........                                     [ 29%]
+tests/test_dashboard_q3.py ..........                                    [ 31%]
+tests/test_dashboard_q4.py ...........                                   [ 33%]
+tests/test_dashboard_q5.py .................                             [ 36%]
+tests/test_dashboard_rotulo_taxa.py ....                                 [ 37%]
+tests/test_dashboard_visual.py .......                                   [ 38%]
+tests/test_decomposition.py .........                                    [ 40%]
+tests/test_fx_asof.py .....                                              [ 41%]
+tests/test_gold_schema.py ........                                       [ 42%]
+tests/test_pipeline.py ...........                                       [ 44%]
+tests/test_pipeline_s3.py ................................               [ 50%]
+tests/test_placar_real.py ...........                                    [ 52%]
+tests/test_portfolio_dashboard.py .............                          [ 55%]
+tests/test_portfolio_returns.py .................                        [ 58%]
+tests/test_portfolio_selection.py .............................          [ 63%]
+tests/test_prefix_isolation.py .......                                   [ 65%]
+tests/test_ptax_backfill.py .......                                      [ 66%]
+tests/test_publicar_carteira.py .......................                  [ 70%]
+tests/test_rare_basket_stability.py ....                                 [ 71%]
+tests/test_rastreabilidade.py .....                                      [ 72%]
+tests/test_readme_pipeline_commands.py .....                             [ 73%]
+tests/test_retroactive_load.py .......                                   [ 74%]
+tests/test_return_risk_metrics.py ........................               [ 79%]
+tests/test_s3_timeouts.py ..                                             [ 79%]
+tests/test_sealed_vs_singles_metrics.py ...........                      [ 81%]
+tests/test_secrets_not_versioned.py ..........                           [ 83%]
+tests/test_silver.py ...............................                     [ 89%]
+tests/test_silver_prefix.py ........                                     [ 90%]
+tests/test_silver_retro_catalog.py .........                             [ 92%]
+tests/test_substituicao_propria.py .................                     [ 95%]
+tests/test_tcgcsv_limits.py .                                            [ 96%]
+tests/test_value_concentration.py ..................                     [ 99%]
+tests/test_workflow_schedule.py ...                                      [100%]
+
+============================= 531 passed in 19.02s =============================
