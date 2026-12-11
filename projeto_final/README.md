@@ -14,7 +14,7 @@ O projeto coleta todo dia os preços das cartas (TCGplayer, via TCGCSV), a PTAX 
 | Gold (seis tabelas) e pipeline único (T-27, T-44, T-46) | no bucket; `python -m src.pipeline` reconstrói silver e gold e, com autorização, substitui só os derivados da própria coleção, com backup local |
 | Dashboard: cinco perguntas, painel das carteiras e placar da turma (T-20 a T-26, T-43) | feito; entrada única com identidade visual e narrativa (T-41) |
 | Carteiras (T-17, T-18, T-25, T-42, T-45) | calculadas e publicadas em `gold_turma/carteira/group_id=23651/carteira.parquet` (contrato RF-13) |
-| Testes | `python -m pytest` na pasta do projeto: 517 passando |
+| Testes | `python -m pytest` na pasta do projeto: suíte completa passando (a saída real fica em `docs/evidencias/`) |
 
 As tarefas e seus critérios estão em `specs/tasks.md`; cada tarefa concluída tem evidência em `docs/evidencias/`.
 
@@ -120,7 +120,7 @@ Identidade visual (hipótese de apresentação, validação pendente): paleta do
 ### Testes
 
 ```bash
-python -m pytest        # 517 testes, sem rede e sem bucket
+python -m pytest        # suíte completa, sem rede e sem bucket
 ```
 
 ## Dados do dashboard
